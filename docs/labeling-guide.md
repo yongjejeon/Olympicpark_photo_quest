@@ -42,7 +42,7 @@ cd Olympicpark_photo_quest
 
 ## 3단계. 사진 받기 (처음 한 번, 20~30분)
 
-사진은 용량이 커서(약 800MB) GitHub에 없습니다. 아래 명령으로 올림픽공원 누리집에서 원본을 직접 받습니다.
+사진은 용량이 커서(약 200MB) GitHub에 없습니다. 아래 명령으로 올림픽공원 누리집에서 원본을 직접 받습니다.
 
 ```bash
 python scripts/collect_gallery.py --photos-only
