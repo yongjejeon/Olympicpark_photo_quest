@@ -10,8 +10,6 @@
 | 홍수진 | `data/parts/hongsujin.json` | `hongsujin` |
 | 서승준 | `data/parts/seoseungjun.json` | `seoseungjun` |
 
-**마감: 11월 25일(수)** (26일에 합쳐서 앱에 적용 예정)
-
 ---
 
 ## 1단계. 준비물 확인 (처음 한 번)
