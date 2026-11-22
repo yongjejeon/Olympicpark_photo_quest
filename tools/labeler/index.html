@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>사진 라벨링</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Malgun Gothic", sans-serif; background: #f4f4f5; color: #18181b; }
+  .wrap { display: grid; grid-template-columns: 1fr 360px; height: 100vh; }
+  .photo { background: #111; display: flex; align-items: center; justify-content: center; position: relative; min-height: 0; }
+  .photo img { max-width: 100%; max-height: 100vh; object-fit: contain; }
+  .nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.15); color: #fff;
+         border: 0; font-size: 28px; width: 48px; height: 80px; cursor: pointer; }
+  .nav:hover { background: rgba(255,255,255,.3); }
+  .prev { left: 0; } .next { right: 0; }
+  .side { padding: 16px; overflow-y: auto; background: #fff; border-left: 1px solid #e4e4e7; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .progress { font-size: 13px; color: #52525b; }
+  .bar { height: 6px; background: #e4e4e7; border-radius: 3px; margin: 8px 0 16px; overflow: hidden; }
+  .bar > div { height: 100%; background: #16a34a; }
+  h2 { margin: 0 0 4px; font-size: 20px; }
+  .meta { font-size: 13px; color: #52525b; line-height: 1.6; }
+  .desc { margin: 8px 0 16px; padding: 8px; background: #f4f4f5; border-radius: 6px; font-size: 14px; }
+  .desc.none { color: #a1a1aa; }
+  .label { font-size: 12px; font-weight: 700; color: #71717a; margin: 16px 0 6px; }
+  .zones { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .zones button, .status button { padding: 10px 0; border: 1px solid #d4d4d8; background: #fff; border-radius: 6px;
+         font-size: 16px; font-weight: 700; cursor: pointer; }
+  .zones button.on { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .status button { font-size: 14px; }
+  .status button small { display: block; font-weight: 400; font-size: 11px; opacity: .7; }
+  .status .confirmed.on { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .status .excluded.on { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .status .review.on { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+  input[type=text] { width: 100%; padding: 8px; font-size: 15px; border: 1px solid #d4d4d8; border-radius: 6px; }
+  .who { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .done { width: 100%; margin-top: 16px; padding: 14px 0; border: 0; border-radius: 8px; background: #18181b; color: #fff;
+          font-size: 16px; font-weight: 700; cursor: pointer; }
+  .done:hover { background: #3f3f46; }
+  .done small { font-weight: 400; opacity: .6; margin-left: 6px; }
+  .msg { min-height: 20px; margin-top: 12px; font-size: 13px; }
+  .msg.err { color: #dc2626; } .msg.ok { color: #16a34a; }
+  .help { margin-top: 16px; font-size: 12px; color: #71717a; line-height: 1.7; border-top: 1px solid #e4e4e7; padding-top: 12px; }
+  kbd { background: #f4f4f5; border: 1px solid #d4d4d8; border-radius: 3px; padding: 0 4px; font-size: 11px; }
+  select { padding: 4px; }
+  .strip { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
+  .strip span { width: 14px; height: 14px; border-radius: 2px; background: #e4e4e7; cursor: pointer; }
+  .strip span.confirmed { background: #16a34a; } .strip span.excluded { background: #dc2626; }
+  .strip span.cur { outline: 2px solid #2563eb; outline-offset: 1px; }
+  @media (max-width: 800px) { .wrap { grid-template-columns: 1fr; height: auto; } .photo img { max-height: 60vh; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="photo">
+    <img id="img" alt="" />
+    <button class="nav prev" id="prev" title="이전 (←)">‹</button>
+    <button class="nav next" id="next" title="다음 (→)">›</button>
+  </div>
+
+  <div class="side">
+    <div class="who" id="who"></div>
+    <div class="top">
+      <span class="progress" id="progress"></span>
+      <select id="filter" title="보기">
+        <option value="all">전체 보기</option>
+        <option value="review">미정(review)만</option>
+      </select>
+    </div>
+    <div class="bar"><div id="barFill"></div></div>
+
+    <h2 id="title"></h2>
+    <div class="meta" id="meta"></div>
+    <div class="desc" id="desc"></div>
+
+    <div class="label">구역 (zone) — 키보드 A~K, 다시 누르면 해제</div>
+    <div class="zones" id="zones"></div>
+
+    <div class="label">랜드마크 (landmark)</div>
+    <input type="text" id="landmark" list="landmarks" placeholder="예: 세계평화의문" />
+    <datalist id="landmarks"></datalist>
+
+    <div class="label">게임 사용 여부 (status)</div>
+    <div class="status">
+      <button class="confirmed" data-status="confirmed">사용<small>1 · confirmed</small></button>
+      <button class="excluded" data-status="excluded">제외<small>2 · excluded</small></button>
+      <button class="review" data-status="review">보류<small>3 · review</small></button>
+    </div>
+
+    <button class="done" id="done">완료 · 다음 사진 <small>Enter</small></button>
+
+    <div class="msg" id="msg"></div>
+    <div class="strip" id="strip" title="초록=사용, 빨강=제외, 회색=미정"></div>
+
+    <div class="help">
+      <kbd>A</kbd>~<kbd>K</kbd> 구역 · <kbd>L</kbd> 랜드마크 입력 · <kbd>1</kbd> 사용 · <kbd>2</kbd> 제외 · <kbd>3</kbd> 보류 ·
+      <kbd>Enter</kbd> 완료(다음 사진) · <kbd>←</kbd><kbd>→</kbd> 이동<br />
+      보통 순서: 구역 키 → <kbd>1</kbd> → <kbd>L</kbd> 랜드마크 입력 → <kbd>Enter</kbd>.
+      장소를 알 수 없거나 인물이 식별되면 <kbd>2</kbd> → <kbd>Enter</kbd>.<br />
+      누를 때마다 바로 저장됩니다.
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id)
+let rows = [], zones = [], idx = 0
+
+async function api(path, body) {
+  const res = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error || res.statusText)
+  return data
+}
+
+function visible() {
+  return $('filter').value === 'review' ? rows.filter((r) => r.status === 'review') : rows
+}
+
+function show(msg, kind = 'ok') { $('msg').textContent = msg; $('msg').className = 'msg ' + kind }
+
+function render() {
+  const list = visible()
+  const done = rows.filter((r) => r.status !== 'review').length
+  $('progress').textContent = `완료 ${done} / ${rows.length}` + ($('filter').value === 'review' ? ` · 미정 ${list.length}개 남음` : '')
+  $('barFill').style.width = (rows.length ? (done / rows.length) * 100 : 0) + '%'
+
+  $('strip').innerHTML = ''
+  rows.forEach((r) => {
+    const s = document.createElement('span')
+    s.className = r.status + (list[idx] && list[idx].id === r.id ? ' cur' : '')
+    s.title = `${r.id} ${r.title} (${r.zone || '-'}, ${r.status})`
+    s.onclick = () => { $('filter').value = 'all'; idx = rows.indexOf(r); render() }
+    $('strip').appendChild(s)
+  })
+
+  const r = list[idx]
+  if (!r) {
+    $('img').removeAttribute('src'); $('title').textContent = '모두 끝났어요 🎉'
+    $('meta').textContent = ''; $('desc').textContent = ''; $('landmark').value = ''
+    return
+  }
+  $('img').src = '/' + r.photo.replace(/^\/+/, '')
+  $('title').textContent = r.title
+  $('meta').innerHTML = `${r.id} · 원본 게시물 ${r.sourceId}<br>촬영일 ${r.takenAt || '없음'} · 계절 ${r.season || '없음'} · 사진 ${idx + 1} / ${list.length}`
+  $('desc').textContent = r.description
+  $('desc').className = 'desc' + (r.description === '설명 없음' ? ' none' : '')
+  $('landmark').value = r.landmark || ''
+  document.querySelectorAll('#zones button').forEach((b) => b.classList.toggle('on', b.dataset.zone === r.zone))
+  document.querySelectorAll('.status button').forEach((b) => b.classList.toggle('on', b.dataset.status === r.status))
+
+  $('landmarks').innerHTML = [...new Set(rows.map((x) => x.landmark).filter(Boolean))].map((l) => `<option value="${l}">`).join('')
+  // 다음 사진 미리 불러오기
+  if (list[idx + 1]) new Image().src = '/' + list[idx + 1].photo
+}
+
+async function update(patch, advance = false) {
+  const list = visible()
+  const r = list[idx]
+  if (!r) return
+  try {
+    const saved = await api('/api/missions/' + r.id, patch)
+    Object.assign(r, saved)
+    show(`저장됨: ${r.id} → 구역 ${r.zone || '-'}, ${r.status}`)
+    if (advance) {
+      // '미정만' 보기에서는 처리한 사진이 목록에서 빠지므로 idx를 그대로 두면 다음 사진이 됨
+      if ($('filter').value !== 'review' || r.status === 'review') idx = idx + 1
+      idx = Math.max(0, Math.min(idx, visible().length - 1))
+    }
+    render()
+  } catch (e) { show(e.message, 'err') }
+}
+
+// 완료: 입력 중인 랜드마크까지 저장하고 다음 사진으로
+function done() {
+  const r = visible()[idx]
+  if (!r) return
+  const lm = $('landmark').value
+  const patch = {}
+  if ((lm.trim() || null) !== (r.landmark || null)) patch.landmark = lm
+  $('landmark').blur()
+  update(patch, true)
+}
+
+function move(d) { idx = Math.max(0, Math.min(idx + d, visible().length - 1)); show(''); render() }
+
+function setZone(z) {
+  const r = visible()[idx]
+  if (r) update({ zone: r.zone === z ? null : z })
+}
+
+// 상태는 선택만 하고 넘어가지 않음 → '완료'로 넘어감
+function setStatus(s) {
+  const lm = $('landmark').value
+  const r = visible()[idx]
+  const patch = { status: s }
+  if (r && (lm.trim() || null) !== (r.landmark || null)) patch.landmark = lm
+  update(patch)
+}
+
+async function init() {
+  const data = await api('/api/missions')
+  rows = data.rows; zones = data.zones
+  $('who').textContent = '👤 ' + data.labeler
+  document.title = `사진 라벨링 · ${data.labeler}`
+  $('done').onclick = done
+  $('zones').innerHTML = zones.map((z) => `<button data-zone="${z}">${z}</button>`).join('')
+  document.querySelectorAll('#zones button').forEach((b) => (b.onclick = () => setZone(b.dataset.zone)))
+  document.querySelectorAll('.status button').forEach((b) => (b.onclick = () => setStatus(b.dataset.status)))
+  $('prev').onclick = () => move(-1)
+  $('next').onclick = () => move(1)
+  $('filter').onchange = () => { idx = 0; render() }
+  $('landmark').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); done() }  // 한글 조합 중 Enter는 무시
+    if (e.key === 'Escape') $('landmark').blur()
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return
+    const k = e.key.toUpperCase()
+    if (zones.includes(k)) setZone(k)
+    else if (k === 'L') { e.preventDefault(); $('landmark').focus() }
+    else if (e.key === '1') setStatus('confirmed')
+    else if (e.key === '2') setStatus('excluded')
+    else if (e.key === '3') setStatus('review')
+    else if (e.key === 'Enter') { e.preventDefault(); done() }
+    else if (e.key === 'ArrowLeft') move(-1)
+    else if (e.key === 'ArrowRight') move(1)
+  })
+  render()
+}
+init().catch((e) => show('불러오기 실패: ' + e.message, 'err'))
+</script>
+</body>
+</html>
