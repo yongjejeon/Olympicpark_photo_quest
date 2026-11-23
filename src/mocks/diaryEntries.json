@@ -1,0 +1,47 @@
+[
+  {
+    "id": "d001",
+    "missionId": "m003",
+    "myPhoto": "/mock/diary/d001.jpg",
+    "score": 84,
+    "shared": true,
+    "location": { "lat": 37.51772, "lng": 127.11921 },
+    "capturedAt": "2026-11-21T14:12:05+09:00"
+  },
+  {
+    "id": "d002",
+    "missionId": "m019",
+    "myPhoto": "/mock/diary/d002.jpg",
+    "score": 71,
+    "shared": false,
+    "location": { "lat": 37.51986, "lng": 127.11648 },
+    "capturedAt": "2026-11-21T14:48:37+09:00"
+  },
+  {
+    "id": "d003",
+    "missionId": "m043",
+    "myPhoto": "/mock/diary/d003.jpg",
+    "score": 77,
+    "shared": true,
+    "location": { "lat": 37.52155, "lng": 127.11937 },
+    "capturedAt": "2026-11-22T11:03:52+09:00"
+  },
+  {
+    "id": "d004",
+    "missionId": "m163",
+    "myPhoto": "/mock/diary/d004.jpg",
+    "score": 91,
+    "shared": false,
+    "location": { "lat": 37.51684, "lng": 127.12187 },
+    "capturedAt": "2026-11-23T15:20:14+09:00"
+  },
+  {
+    "id": "d005",
+    "missionId": "m195",
+    "myPhoto": "/mock/diary/d005.jpg",
+    "score": 73,
+    "shared": true,
+    "location": { "lat": 37.51803, "lng": 127.11562 },
+    "capturedAt": "2026-11-23T15:57:41+09:00"
+  }
+]
