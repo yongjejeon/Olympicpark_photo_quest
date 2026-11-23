@@ -1,0 +1,46 @@
+name: ✨ 기능 요청
+description: 새 기능, 화면, UI 변경
+title: "[기능] "
+labels: ["feature"]
+body:
+  - type: dropdown
+    id: screen
+    attributes:
+      label: 어느 화면인가요?
+      multiple: true
+      options:
+        - 홈
+        - 장소 찾기
+        - 스탬프
+        - 사진 일기
+        - 공통 (탭바, 디자인 등)
+        - 데이터 / 백엔드
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 무엇을 만드나요?
+      placeholder: 예) 장소 찾기 화면에 오늘의 미션 사진 카드 보여주기
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 왜 필요한가요?
+      description: 사용자에게 어떤 도움이 되는지 적어 주세요.
+  - type: textarea
+    id: done
+    attributes:
+      label: 완료 조건
+      description: 이게 다 되면 이슈를 닫아요.
+      value: |
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: 참고 시안 / 링크
+      description: Dribbble 링크, 캡처 이미지 등

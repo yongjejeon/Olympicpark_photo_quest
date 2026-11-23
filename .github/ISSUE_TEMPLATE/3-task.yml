@@ -1,0 +1,26 @@
+name: 📋 작업
+description: 라벨링, 문서, 데이터 정리처럼 개발이 아닌 일
+title: "[작업] "
+labels: ["task"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 무슨 작업인가요?
+      placeholder: 예) 담당 사진 70장 라벨링
+    validations:
+      required: true
+  - type: textarea
+    id: todo
+    attributes:
+      label: 할 일 목록
+      value: |
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: input
+    id: due
+    attributes:
+      label: 마감일
+      placeholder: 예) 11/25
