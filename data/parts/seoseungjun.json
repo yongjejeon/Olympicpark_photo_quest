@@ -4,14 +4,14 @@
   "rows": [
     {
       "id": "m004",
-      "zone": null,
+      "zone": "B",
       "landmark": null,
       "title": "88호수의 조각작품",
       "description": "올림픽공원의 구경(九景)중 7경인 88호수와 조각작품의 겨울 풍경",
       "photo": "photos/m004.jpg",
       "takenAt": "2012-02-01",
       "season": "winter",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1134-2"
     },
     {
@@ -23,43 +23,43 @@
       "photo": "photos/m008.jpg",
       "takenAt": "2012-01-31",
       "season": "winter",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1138-2"
     },
     {
       "id": "m012",
-      "zone": null,
-      "landmark": null,
+      "zone": "B",
+      "landmark": "오륜정팔각정",
       "title": "88호수의 정자",
       "description": "88호수 수변의 정자",
       "photo": "photos/m012.jpg",
       "takenAt": "2012-02-01",
       "season": "winter",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1142-2"
     },
     {
       "id": "m016",
-      "zone": null,
-      "landmark": null,
+      "zone": "A",
+      "landmark": "오륜정팔각정",
       "title": "88호수의 겨울",
       "description": "올림픽공원 구경(九景)중 7경인 88호수의 눈내리는 겨울",
       "photo": "photos/m016.jpg",
       "takenAt": "2012-01-31",
       "season": "winter",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1146-2"
     },
     {
       "id": "m020",
-      "zone": null,
-      "landmark": null,
+      "zone": "G",
+      "landmark": "세계평화의문",
       "title": "세계평화의문",
       "description": "가을날 올림픽공원 구경(九景)중 1경인 세계평화의문 전경",
       "photo": "photos/m020.jpg",
       "takenAt": "2011-10-26",
       "season": "autumn",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1150-2"
     },
     {
@@ -71,31 +71,31 @@
       "photo": "photos/m024.jpg",
       "takenAt": "2011-10-26",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1154-2"
     },
     {
       "id": "m028",
-      "zone": null,
-      "landmark": null,
+      "zone": "B",
+      "landmark": "올림픽수영장",
       "title": "88호수의 겨울",
       "description": "올림픽공원의 9경중 7경인 88호수의 겨울풍경",
       "photo": "photos/m028.jpg",
       "takenAt": "2012-01-31",
       "season": "winter",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1158-2"
     },
     {
       "id": "m032",
       "zone": null,
-      "landmark": null,
+      "landmark": "나홀로나무",
       "title": "내성농장",
       "description": "내성농장에서 바라본 올림픽공원의 구경(九景)중 제6경인 나홀로나무(일명:외톨이나무)",
       "photo": "photos/m032.jpg",
       "takenAt": "2012-02-01",
       "season": "winter",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1162-2"
     },
     {
@@ -107,7 +107,7 @@
       "photo": "photos/m036.jpg",
       "takenAt": "2011-11-03",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1166-1"
     },
     {
@@ -119,19 +119,19 @@
       "photo": "photos/m040.jpg",
       "takenAt": "2011-11-03",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1170-1"
     },
     {
       "id": "m044",
-      "zone": null,
-      "landmark": null,
+      "zone": "B",
+      "landmark": "올림픽수영장",
       "title": "88호수와 올림픽수영경기장",
       "description": "올림픽공원 구경(九景)중 7경인 88호수와 함께 있는 올림픽수영경기장의 모습",
       "photo": "photos/m044.jpg",
       "takenAt": "2011-10-25",
       "season": "autumn",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1174-1"
     },
     {
@@ -143,31 +143,31 @@
       "photo": "photos/m048.jpg",
       "takenAt": "2011-10-25",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1178-1"
     },
     {
       "id": "m052",
-      "zone": null,
-      "landmark": null,
+      "zone": "D",
+      "landmark": "KSPO돔",
       "title": "올림픽공원 풍경",
       "description": "겨울철 몽촌토성 산책로에서 바라본 체조경기장(좌)과 핸드볼경기장(우)",
       "photo": "photos/m052.jpg",
       "takenAt": "2012-02-01",
       "season": "winter",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1215-2"
     },
     {
       "id": "m056",
-      "zone": null,
-      "landmark": null,
+      "zone": "G",
+      "landmark": "음악분수",
       "title": "몽촌해자음악분수",
       "description": "올림픽공원 구경(九景)중 3경인 몽촌해자음악분수의 겨울",
       "photo": "photos/m056.jpg",
       "takenAt": "2012-02-01",
       "season": "winter",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1245-2"
     },
     {
@@ -179,19 +179,19 @@
       "photo": "photos/m060.jpg",
       "takenAt": "2012-02-01",
       "season": "winter",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1250-2"
     },
     {
       "id": "m064",
-      "zone": null,
-      "landmark": null,
+      "zone": "C",
+      "landmark": "나홀로나무",
       "title": "출사",
       "description": "올림픽공원 구경(九景)중 6경인 나홀로나무 앞에서 사진촬영중인 시민들 (세로사진)",
       "photo": "photos/m064.jpg",
       "takenAt": "2011-10-27",
       "season": "autumn",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1254-1"
     },
     {
@@ -203,19 +203,19 @@
       "photo": "photos/m068.jpg",
       "takenAt": "2011-11-03",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1258-1"
     },
     {
       "id": "m072",
       "zone": null,
-      "landmark": null,
+      "landmark": "나홀로나무",
       "title": "나홀로나무와 내성농장",
       "description": "올림픽공원 구경(九景)중 6경인 나홀로나무와 내성농장의 풍경",
       "photo": "photos/m072.jpg",
       "takenAt": "2011-09-26",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1262-1"
     },
     {
@@ -227,7 +227,7 @@
       "photo": "photos/m076.jpg",
       "takenAt": "2011-10-18",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1266-1"
     },
     {
@@ -239,7 +239,7 @@
       "photo": "photos/m080.jpg",
       "takenAt": "2011-09-26",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1270-1"
     },
     {
@@ -251,7 +251,7 @@
       "photo": "photos/m084.jpg",
       "takenAt": "2011-09-26",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1274-1"
     },
     {
@@ -263,7 +263,7 @@
       "photo": "photos/m088.jpg",
       "takenAt": "2011-10-23",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1278-1"
     },
     {
@@ -275,19 +275,19 @@
       "photo": "photos/m092.jpg",
       "takenAt": "2011-10-18",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1282-1"
     },
     {
       "id": "m096",
-      "zone": null,
-      "landmark": null,
+      "zone": "G",
+      "landmark": "세계평화의문",
       "title": "세계평화의문 전경",
       "description": "올림픽공원 구경(九景)중 1경인 세계평화의문과 주변 경관",
       "photo": "photos/m096.jpg",
       "takenAt": "2011-09-26",
       "season": "autumn",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1286-1"
     },
     {
@@ -299,31 +299,31 @@
       "photo": "photos/m100.jpg",
       "takenAt": "2011-08-21",
       "season": "summer",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1290-1"
     },
     {
       "id": "m104",
-      "zone": null,
-      "landmark": null,
+      "zone": "E",
+      "landmark": "야생화학습장",
       "title": "야생화단지의 미로 조형물",
       "description": "올림픽공원 야생화단지에 조성된 미로 조형물",
       "photo": "photos/m104.jpg",
       "takenAt": "2011-08-21",
       "season": "summer",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1294-1"
     },
     {
       "id": "m108",
-      "zone": null,
+      "zone": "G",
       "landmark": null,
       "title": "물레방아",
       "description": "올림픽공원 몽촌해자에 위치한 물레방아의 모습",
       "photo": "photos/m108.jpg",
       "takenAt": "2011-08-21",
       "season": "summer",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1298-1"
     },
     {
@@ -335,7 +335,7 @@
       "photo": "photos/m112.jpg",
       "takenAt": "2011-08-21",
       "season": "summer",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1302-1"
     },
     {
@@ -347,7 +347,7 @@
       "photo": "photos/m116.jpg",
       "takenAt": "2011-08-21",
       "season": "summer",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1306-1"
     },
     {
@@ -359,19 +359,19 @@
       "photo": "photos/m120.jpg",
       "takenAt": "2011-08-21",
       "season": "summer",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1310-1"
     },
     {
       "id": "m124",
-      "zone": null,
-      "landmark": null,
+      "zone": "F",
+      "landmark": "곰말다리",
       "title": "몽촌해자",
       "description": "올림픽공원 구경(九景)중 3경인 몽촌해자와 곰말다리의 풍경",
       "photo": "photos/m124.jpg",
       "takenAt": "2011-05-03",
       "season": "spring",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1314-1"
     },
     {
@@ -383,19 +383,19 @@
       "photo": "photos/m128.jpg",
       "takenAt": "2011-08-21",
       "season": "summer",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1318-1"
     },
     {
       "id": "m132",
-      "zone": null,
-      "landmark": null,
+      "zone": "F",
+      "landmark": "곰말다리",
       "title": "몽촌해자",
       "description": "올림픽공원 구경(九景)중 3경인 몽촌해자의 풍경을 바라보는 시민들의 모습",
       "photo": "photos/m132.jpg",
       "takenAt": "2011-04-28",
       "season": "spring",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1322-1"
     },
     {
@@ -407,7 +407,7 @@
       "photo": "photos/m136.jpg",
       "takenAt": "2011-04-16",
       "season": "spring",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1326-1"
     },
     {
@@ -419,19 +419,19 @@
       "photo": "photos/m140.jpg",
       "takenAt": "2011-04-28",
       "season": "spring",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1330-1"
     },
     {
       "id": "m144",
-      "zone": null,
+      "zone": "B",
       "landmark": null,
       "title": "88호수 산책로",
       "description": "올림픽공원 구경(九景)중 7경인 88호수의 산책로 풍경",
       "photo": "photos/m144.jpg",
       "takenAt": "2011-08-21",
       "season": "summer",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1334-1"
     },
     {
@@ -443,7 +443,7 @@
       "photo": "photos/m148.jpg",
       "takenAt": "2012-07-04",
       "season": "summer",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1338-1"
     },
     {
@@ -455,43 +455,43 @@
       "photo": "photos/m152.jpg",
       "takenAt": "2011-01-24",
       "season": "winter",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1342-1"
     },
     {
       "id": "m156",
-      "zone": null,
-      "landmark": null,
+      "zone": "D",
+      "landmark": "88잔디마당",
       "title": "88마당의 전경",
       "description": "올림픽공원 88마당의 조각작품과 시민들",
       "photo": "photos/m156.jpg",
       "takenAt": "2012-07-04",
       "season": "summer",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1346-1"
     },
     {
       "id": "m160",
-      "zone": null,
-      "landmark": null,
+      "zone": "G",
+      "landmark": "세계평화의문",
       "title": "광장의 저녁",
       "description": "서울올림픽의 대표조형물이자 올림픽공원 구경(九景)중 1경인 세계평화의문 주변의 저녁 풍경",
       "photo": "photos/m160.jpg",
       "takenAt": "2012-07-03",
       "season": "summer",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1350-1"
     },
     {
       "id": "m164",
-      "zone": null,
-      "landmark": null,
+      "zone": "K",
+      "landmark": "장미광장",
       "title": "장미축제",
       "description": "올림픽공원 구경(九景)중 9경인 장미광장은 13,260㎡에 146종 16,368주의 장미가 식재되어 있으며 매년 봄,가을 장미축제가 개최됨",
       "photo": "photos/m164.jpg",
       "takenAt": "2011-06-03",
       "season": "summer",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1354-1"
     },
     {
@@ -503,43 +503,43 @@
       "photo": "photos/m168.jpg",
       "takenAt": "2009-03-27",
       "season": "spring",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1358-1"
     },
     {
       "id": "m172",
-      "zone": null,
-      "landmark": null,
+      "zone": "G",
+      "landmark": "세계평화의문",
       "title": "세계평화의문",
       "description": "올림픽공원 구경(九景)중 1경인 세계평화의문 전경",
       "photo": "photos/m172.jpg",
       "takenAt": "2007-07-06",
       "season": "summer",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1362-1"
     },
     {
       "id": "m176",
-      "zone": null,
-      "landmark": null,
+      "zone": "J",
+      "landmark": "조각공원",
       "title": "조각공원의 단편",
       "description": "올림픽공원 조각공원에 자리한 청동 조각작품 '길' 의 모습",
       "photo": "photos/m176.jpg",
       "takenAt": "2004-08-10",
       "season": "summer",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1366-1"
     },
     {
       "id": "m180",
-      "zone": null,
-      "landmark": null,
+      "zone": "G",
+      "landmark": "세계평화의문",
       "title": "세계평화의문",
       "description": "올림픽공원 구경(九景)중 1경인 세계평화의문 전경",
       "photo": "photos/m180.jpg",
       "takenAt": "2007-07-09",
       "season": "summer",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1370-1"
     },
     {
@@ -551,7 +551,7 @@
       "photo": "photos/m184.jpg",
       "takenAt": "2012-07-02",
       "season": "summer",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1374-1"
     },
     {
@@ -563,7 +563,7 @@
       "photo": "photos/m188.jpg",
       "takenAt": "2012-07-12",
       "season": "summer",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1378-1"
     },
     {
@@ -575,19 +575,19 @@
       "photo": "photos/m192.jpg",
       "takenAt": "2011-04-04",
       "season": "spring",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1382-1"
     },
     {
       "id": "m196",
       "zone": null,
-      "landmark": null,
+      "landmark": "나홀로나무",
       "title": "내성농장과 나홀로나무",
       "description": "올림픽공원 구경(九景)중 6경인 나홀로나무와 내성농장의 봄 품경",
       "photo": "photos/m196.jpg",
       "takenAt": "2011-03-30",
       "season": "spring",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1386-1"
     },
     {
@@ -599,7 +599,7 @@
       "photo": "photos/m200.jpg",
       "takenAt": "2012-01-25",
       "season": "winter",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1390-1"
     },
     {
@@ -611,19 +611,19 @@
       "photo": "photos/m204.jpg",
       "takenAt": "2012-01-25",
       "season": "winter",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1394-1"
     },
     {
       "id": "m208",
-      "zone": null,
-      "landmark": null,
+      "zone": "E",
+      "landmark": "세계평화의문",
       "title": "몽촌해자음악분수",
       "description": "올림픽공원 구경(九景)중 3경인 몽촌해자음악분수와 1경인 세계평화의문의 광경",
       "photo": "photos/m208.jpg",
       "takenAt": "2011-04-11",
       "season": "spring",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1398-1"
     },
     {
@@ -635,31 +635,31 @@
       "photo": "photos/m212.jpg",
       "takenAt": "2012-07-04",
       "season": "summer",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1402-1"
     },
     {
       "id": "m216",
-      "zone": null,
-      "landmark": null,
+      "zone": "G",
+      "landmark": "세계평화의문",
       "title": "세계평화의문",
       "description": "올림픽공원 구경(九景)중 1경인 세계평화의문 전경",
       "photo": "photos/m216.jpg",
       "takenAt": "2007-07-09",
       "season": "summer",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1406-1"
     },
     {
       "id": "m220",
-      "zone": null,
+      "zone": "J",
       "landmark": null,
       "title": "대화(조각)",
       "description": "올림픽공원 구경(九景)중 4경인 대화(조각)는 화강암 6.0×1.8×3.3m의 규모로 서로의 생각과 느낌을 교환하려 애쓰는 모습을 조각을 통하여 형상화함",
       "photo": "photos/m220.jpg",
       "takenAt": "2012-07-19",
       "season": "summer",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1410-1"
     },
     {
@@ -671,19 +671,19 @@
       "photo": "photos/m224.jpg",
       "takenAt": "2009-03-27",
       "season": "spring",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1414-1"
     },
     {
       "id": "m228",
-      "zone": null,
-      "landmark": null,
+      "zone": "C",
+      "landmark": "곰말다리",
       "title": "곰말다리의 겨울",
       "description": "몽촌해자에 위치한 곰말다리의 겨울 풍경 몽촌토성이 있던 고을이름은 몽촌(夢村)으로 꿈마을이었고, 원래 이름이 곰말이었던 데서 곰말다리로 명명되어 1986년 준공됨",
       "photo": "photos/m228.jpg",
       "takenAt": "2011-01-24",
       "season": "winter",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1418-1"
     },
     {
@@ -695,7 +695,7 @@
       "photo": "photos/m232.jpg",
       "takenAt": "2011-04-28",
       "season": "spring",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1422-1"
     },
     {
@@ -707,7 +707,7 @@
       "photo": "photos/m236.jpg",
       "takenAt": "2011-11-03",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1426-1"
     },
     {
@@ -719,31 +719,31 @@
       "photo": "photos/m240.jpg",
       "takenAt": "2011-08-21",
       "season": "summer",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1430-1"
     },
     {
       "id": "m244",
       "zone": null,
-      "landmark": null,
+      "landmark": "나홀로나무",
       "title": "내성농장의 가을",
       "description": "올림픽공원 구경(九景)중 6경인 나홀로나무가 있는 내성농장의 가을풍경",
       "photo": "photos/m244.jpg",
       "takenAt": "2011-09-26",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1434-1"
     },
     {
       "id": "m248",
-      "zone": null,
-      "landmark": null,
+      "zone": "G",
+      "landmark": "세계평화의문",
       "title": "세계평화의문",
       "description": "올림픽공원 구경(九景)중 1경인 세계평화의문은 88서울올림픽의 대표 조형물임",
       "photo": "photos/m248.jpg",
       "takenAt": "2007-07-06",
       "season": "summer",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "1438-1"
     },
     {
@@ -755,7 +755,7 @@
       "photo": "photos/m252.jpg",
       "takenAt": "2016-09-24",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "1442-1"
     },
     {
@@ -767,7 +767,7 @@
       "photo": "photos/m256.jpg",
       "takenAt": "2024-03-27",
       "season": "spring",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "7131-1"
     },
     {
@@ -779,7 +779,7 @@
       "photo": "photos/m257.jpg",
       "takenAt": "2023-03-31",
       "season": "spring",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "7131-2"
     },
     {
@@ -791,7 +791,7 @@
       "photo": "photos/m264.jpg",
       "takenAt": "2023-05-23",
       "season": "spring",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "7135-1"
     },
     {
@@ -803,7 +803,7 @@
       "photo": "photos/m265.jpg",
       "takenAt": "2023-05-23",
       "season": "spring",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "7135-2"
     },
     {
@@ -815,19 +815,19 @@
       "photo": "photos/m266.jpg",
       "takenAt": "2023-05-23",
       "season": "spring",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "7135-3"
     },
     {
       "id": "m277",
-      "zone": null,
-      "landmark": null,
+      "zone": "E",
+      "landmark": "야생화학습장",
       "title": "야생화 학습장",
       "description": "설명 없음",
       "photo": "photos/m277.jpg",
       "takenAt": "2026-09-17",
       "season": "autumn",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "8049-b1"
     },
     {
@@ -839,19 +839,19 @@
       "photo": "photos/m281.jpg",
       "takenAt": "2026-09-17",
       "season": "autumn",
-      "status": "review",
+      "status": "excluded",
       "sourceId": "8053-2"
     },
     {
       "id": "m282",
-      "zone": null,
-      "landmark": null,
+      "zone": "K",
+      "landmark": "장미광장",
       "title": "장미광장",
       "description": "설명 없음",
       "photo": "photos/m282.jpg",
       "takenAt": "2026-09-17",
       "season": "autumn",
-      "status": "review",
+      "status": "confirmed",
       "sourceId": "8053-3"
     }
   ]
