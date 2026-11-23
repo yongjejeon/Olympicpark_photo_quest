@@ -6,8 +6,9 @@
 
 import mockCommunityPhotos from '../mocks/communityPhotos.json'
 
-// 임시 성공 기준 점수. #7에서 실제 기준을 정하면 서버가 판정하므로 이 값은 지운다.
-const FAKE_PASS_SCORE = 70
+// 서버 점수와 같은 의미: 0~100점, 50점 이상이면 성공 (docs/judge-decisions.md 6장).
+// 실제 서버로 바꾸면 서버가 판정하므로 이 값은 지운다.
+const FAKE_PASS_SCORE = 50
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -16,7 +17,7 @@ const sharedThisSession = []
 
 /**
  * 찍은 사진과 미션 원본 사진의 유사도를 판정한다.
- * 가짜 버전: 0.8초 뒤 50~95점 무작위, 70점 이상이면 성공.
+ * 가짜 버전: 0.8초 뒤 0~100점 무작위, 50점 이상이면 성공.
  * @param {{ id: string }} mission  missions.json의 미션
  * @param {Blob} photoBlob  찍은 사진
  * @returns {Promise<{ score: number, passed: boolean }>}
@@ -25,7 +26,7 @@ export async function judge(mission, photoBlob) {
   if (!mission?.id) throw new Error('judge: mission.id가 없습니다')
   if (!photoBlob) throw new Error('judge: 사진이 없습니다')
   await wait(800)
-  const score = 50 + Math.floor(Math.random() * 46)
+  const score = Math.floor(Math.random() * 101)
   return { score, passed: score >= FAKE_PASS_SCORE }
 }
 

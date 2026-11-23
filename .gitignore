@@ -35,3 +35,4 @@ __pycache__/
 
 # 판정 서버 가상환경, 미리 계산한 파일 중 큰 것
 server/.venv/
+server/data/

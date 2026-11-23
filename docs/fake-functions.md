@@ -12,7 +12,7 @@
 
 | 파일 | 함수 | 돌려주는 값 | 가짜 동작 | 실제 구현 |
 |---|---|---|---|---|
-| `src/lib/api.js` | `judge(mission, photoBlob)` | `{ score, passed }` | 0.8초 뒤 50~95점 무작위, 70점 이상 성공 | 개발 2 (#7) |
+| `src/lib/api.js` | `judge(mission, photoBlob)` | `{ score, passed }` | 0.8초 뒤 0~100점 무작위, 50점 이상 성공 | 개발 2 (#7) |
 | | `sharePhoto(missionId, photoBlob)` | `{ photoUrl }` | 서버 대신 메모리에 추가 | 개발 2 (#13) |
 | | `getCommunityPhotos(missionId)` | `[{ photoUrl, createdAt }]` | 더미 + 이번에 공유한 사진, 최신순 최대 20개 | 개발 2 (#13) |
 | `src/lib/records.js` | `saveDiary(entry)` | 저장된 항목의 `id` | 메모리에 저장, **위치 없으면 에러** | 개발 3 (#6 이슈 1) |
