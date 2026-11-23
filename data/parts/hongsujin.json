@@ -167,7 +167,7 @@
       "photo": "photos/m055.jpg",
       "takenAt": "2012-02-01",
       "season": "winter",
-      "status": "confirmed",
+      "status": "excluded",
       "sourceId": "1218-2"
     },
     {
@@ -251,7 +251,7 @@
       "photo": "photos/m083.jpg",
       "takenAt": "2011-09-26",
       "season": "autumn",
-      "status": "confirmed",
+      "status": "excluded",
       "sourceId": "1273-1"
     },
     {
@@ -347,7 +347,7 @@
       "photo": "photos/m115.jpg",
       "takenAt": "2011-08-21",
       "season": "summer",
-      "status": "confirmed",
+      "status": "excluded",
       "sourceId": "1305-1"
     },
     {
@@ -719,7 +719,7 @@
       "photo": "photos/m239.jpg",
       "takenAt": "2011-09-26",
       "season": "autumn",
-      "status": "confirmed",
+      "status": "excluded",
       "sourceId": "1429-1"
     },
     {
