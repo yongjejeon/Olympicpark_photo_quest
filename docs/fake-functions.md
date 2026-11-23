@@ -13,8 +13,8 @@
 | 파일 | 함수 | 돌려주는 값 | 가짜 동작 | 실제 구현 |
 |---|---|---|---|---|
 | `src/lib/api.js` | `judge(mission, photoBlob)` | `{ score, passed }` | 0.8초 뒤 50~95점 무작위, 70점 이상 성공 | 개발 2 (#7) |
-| | `sharePhoto(missionId, photoBlob)` | `{ photoUrl }` | 서버 대신 메모리에 추가 | 개발 2 (#6 이슈 3) |
-| | `getCommunityPhotos(missionId)` | `[{ photoUrl, createdAt }]` | 더미 + 이번에 공유한 사진, 최신순 최대 20개 | 개발 2 (#6 이슈 3) |
+| | `sharePhoto(missionId, photoBlob)` | `{ photoUrl }` | 서버 대신 메모리에 추가 | 개발 2 (#13) |
+| | `getCommunityPhotos(missionId)` | `[{ photoUrl, createdAt }]` | 더미 + 이번에 공유한 사진, 최신순 최대 20개 | 개발 2 (#13) |
 | `src/lib/records.js` | `saveDiary(entry)` | 저장된 항목의 `id` | 메모리에 저장, **위치 없으면 에러** | 개발 3 (#6 이슈 1) |
 | | `updateDiaryShared(id, shared)` | 없음 | 일기 항목의 `shared` 변경 | 개발 3 (#6 이슈 1) |
 | | `getDiary()` | `[DiaryEntry]` 최신순 | 더미 6개 + 저장한 항목 | 개발 3 (#6 이슈 1) |
@@ -29,7 +29,7 @@
 
 ## 2. 화면에서 쓰는 법
 
-### 2.1 장소 찾기: 촬영 → 판정 → 저장 → 공유 (개발 1, #4)
+### 2.1 장소 찾기: 촬영 → 판정 → 저장 → 공유 (개발 1, #4 · 공유 질문 #14)
 
 ```jsx
 import { judge, sharePhoto } from '../lib/api.js'
@@ -191,9 +191,9 @@ const originalSrc = `/data/${mission.photo}` // "/data/photos/m003.jpg"
 
 | 함수 | 담당 | 바꾸는 시점 |
 |---|---|---|
-| `saveDiary`, `getDiary`, `getSuccessCount`, `updateDiaryShared` | 개발 3 | IndexedDB 구현 완료 시 (11/24~25) |
-| `judge` | 개발 2 | 판정 서버를 Hugging Face Spaces에 배포한 뒤 |
-| `sharePhoto`, `getCommunityPhotos` | 개발 2 | 공유 API를 배포한 뒤 |
+| `saveDiary`, `getDiary`, `getSuccessCount`, `updateDiaryShared` | 개발 3 (#6 이슈 1) | IndexedDB 구현 완료 시 (11/24~25) |
+| `judge` | 개발 2 (#7) | 판정 서버를 Hugging Face Spaces에 배포한 뒤 |
+| `sharePhoto`, `getCommunityPhotos` | 개발 2 (#13) | 공유 API를 배포한 뒤 |
 
 **11/26(목) 기능 연결까지 전부 진짜 함수로 바뀌어 있어야 한다.** 11/27 현장 테스트를 가짜 함수로 하면 안 된다.
 
@@ -214,6 +214,8 @@ const originalSrc = `/data/${mission.photo}` // "/data/photos/m003.jpg"
 ## 5. 관련 이슈
 
 - #4 장소 찾기: 미션 사진 카드 + 촬영·위치 저장
-- #6 사진 기록: 사진 일기 + 시민 기록 공유 (연결 함수 약속)
+- #6 사진 기록: 사진 일기 저장·화면, 시민 기록 화면 (연결 함수 약속)
 - #7 판정 서버: 장면 유사도(DINOv2) + 구도 일치(특징점 매칭)
 - #9 스탬프
+- #13 공유 API: 시민 기록 사진 저장·조회 (Supabase)
+- #14 성공 후 공유 질문
