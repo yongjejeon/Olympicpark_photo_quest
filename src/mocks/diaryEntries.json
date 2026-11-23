@@ -43,5 +43,14 @@
     "shared": true,
     "location": { "lat": 37.51803, "lng": 127.11562 },
     "capturedAt": "2026-11-23T15:57:41+09:00"
+  },
+  {
+    "id": "d006",
+    "missionId": "m003",
+    "myPhoto": "/mock/diary/d006.jpg",
+    "score": 79,
+    "shared": false,
+    "location": { "lat": 37.51769, "lng": 127.11935 },
+    "capturedAt": "2026-11-23T16:31:09+09:00"
   }
 ]

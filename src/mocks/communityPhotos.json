@@ -1,0 +1,32 @@
+[
+  {
+    "missionId": "m003",
+    "photoUrl": "/mock/community/c001.jpg",
+    "createdAt": "2026-11-20T10:24:51+09:00"
+  },
+  {
+    "missionId": "m003",
+    "photoUrl": "/mock/community/c002.jpg",
+    "createdAt": "2026-11-22T13:05:17+09:00"
+  },
+  {
+    "missionId": "m003",
+    "photoUrl": "/mock/diary/d001.jpg",
+    "createdAt": "2026-11-21T14:12:05+09:00"
+  },
+  {
+    "missionId": "m043",
+    "photoUrl": "/mock/community/c003.jpg",
+    "createdAt": "2026-11-19T16:40:02+09:00"
+  },
+  {
+    "missionId": "m043",
+    "photoUrl": "/mock/diary/d003.jpg",
+    "createdAt": "2026-11-22T11:03:52+09:00"
+  },
+  {
+    "missionId": "m195",
+    "photoUrl": "/mock/diary/d005.jpg",
+    "createdAt": "2026-11-23T15:57:41+09:00"
+  }
+]
