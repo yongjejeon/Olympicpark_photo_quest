@@ -1,0 +1,11 @@
+# 판정 서버 전용 (프로젝트 공용 .gitignore를 건드리지 않으려고 여기에 둠)
+
+# 가상환경
+.venv/
+
+# 미리 계산한 기준 데이터 (약 20MB, server/precompute.py로 다시 만듦)
+data/
+
+# 휴대폰 시험 사진과 결과 (촬영 위치·사람 포함 가능). README만 올림
+field/*
+!field/README.md

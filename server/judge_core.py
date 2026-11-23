@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import io
+import os
 
 import cv2
 import numpy as np
@@ -21,7 +22,29 @@ SIFT_FEATURES = 1000        # 사진당 최대 특징점 수
 RATIO = 0.75                # Lowe ratio test
 RANSAC_REPROJ = 8.0         # RANSAC 허용 오차(px, MATCH_LONG_SIDE 기준)
 
+# 성공 기준 (환경변수로 바꿀 수 있음). 근거: docs/judge-decisions.md 5장
+SIM_MIN = float(os.getenv("SIM_MIN", "0.40"))
+MATCH_MIN = int(os.getenv("MATCH_MIN", "30"))
+
 torch.set_num_threads(max(1, torch.get_num_threads()))
+
+try:  # 아이폰 HEIC 사진도 열 수 있게 (없으면 JPEG/PNG만)
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+except ImportError:
+    pass
+
+
+def is_passed(similarity: float, matches: int) -> bool:
+    return similarity >= SIM_MIN and matches >= MATCH_MIN
+
+
+def to_score(similarity: float, matches: int) -> int:
+    """화면 표시용 0~100점. 50점 이상 = 성공. 매칭 수 기준(MATCH_MIN)이 50점, 그 두 배 이상이 100점."""
+    score = round(100 * min(matches / MATCH_MIN, 2) / 2)
+    if similarity < SIM_MIN:
+        score = min(score, 49)
+    return int(score)
 
 
 def load_image(src: str | bytes) -> Image.Image:

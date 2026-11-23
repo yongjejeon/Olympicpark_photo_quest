@@ -4,8 +4,8 @@
   server/.venv/Scripts/python.exe -m uvicorn app:app --app-dir server --port 8000
 
 설정 (환경변수, 없으면 기본값)
-  SIM_MIN          장면 유사도 기준 (기본 0.40)
-  MATCH_MIN        구도 일치(매칭 수) 기준 (기본 30)
+  SIM_MIN          장면 유사도 기준 (기본 0.40, judge_core.py)
+  MATCH_MIN        구도 일치(매칭 수) 기준 (기본 30, judge_core.py)
   ALLOWED_ORIGINS  프론트 주소, 쉼표로 구분 (기본 http://localhost:5173)
   MAX_UPLOAD_MB    사진 최대 크기 (기본 10)
 
@@ -23,10 +23,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from PIL import UnidentifiedImageError
 
 sys.path.insert(0, str(Path(__file__).parent))
-from judge_core import MODEL_NAME, Embedder, count_matches, keypoints, load_image  # noqa: E402
+from judge_core import (  # noqa: E402
+    MATCH_MIN, MODEL_NAME, SIM_MIN, Embedder, count_matches, is_passed, keypoints, load_image, to_score,
+)
 
-SIM_MIN = float(os.getenv("SIM_MIN", "0.40"))
-MATCH_MIN = int(os.getenv("MATCH_MIN", "30"))
 MAX_UPLOAD = int(float(os.getenv("MAX_UPLOAD_MB", "10")) * 1024 * 1024)
 ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 REFS_PATH = Path(__file__).parent / "data" / "references.npz"
@@ -56,14 +56,6 @@ refs = References(REFS_PATH)
 embedder = Embedder()
 
 
-def to_score(similarity: float, matches: int) -> int:
-    """화면 표시용 0~100점. 50점 이상 = 성공. 매칭 수 기준(MATCH_MIN)이 50점, 그 두 배 이상이 100점."""
-    score = round(100 * min(matches / MATCH_MIN, 2) / 2)
-    if similarity < SIM_MIN:
-        score = min(score, 49)
-    return int(score)
-
-
 @app.get("/health")
 def health():
     """서버가 깨어 있는지 확인. 시연 전에 미리 호출해서 대기 상태를 깨운다."""
@@ -86,7 +78,7 @@ async def judge(missionId: str = Form(...), photo: UploadFile = File(...)):
     # 사진은 메모리에서만 쓰고 디스크·저장소에 쓰지 않는다
     similarity = float(embedder([img])[0] @ refs.emb[n])
     matches = count_matches(keypoints(img), refs.features(n))
-    passed = similarity >= SIM_MIN and matches >= MATCH_MIN
+    passed = is_passed(similarity, matches)
     del img, data
 
     # TODO(#13): attempts 테이블에 익명 기록 저장 (mission_id, zone=refs.zones[n], score, passed, created_at)
