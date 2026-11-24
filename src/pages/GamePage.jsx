@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import missions from '../../data/missions.json'
-import { judge } from '../lib/api.js'
-import { saveDiary } from '../lib/records.js'
+import { getCommunityPhotos, judge, sharePhoto } from '../lib/api.js'
+import { saveDiary, updateDiaryShared } from '../lib/records.js'
 import { pickNextMission } from '../lib/missionSelection.js'
+import { createPhotoShareSession } from '../lib/photoSharing.js'
 
 // docs/fake-functions.md §2.5: 로컬 원본은 /data/, 게시 후에는 photo에 외부 URL이 담긴다.
 function getMissionPhotoSrc(photo) {
@@ -106,7 +107,14 @@ export default function GamePage() {
     const [busy, setBusy] = useState(false)
     const [result, setResult] = useState(null)
     const [preview, setPreview] = useState('')
+    const [shareStatus, setShareStatus] = useState('idle')
+    const [shareError, setShareError] = useState('')
+    const [communityPhotos, setCommunityPhotos] = useState([])
+    const [communityStatus, setCommunityStatus] = useState('idle')
+    const [showAllCommunity, setShowAllCommunity] = useState(false)
     const cameraInputRef = useRef(null)
+    const shareSessionRef = useRef(null)
+    const sharingInFlightRef = useRef(false)
 
     useEffect(() => {
         if (!navigator.permissions?.query) return undefined
@@ -143,10 +151,22 @@ export default function GamePage() {
     }, [preview])
 
     const imageUrl = mission ? getMissionPhotoSrc(mission.photo) : ''
-    const canTakePhoto = Boolean(mission && imageUrl && locationStatus === 'ready' && !busy)
+    const canTakePhoto = Boolean(
+        mission && imageUrl && locationStatus === 'ready' && !busy
+        && shareStatus !== 'uploading' && communityStatus !== 'loading',
+    )
+
+    function clearShareState() {
+        shareSessionRef.current = null
+        setShareStatus('idle')
+        setShareError('')
+        setCommunityPhotos([])
+        setCommunityStatus('idle')
+        setShowAllCommunity(false)
+    }
 
     function showOtherPhoto() {
-        if (busy) return
+        if (busy || sharingInFlightRef.current) return
 
         const next = pickNextMission(missions, mission)
         if (!next) return
@@ -155,6 +175,7 @@ export default function GamePage() {
         setResult(null)
         setPreview('')
         setLocationMessage('')
+        clearShareState()
     }
 
     async function allowLocation() {
@@ -173,12 +194,13 @@ export default function GamePage() {
     async function handleCapture(event) {
         const file = event.target.files?.[0]
         event.target.value = ''
-        if (!file || !mission || busy || locationStatus !== 'ready') return
+        if (!file || !mission || busy || sharingInFlightRef.current || locationStatus !== 'ready') return
 
         const capturedAt = formatCapturedAt(new Date())
         setBusy(true)
         setResult(null)
         setLocationMessage('')
+        clearShareState()
 
         try {
             // 촬영 직전에 허용된 권한을 다시 확인해 실제 위치를 사진과 함께 기록한다.
@@ -202,8 +224,15 @@ export default function GamePage() {
                 capturedAt,
             })
 
-            // #14 공유 질문 연결 시, 저장 ID와 촬영 Blob을 그대로 재사용할 수 있도록 유지한다.
-            setResult({ type: 'success', score: verdict.score, id, myPhoto })
+            // 저장된 성공 사진만 공유할 수 있다. 미동의 상태에서는 외부 공유 함수를 호출하지 않는다.
+            shareSessionRef.current = createPhotoShareSession({
+                missionId: mission.id,
+                photoBlob: myPhoto,
+                diaryId: id,
+                sharePhoto,
+                updateDiaryShared,
+            })
+            setResult({ type: 'success', score: verdict.score, id, myPhoto, missionId: mission.id })
         } catch (error) {
             if (error?.code === 1 || error?.code === 2 || error?.code === 3) {
                 setLocationStatus(error.code === 1 ? 'denied' : 'error')
@@ -213,6 +242,54 @@ export default function GamePage() {
             }
         } finally {
             setBusy(false)
+        }
+    }
+
+    async function loadCommunityPhotos(missionId, newPhotoUrl = '') {
+        setCommunityStatus('loading')
+
+        try {
+            const photos = await getCommunityPhotos(missionId)
+            // 업로드 직후 API 조회가 늦어져도 공유 완료 사진을 먼저 보여준다.
+            const withLatest = newPhotoUrl && !photos.some((photo) => photo.photoUrl === newPhotoUrl)
+                ? [{ photoUrl: newPhotoUrl, createdAt: new Date().toISOString() }, ...photos]
+                : photos
+
+            setCommunityPhotos(withLatest.slice(0, 20))
+            setCommunityStatus('ready')
+        } catch {
+            setCommunityStatus('error')
+        }
+    }
+
+    async function acceptSharing() {
+        if (result?.type !== 'success' || !shareSessionRef.current) return
+        if (sharingInFlightRef.current || !['idle', 'failed'].includes(shareStatus)) return
+
+        sharingInFlightRef.current = true
+        setShareStatus('uploading')
+        setShareError('')
+
+        try {
+            const { photoUrl } = await shareSessionRef.current.accept()
+            const latestUrl = photoUrl || preview
+
+            setCommunityPhotos([{ photoUrl: latestUrl, createdAt: new Date().toISOString() }])
+            setShareStatus('shared')
+            await loadCommunityPhotos(result.missionId, latestUrl)
+        } catch (error) {
+            setShareStatus('failed')
+            setShareError(error?.message || '업로드에 실패했어요. 다시 시도해 주세요.')
+        } finally {
+            sharingInFlightRef.current = false
+        }
+    }
+
+    function declineSharing() {
+        if (result?.type !== 'success' || shareStatus !== 'idle' || sharingInFlightRef.current) return
+        if (shareSessionRef.current?.decline()) {
+            // '아니요'는 화면 상태만 바꾼다. sharePhoto / updateDiaryShared는 절대 호출하지 않는다.
+            setShareStatus('declined')
         }
     }
 
@@ -273,7 +350,7 @@ export default function GamePage() {
                                 <button
                                     type="button"
                                     onClick={showOtherPhoto}
-                                    disabled={busy || !pickNextMission(missions, mission)}
+                                    disabled={busy || shareStatus === 'uploading' || !pickNextMission(missions, mission)}
                                     className="mt-1 flex w-full items-center justify-center gap-2 rounded-2xl border border-[#d8e4d8] bg-[#f5f8f1] px-4 py-3.5 text-sm font-bold text-[#356648] transition hover:bg-[#e6f0e2] disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     <span aria-hidden="true">↻</span> 다른 사진 보기
@@ -355,6 +432,132 @@ export default function GamePage() {
                                     <p className="mt-3 text-xs leading-5 text-[#6b7c70]">
                                         현재 점수는 개발용 가짜 판정 결과예요. 사진 일기에는 저장을 요청했지만, 임시 저장 함수는 새로고침 시 기록이 초기화됩니다.
                                     </p>
+
+                                    <div className="mt-5 rounded-2xl border border-[#d7e8d8] bg-white p-4">
+                                        {shareStatus === 'idle' && (
+                                            <>
+                                                <p className="text-[11px] font-bold tracking-[0.13em] text-[#4e8754]">
+                                                    SHARE YOUR MEMORY
+                                                </p>
+                                                <h4 className="mt-2 text-lg font-extrabold tracking-tight">
+                                                    시민 기록으로 남길까요?
+                                                </h4>
+                                                <p className="mt-2 text-[13px] leading-6 text-[#65786d]">
+                                                    이 사진을 올림픽공원 시민 기록으로 남길까요? 다른 방문객도 볼 수 있어요.
+                                                </p>
+                                                <div className="mt-4 grid grid-cols-2 gap-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={acceptSharing}
+                                                        className="min-h-12 rounded-xl bg-[#245b43] px-3 py-3 text-[13px] font-bold text-white transition hover:bg-[#194831]"
+                                                    >
+                                                        네, 남길게요
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={declineSharing}
+                                                        className="min-h-12 rounded-xl border border-[#d6e3d7] bg-[#f5f8f3] px-3 py-3 text-[13px] font-bold text-[#506c59] transition hover:bg-[#e6eee4]"
+                                                    >
+                                                        아니요
+                                                    </button>
+                                                </div>
+                                                <p className="mt-3 text-[11px] leading-[19px] text-[#829087]">
+                                                    판정을 위해 사진이 서버로 전송되며, 공유하지 않은 사진은 판정 후 바로 삭제돼요.
+                                                </p>
+                                            </>
+                                        )}
+
+                                        {shareStatus === 'uploading' && (
+                                            <div role="status" aria-live="polite" className="py-5 text-center">
+                                                <span aria-hidden="true" className="mx-auto mb-3 block h-7 w-7 animate-spin rounded-full border-[3px] border-[#c7decf] border-t-[#245b43]" />
+                                                <p className="text-sm font-bold text-[#245b43]">시민 기록에 업로드 중...</p>
+                                                <p className="mt-1 text-xs text-[#728276]">완료될 때까지 잠시만 기다려 주세요.</p>
+                                            </div>
+                                        )}
+
+                                        {shareStatus === 'failed' && (
+                                            <div role="alert" className="space-y-3">
+                                                <h4 className="text-base font-bold text-[#a84735]">공유를 완료하지 못했어요.</h4>
+                                                <p className="text-xs leading-5 text-[#7a716a]">{shareError}</p>
+                                                <button
+                                                    type="button"
+                                                    onClick={acceptSharing}
+                                                    className="min-h-12 w-full rounded-xl bg-[#245b43] px-4 py-3 text-sm font-bold text-white"
+                                                >
+                                                    다시 시도
+                                                </button>
+                                            </div>
+                                        )}
+
+                                        {shareStatus === 'declined' && (
+                                            <div role="status" className="flex items-center gap-3 py-2">
+                                                <span aria-hidden="true" className="text-2xl">🔒</span>
+                                                <div>
+                                                    <h4 className="text-sm font-bold">사진을 공유하지 않았어요.</h4>
+                                                    <p className="mt-1 text-xs text-[#74867b]">시민 기록에 공개되지 않고 비공개로 유지돼요.</p>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {shareStatus === 'shared' && (
+                                            <div role="status" className="flex items-center gap-3 py-2">
+                                                <span aria-hidden="true" className="text-2xl">🌿</span>
+                                                <div>
+                                                    <h4 className="text-sm font-bold">시민 기록에 남겼어요!</h4>
+                                                    <p className="mt-1 text-xs text-[#74867b]">다른 방문객도 이 장소의 사진을 볼 수 있어요.</p>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {shareStatus === 'shared' && (
+                                        <div className="mt-4 rounded-2xl border border-[#d7e8d8] bg-white p-4" aria-label="이 장소의 시민 기록">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <h4 className="text-[15px] font-extrabold">이 장소의 시민 기록</h4>
+                                                <span className="text-xs font-semibold text-[#6c876e]">
+                                                    {communityPhotos.length}장
+                                                </span>
+                                            </div>
+                                            <p className="mb-3 mt-1 text-xs text-[#7c8b80]">
+                                                방금 남긴 사진을 포함한 방문객 기록이에요.
+                                            </p>
+                                            <div className="grid grid-cols-2 gap-2" aria-live="polite">
+                                                {communityPhotos.slice(0, showAllCommunity ? 20 : 4).map((photo, index) => (
+                                                    <img
+                                                        key={photo.photoUrl + index}
+                                                        src={photo.photoUrl}
+                                                        alt={index === 0 ? '이 장소에 공유한 시민 사진' : '이 장소의 시민 기록 사진'}
+                                                        loading={index >= 4 ? 'lazy' : 'eager'}
+                                                        className="aspect-square w-full rounded-xl bg-[#e9efe7] object-cover"
+                                                    />
+                                                ))}
+                                            </div>
+                                            {communityPhotos.length > 4 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowAllCommunity((previous) => !previous)}
+                                                    className="mt-3 min-h-11 w-full rounded-xl border border-[#d6e3d7] bg-[#f5f8f3] px-3 py-2 text-sm font-bold text-[#245b43]"
+                                                >
+                                                    {showAllCommunity ? '접기' : '시민 기록 더 보기'}
+                                                </button>
+                                            )}
+                                            {communityStatus === 'loading' && (
+                                                <p role="status" className="mt-3 text-xs text-[#75877a]">시민 기록 불러오는 중...</p>
+                                            )}
+                                            {communityStatus === 'error' && (
+                                                <div role="alert" className="mt-3 space-y-2">
+                                                    <p className="text-xs text-[#a84735]">기록 목록을 불러오지 못했어요. 공유된 사진은 위에 표시돼요.</p>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => loadCommunityPhotos(result.missionId)}
+                                                        className="rounded-lg border border-[#d8e4d7] px-3 py-2 text-xs font-bold text-[#245b43]"
+                                                    >
+                                                        목록 다시 불러오기
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
                                 </>
                             ) : result.type === 'retry' ? (
                                 <>
