@@ -6,9 +6,14 @@
 
 import mockCommunityPhotos from '../mocks/communityPhotos.json'
 
-// 서버 점수와 같은 의미: 0~100점, 50점 이상이면 성공 (docs/judge-decisions.md 6장).
-// 실제 서버로 바꾸면 서버가 판정하므로 이 값은 지운다.
+// 서버 점수와 같은 의미: 0~100점, 50점 이상이면 성공 (docs/judge-decisions.md 11.4).
+// 실제 서버로 바꾸면 서버가 판정하므로 이 값들은 지운다.
 const FAKE_PASS_SCORE = 50
+const FAKE_HINTS = [
+  '장소는 맞는 것 같아요! 원본 사진과 같은 방향을 보고 찍어 보세요.',
+  '비슷하게 생긴 다른 곳 같아요. 원본 사진을 다시 보고 주변을 둘러보세요.',
+  '원본 사진과 비교해서 서 있는 위치를 조금 옮겨 보세요.',
+]
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -17,17 +22,19 @@ const sharedThisSession = []
 
 /**
  * 찍은 사진과 미션 원본 사진의 유사도를 판정한다.
- * 가짜 버전: 0.8초 뒤 0~100점 무작위, 50점 이상이면 성공.
+ * 가짜 버전: 0.8초 뒤 0~100점 무작위, 50점 이상이면 성공, 실패하면 힌트 하나.
  * @param {{ id: string }} mission  missions.json의 미션
  * @param {Blob} photoBlob  찍은 사진
- * @returns {Promise<{ score: number, passed: boolean }>}
+ * @returns {Promise<{ score: number, passed: boolean, hint: string | null }>}
+ *   hint: 실패 이유 안내 문구 (성공이면 null). 결과 화면에 그대로 보여주면 된다.
  */
 export async function judge(mission, photoBlob) {
   if (!mission?.id) throw new Error('judge: mission.id가 없습니다')
   if (!photoBlob) throw new Error('judge: 사진이 없습니다')
   await wait(800)
   const score = Math.floor(Math.random() * 101)
-  return { score, passed: score >= FAKE_PASS_SCORE }
+  const passed = score >= FAKE_PASS_SCORE
+  return { score, passed, hint: passed ? null : FAKE_HINTS[score % FAKE_HINTS.length] }
 }
 
 /**

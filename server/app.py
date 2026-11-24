@@ -4,11 +4,11 @@
   server/.venv/Scripts/python.exe -m uvicorn app:app --app-dir server --port 8000
 
 설정 (환경변수, 없으면 기본값)
-  SIM_MIN          장면 유사도 기준 (기본 0.40, judge_core.py)
-  MATCH_MIN        구도 일치(매칭 수) 기준 (기본 30, judge_core.py)
+  LAYOUT_MIN, C_MIN, REL_MARGIN, NEAR_DUP, C_FULL   판정 기준 (judge_core.py)
   ALLOWED_ORIGINS  프론트 주소, 쉼표로 구분 (기본 http://localhost:5173)
   MAX_UPLOAD_MB    사진 최대 크기 (기본 10)
 
+판정 기록(attempts)은 저장하지 않는다. 판정 서버는 판정만 하고 사진·기록을 어디에도 남기지 않는다.
 판단 근거: docs/judge-decisions.md
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from PIL import UnidentifiedImageError
 
 sys.path.insert(0, str(Path(__file__).parent))
 from judge_core import (  # noqa: E402
-    MATCH_MIN, MODEL_NAME, SIM_MIN, Embedder, count_matches, is_passed, keypoints, load_image, to_score,
+    C_MIN, LAYOUT_MIN, MODEL_NAME, Embedder, decide, layout_similarity_many, load_image,
 )
 
 MAX_UPLOAD = int(float(os.getenv("MAX_UPLOAD_MB", "10")) * 1024 * 1024)
@@ -42,14 +42,13 @@ class References:
         z = np.load(path)
         if str(z["model"]) != MODEL_NAME:
             raise RuntimeError(f"기준 데이터 모델({z['model']})과 서버 모델({MODEL_NAME})이 다릅니다. precompute 를 다시 실행하세요.")
+        for key in ("layout", "near_dup"):
+            if key not in z:
+                raise RuntimeError(f"기준 데이터에 {key}가 없습니다. server/precompute.py 를 다시 실행하세요.")
         self.index = {str(i): n for n, i in enumerate(z["ids"])}
-        self.zones = [str(x) for x in z["zones"]]
         self.emb = z["emb"]
-        self.pts, self.desc, self.off = z["kp_pts"], z["kp_desc"], z["kp_offset"]
-
-    def features(self, n: int):
-        a, b = self.off[n], self.off[n + 1]
-        return self.pts[a:b], self.desc[a:b].astype(np.float32)
+        self.layout = z["layout"]
+        self.near_dup = z["near_dup"].astype(np.float32)
 
 
 refs = References(REFS_PATH)
@@ -58,12 +57,13 @@ embedder = Embedder()
 
 @app.get("/health")
 def health():
-    """서버가 깨어 있는지 확인. 시연 전에 미리 호출해서 대기 상태를 깨운다."""
-    return {"ok": True, "missions": len(refs.index), "sim_min": SIM_MIN, "match_min": MATCH_MIN}
+    """서버가 깨어 있는지 확인. 시연 전에, 그리고 앱이 장소 찾기 화면에 들어올 때 미리 호출해서 깨운다."""
+    return {"ok": True, "missions": len(refs.index), "c_min": C_MIN, "layout_min": LAYOUT_MIN}
 
 
 @app.post("/judge")
 async def judge(missionId: str = Form(...), photo: UploadFile = File(...)):
+    """찍은 사진 판정 → { score (0~100, 50 이상 = 성공), passed, similarity, layout, hint (실패 이유) }"""
     n = refs.index.get(missionId)
     if n is None:
         raise HTTPException(404, f"판정할 수 없는 미션입니다: {missionId}")
@@ -76,15 +76,7 @@ async def judge(missionId: str = Form(...), photo: UploadFile = File(...)):
         raise HTTPException(415, "이미지 파일이 아닙니다")
 
     # 사진은 메모리에서만 쓰고 디스크·저장소에 쓰지 않는다
-    similarity = float(embedder([img])[0] @ refs.emb[n])
-    matches = count_matches(keypoints(img), refs.features(n))
-    passed = is_passed(similarity, matches)
+    sims = refs.emb @ embedder([img])[0]
+    layouts = layout_similarity_many(embedder.layout([img])[0], refs.layout)
     del img, data
-
-    # TODO(#13): attempts 테이블에 익명 기록 저장 (mission_id, zone=refs.zones[n], score, passed, created_at)
-    return {
-        "score": to_score(similarity, matches),
-        "passed": passed,
-        "similarity": round(similarity, 3),
-        "matches": matches,
-    }
+    return decide(sims, layouts, n, refs.near_dup[n])

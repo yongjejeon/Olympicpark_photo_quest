@@ -27,7 +27,7 @@ import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).parent))
-from judge_core import Embedder, count_matches, keypoints, load_image  # noqa: E402
+from judge_core import Embedder, count_matches, keypoints, layout_similarity, load_image  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(__file__).parent / "experiments"
@@ -87,7 +87,12 @@ def main():
         for i, e in zip(batch, embedder([imgs[i] for i in batch])):
             emb[i] = e
     feats = {i: keypoints(imgs[i]) for i in ids}
-    print(f"원본 임베딩·특징점 계산: {time.time() - t0:.1f}초")
+    lay = {}
+    for k in range(0, len(ids), 16):
+        batch = ids[k:k + 16]
+        for i, g in zip(batch, embedder.layout([imgs[i] for i in batch])):
+            lay[i] = g
+    print(f"원본 임베딩·특징점·화면 배치 계산: {time.time() - t0:.1f}초")
 
     def other_place(a, b):
         A, B = by_id[a], by_id[b]
@@ -102,6 +107,11 @@ def main():
     for x, i in enumerate(ids):
         cand = [(sims[x, y], j) for y, j in enumerate(ids) if other_place(i, j)]
         pairs.append(("neg_hardest", i, max(cand)[1]))
+    t1 = time.time()
+    for i in ids:  # 화면 배치 기준으로 가장 헷갈리는 다른 장소
+        cand = [(layout_similarity(lay[i], lay[j]), j) for j in ids if other_place(i, j)]
+        pairs.append(("neg_hardest_layout", i, max(cand)[1]))
+    print(f"화면 배치 기준 오답 찾기: {time.time() - t1:.1f}초")
     neg_pool = [(a, b) for a, b in combinations(ids, 2) if other_place(a, b)]
     pairs += [("neg_random", a, b) for a, b in rng.sample(neg_pool, N_RANDOM_NEG)]
     same = [(a, b) for a, b in combinations(ids, 2)
@@ -115,12 +125,16 @@ def main():
             t = time.time()
             e = embedder([shot])[0]
             m = count_matches(keypoints(shot), feats[a])
+            sl = embedder.layout([shot])[0]
             t_judge.append(time.time() - t)
             sim = float(e @ emb[a])
         else:
             sim = float(emb[a] @ emb[b])
             m = count_matches(feats[b], feats[a])
+            sl = lay[b]
         rows.append({"group": group, "a": a, "b": b or "", "similarity": round(sim, 4), "matches": m,
+                     "layout_r1": round(layout_similarity(sl, lay[a], 1), 4),
+                     "layout_r2": round(layout_similarity(sl, lay[a], 2), 4),
                      "zone_a": by_id[a]["zone"], "landmark_a": by_id[a]["landmark"] or "",
                      "landmark_b": by_id[b]["landmark"] if b else ""})
 
@@ -130,13 +144,31 @@ def main():
         w.writeheader()
         w.writerows(rows)
 
-    print(f"\n판정 1회 (임베딩 + 특징점 + 매칭, CPU): 평균 {np.mean(t_judge):.2f}초, 최대 {np.max(t_judge):.2f}초")
+    print(f"\n판정 1회 (임베딩 + 특징점 + 매칭 + 화면 배치, CPU): 평균 {np.mean(t_judge):.2f}초, 최대 {np.max(t_judge):.2f}초")
     groups = ["reshoot", "reshoot_hard", "same_landmark", "neg_random", "neg_hardest"]
     print("\n== 그룹별 분포")
-    for g in groups:
+    for g in groups + ["neg_hardest_layout"]:
         r = [x for x in rows if x["group"] == g]
-        print(f"  {g:14} n={len(r):3}  similarity {pct([x['similarity'] for x in r])}")
-        print(f"  {'':14}        matches    {pct([x['matches'] for x in r])}")
+        print(f"  {g:18} n={len(r):3}  similarity {pct([x['similarity'] for x in r])}")
+        print(f"  {'':18}        matches    {pct([x['matches'] for x in r])}")
+        print(f"  {'':18}        layout_r1  {pct([x['layout_r1'] for x in r])}")
+        print(f"  {'':18}        layout_r2  {pct([x['layout_r2'] for x in r])}")
+
+    # '또는' 규칙 후보: (지금 기준) 또는 (화면 배치 ≥ L 그리고 유사도 ≥ S)
+    print("\n== '또는' 규칙 후보: (유사도≥0.40 그리고 매칭≥30) 또는 (layout_r≥L 그리고 유사도≥S)")
+    print("   오답 세 그룹 통과율이 거의 0이면서, 같은 랜드마크(참고)에서 매칭<30인데 통과하는 쌍이 많을수록 '오래된 자연 사진' 구제에 유리")
+    neg_groups = ["neg_random", "neg_hardest", "neg_hardest_layout"]
+    print(f"  {'r':>2} {'L':>5} {'S':>5} | {'hard':>5} {'same_lm':>8} {'구제':>4} | {'neg_rand':>8} {'neg_hard':>8} {'neg_lay':>8}")
+    for rk in ("layout_r1", "layout_r2"):
+        for L in (0.70, 0.75, 0.80, 0.85):
+            for S in (0.50, 0.60, 0.70):
+                ok = lambda x: (x["similarity"] >= 0.40 and x["matches"] >= 30) or (x[rk] >= L and x["similarity"] >= S)  # noqa: E731
+                rate = lambda g: np.mean([ok(x) for x in rows if x["group"] == g])  # noqa: E731
+                saved = sum(ok(x) and x["matches"] < 30 for x in rows if x["group"] == "same_landmark")
+                n = [rate(g) for g in neg_groups]
+                if max(n) <= 0.02:
+                    print(f"  {rk[-1]:>2} {L:5.2f} {S:5.2f} | {rate('reshoot_hard'):5.0%} {rate('same_landmark'):8.0%} {saved:4d} | "
+                          f"{n[0]:8.1%} {n[1]:8.1%} {n[2]:8.1%}")
 
     def rate(g, ts, tm):
         r = [x for x in rows if x["group"] == g]

@@ -3,14 +3,15 @@
 
   server/.venv/Scripts/python.exe server/field_test.py
 
-server/field/park/  공원에서 미션 장소를 다시 찍은 사진. 파일 이름 = <미션id>_<아무거나>.jpg (예: m003_1.jpg)
-                    → 해당 미션 원본과 비교 (성공해야 함)
-                    → 다른 장소 중 가장 비슷한 미션 3개와 비교 (실패해야 함)
-server/field/free/  아무 곳에서나 찍은 사진. 파일 이름 = <묶음>_ref.jpg (기준) / <묶음>_<아무거나>.jpg
-                    → 같은 묶음의 ref와 비교 (성공해야 함)
-                    → 다른 묶음의 ref와 비교 (실패해야 함)
+판정은 서버와 똑같이 judge_core.decide 를 쓴다 (원본 = 공원 원본 전체 + free 묶음의 ref 사진).
 
-결과: 화면 표 + server/field/results.csv. 기준은 서버와 같다 (judge_core.py SIM_MIN, MATCH_MIN).
+server/field/park/  공원 미션 사진. 파일 이름 = <미션id>_<아무거나>.jpg (예: m003_1.jpg)
+                    → 그 미션에 냈을 때 + 다른 구역 중 가장 닮은 미션 2개에 냈을 때
+server/field/free/  아무 곳. <묶음>_ref.jpg (기준) / <묶음>_<아무거나>.jpg
+                    → 자기 묶음 ref에 냈을 때 + 다른 묶음 ref에 냈을 때
+
+기대 결과: 자기 미션(묶음)은 '통과', 단 파일 이름에 FAIL_WORDS 중 하나가 있으면 '실패'. 다른 미션은 항상 '실패'.
+결과: 화면 표 + server/field/results.csv
 """
 from __future__ import annotations
 
@@ -21,13 +22,13 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from judge_core import (  # noqa: E402
-    MATCH_MIN, SIM_MIN, Embedder, count_matches, is_passed, keypoints, load_image, to_score,
-)
+from judge_core import C_MIN, LAYOUT_MIN, NEAR_DUP, Embedder, decide, layout_similarity_many, load_image  # noqa: E402
 
+ROOT = Path(__file__).resolve().parent.parent
 FIELD = Path(__file__).parent / "field"
 REFS = Path(__file__).parent / "data" / "references.npz"
 EXTS = {".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp"}
+FAIL_WORDS = ("반대", "멀리", "근처", "다른", "random", "fail")
 
 
 def photos(folder: Path) -> list[Path]:
@@ -39,78 +40,81 @@ def main():
     park, free = photos(FIELD / "park"), photos(FIELD / "free")
     if not park and not free:
         sys.exit(f"사진이 없습니다. {FIELD / 'park'} 또는 {FIELD / 'free'} 에 넣고 다시 실행하세요 (server/field/README.md).")
+    if not REFS.exists():
+        sys.exit("server/data/references.npz 가 없습니다. server/precompute.py 를 먼저 실행하세요.")
 
-    embedder = Embedder()
-    feat = lambda img: (embedder([img])[0], keypoints(img))  # noqa: E731
+    z = np.load(REFS)
+    ids = [str(i) for i in z["ids"]]
+    zones = [str(x) for x in z["zones"]]
+    E, L = z["emb"], z["layout"].astype(np.float32)
+    emb = Embedder()
+    feat = lambda p: (lambda im: (emb([im])[0], emb.layout([im])[0].astype(np.float32)))(load_image(p))  # noqa: E731
+
+    # free 묶음의 ref 사진을 원본 목록에 더한다
+    groups = {}
+    for p in free:
+        g, _, tag = p.stem.partition("_")
+        groups.setdefault(g, {"ref": None, "shots": []})
+        if tag.lower() == "ref":
+            groups[g]["ref"] = p
+        else:
+            groups[g]["shots"].append(p)
+    for g, v in groups.items():
+        if v["ref"] is None:
+            print(f"  ⚠ 묶음 '{g}'에 기준 사진({g}_ref.jpg)이 없어 건너뜁니다")
+    gref = {g: v["ref"] for g, v in groups.items() if v["ref"]}
+    names = ids + [f"{g}_ref" for g in gref]
+    zones += [f"free:{g}" for g in gref]
+    if gref:
+        extra = [feat(p) for p in gref.values()]
+        E = np.vstack([E] + [e[None] for e, _ in extra])
+        L = np.concatenate([L] + [l[None] for _, l in extra])
+    near_dup = lambda t: (E @ E[t] + layout_similarity_many(L[t], L)) / 2  # noqa: E731
+
     rows = []
 
-    def judge(kind, photo, target, expect, a, b):
-        sim = float(a[0] @ b[0])
-        m = count_matches(a[1], b[1])
-        ok = is_passed(sim, m)
-        rows.append({"kind": kind, "photo": photo, "target": target, "expect": expect,
-                     "similarity": round(sim, 3), "matches": m, "score": to_score(sim, m),
-                     "passed": ok, "correct": ok == (expect == "성공")})
+    def run(photo: Path, shot, t: int, expect_pass: bool):
+        sims = E @ shot[0]
+        lays = layout_similarity_many(shot[1], L)
+        r = decide(sims, lays, t, near_dup(t))
+        rows.append({"photo": photo.name, "target": names[t], "expect": "통과" if expect_pass else "실패", **r,
+                     "correct": r["passed"] == expect_pass})
 
-    if park:
-        if not REFS.exists():
-            sys.exit("server/data/references.npz 가 없습니다. server/precompute.py 를 먼저 실행하세요.")
-        z = np.load(REFS)
-        ids = [str(i) for i in z["ids"]]
-        zones = [str(x) for x in z["zones"]]
-        off, pts, desc = z["kp_offset"], z["kp_pts"], z["kp_desc"]
-        ref = lambda n: (z["emb"][n], (pts[off[n]:off[n + 1]], desc[off[n]:off[n + 1]].astype(np.float32)))  # noqa: E731
-        for p in park:
-            mid = p.stem.split("_")[0]
-            if mid not in ids:
-                print(f"  ⚠ {p.name}: '{mid}'는 사용 중인 미션이 아닙니다 (파일 이름을 <미션id>_... 로)")
-                continue
-            n = ids.index(mid)
-            shot = feat(load_image(p))
-            judge("park", p.name, mid, "성공", shot, ref(n))
-            sims = z["emb"] @ shot[0]
-            others = [k for k in np.argsort(-sims) if zones[k] != zones[n]][:3]
-            for k in others:
-                judge("park", p.name, ids[k], "실패", shot, ref(k))
+    fails = lambda p: any(w in p.stem.lower() for w in FAIL_WORDS)  # noqa: E731
+    for p in park:
+        mid = p.stem.split("_")[0]
+        if mid not in ids:
+            print(f"  ⚠ {p.name}: '{mid}'는 사용 중인 미션이 아닙니다 (파일 이름을 <미션id>_... 로)")
+            continue
+        t = ids.index(mid)
+        shot = feat(p)
+        run(p, shot, t, not fails(p))
+        sims = E[:len(ids)] @ shot[0]
+        nd = near_dup(t)
+        for k in [k for k in np.argsort(-sims) if k != t and nd[k] < NEAR_DUP][:2]:   # 거의 같은 원본이 아닌, 가장 닮은 다른 미션
+            run(p, shot, int(k), False)
+    for g, v in groups.items():
+        for p in v["shots"]:
+            shot = feat(p)
+            for rg in gref:
+                run(p, shot, names.index(f"{rg}_ref"), rg == g and not fails(p))
 
-    if free:
-        groups = {}
-        for p in free:
-            g, _, tag = p.stem.partition("_")
-            groups.setdefault(g, {"ref": None, "shots": []})
-            if tag.lower() == "ref":
-                groups[g]["ref"] = p
-            else:
-                groups[g]["shots"].append(p)
-        refs = {g: feat(load_image(v["ref"])) for g, v in groups.items() if v["ref"]}
-        for g, v in groups.items():
-            if not v["ref"]:
-                print(f"  ⚠ 묶음 '{g}'에 기준 사진({g}_ref.jpg)이 없어 건너뜁니다")
-            for p in v["shots"]:
-                shot = feat(load_image(p))
-                for rg, r in refs.items():
-                    judge("free", p.name, f"{rg}_ref", "성공" if rg == g else "실패", shot, r)
-
-    print(f"\n기준: 유사도 ≥ {SIM_MIN}, 매칭 ≥ {MATCH_MIN}  (50점 이상 = 성공)\n")
-    print(f"  {'사진':24} {'비교 대상':12} {'기대':4} {'유사도':>6} {'매칭':>5} {'점수':>4}  결과")
+    print(f"\n기준: 배치 ≥ {LAYOUT_MIN}, 닮음 c ≥ {C_MIN}, 상대 비교 (50점 이상 = 성공)\n")
+    print(f"  {'사진':26} {'낸 미션':14} {'기대':4} {'유사도':>6} {'배치':>6} {'점수':>4}  결과     힌트")
     for r in rows:
-        mark = "✅" if r["correct"] else "❌ 틀림"
-        print(f"  {r['photo'][:24]:24} {r['target'][:12]:12} {r['expect']:4} {r['similarity']:6.3f} "
-              f"{r['matches']:5d} {r['score']:4d}  {'성공' if r['passed'] else '실패'} {mark}")
-    pos = [r for r in rows if r["expect"] == "성공"]
+        mark = f"{'통과' if r['passed'] else '실패'} {'✅' if r['correct'] else '❌'}"
+        print(f"  {r['photo'][:26]:26} {r['target'][:14]:14} {r['expect']:4} {r['similarity']:6.3f} "
+              f"{r['layout']:6.3f} {r['score']:4d}  {mark:7}  {r['hint'] or ''}")
+    pos = [r for r in rows if r["expect"] == "통과"]
     neg = [r for r in rows if r["expect"] == "실패"]
-    print(f"\n같은 장소 → 성공: {sum(r['passed'] for r in pos)}/{len(pos)}   "
-          f"다른 장소 → 실패: {sum(not r['passed'] for r in neg)}/{len(neg)}")
-    if pos:
-        print(f"같은 장소 매칭 수: 최소 {min(r['matches'] for r in pos)}, 중간 {int(np.median([r['matches'] for r in pos]))}")
-    if neg:
-        print(f"다른 장소 매칭 수: 최대 {max(r['matches'] for r in neg)}")
+    print(f"\n통과해야 할 것 → 통과: {sum(r['passed'] for r in pos)}/{len(pos)}   "
+          f"실패해야 할 것 → 실패: {sum(not r['passed'] for r in neg)}/{len(neg)}")
 
     with open(FIELD / "results.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=rows[0].keys())
         w.writeheader()
         w.writerows(rows)
-    print(f"\n저장: {FIELD / 'results.csv'}")
+    print(f"저장: {FIELD / 'results.csv'}")
 
 
 if __name__ == "__main__":
