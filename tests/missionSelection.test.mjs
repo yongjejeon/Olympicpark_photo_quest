@@ -46,3 +46,17 @@ test('다른 구역에 confirmed 미션이 없으면 null을 반환한다', () =
     assert.equal(pickNextMission(input, input[0]), null)
     assert.equal(pickNextMission(input, null, () => 0).id, 'm1')
 })
+
+test('저장해 둔 미션 id로 같은 미션을 다시 찾는다 (탭 이동·새로고침 후 유지)', async () => {
+    const { restoreMission } = await import('../src/lib/missionSelection.js')
+    const first = pickNextMission(missions, null, () => 0.3)
+    assert.equal(restoreMission(missions, first.id), first)
+})
+
+test('저장된 미션이 없거나 더 이상 쓸 수 없으면 null (새로 고르게)', async () => {
+    const { restoreMission } = await import('../src/lib/missionSelection.js')
+    assert.equal(restoreMission(missions, null), null)
+    assert.equal(restoreMission(missions, 'm999'), null)
+    const excluded = missions.find((mission) => mission.status !== 'confirmed')
+    assert.equal(restoreMission(missions, excluded.id), null)
+})

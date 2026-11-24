@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import missions from '../../data/missions.json'
 import { getCommunityPhotos, judge, sharePhoto } from '../lib/api.js'
 import { saveDiary, updateDiaryShared } from '../lib/records.js'
-import { pickNextMission } from '../lib/missionSelection.js'
+import { pickNextMission, restoreMission } from '../lib/missionSelection.js'
 import { createPhotoShareSession } from '../lib/photoSharing.js'
 
 // docs/fake-functions.md §2.5: 로컬 원본은 /data/, 게시 후에는 photo에 외부 URL이 담긴다.
@@ -100,8 +100,27 @@ async function resizePhoto(file) {
     }
 }
 
+// 지금 미션은 '다른 사진 보기'를 누를 때만 바뀐다. 다른 탭에 다녀오거나 새로고침해도 같은 미션을 유지한다.
+const CURRENT_MISSION_KEY = 'photoquest.currentMissionId'
+
+function loadCurrentMission() {
+    try {
+        return restoreMission(missions, localStorage.getItem(CURRENT_MISSION_KEY))
+    } catch {
+        return null   // 시크릿 모드 등 저장소를 못 쓰면 새로 고른다
+    }
+}
+
+function saveCurrentMission(mission) {
+    try {
+        if (mission) localStorage.setItem(CURRENT_MISSION_KEY, mission.id)
+    } catch {
+        // 저장소를 못 쓰면 이번 화면에서만 유지된다
+    }
+}
+
 export default function GamePage() {
-    const [mission, setMission] = useState(() => pickNextMission(missions))
+    const [mission, setMission] = useState(() => loadCurrentMission() ?? pickNextMission(missions))
     const [locationStatus, setLocationStatus] = useState('idle')
     const [locationMessage, setLocationMessage] = useState('')
     const [busy, setBusy] = useState(false)
@@ -143,6 +162,10 @@ export default function GamePage() {
             if (permission) permission.onchange = null
         }
     }, [])
+
+    useEffect(() => {
+        saveCurrentMission(mission)
+    }, [mission])
 
     useEffect(() => {
         return () => {
@@ -211,7 +234,7 @@ export default function GamePage() {
             setPreview(URL.createObjectURL(myPhoto))
 
             if (!verdict.passed) {
-                setResult({ type: 'retry', score: verdict.score })
+                setResult({ type: 'retry', score: verdict.score, hint: verdict.hint })
                 return
             }
 
@@ -429,9 +452,6 @@ export default function GamePage() {
                                         <h4 className="mt-1 text-base font-bold">{mission.title}</h4>
                                         <p className="mt-2 text-[13px] leading-6 text-[#65786d]">{mission.description}</p>
                                     </div>
-                                    <p className="mt-3 text-xs leading-5 text-[#6b7c70]">
-                                        현재 점수는 개발용 가짜 판정 결과예요. 사진 일기에는 저장을 요청했지만, 임시 저장 함수는 새로고침 시 기록이 초기화됩니다.
-                                    </p>
 
                                     <div className="mt-5 rounded-2xl border border-[#d7e8d8] bg-white p-4">
                                         {shareStatus === 'idle' && (
@@ -561,10 +581,12 @@ export default function GamePage() {
                                 </>
                             ) : result.type === 'retry' ? (
                                 <>
-                                    <h3 className="text-lg font-bold">조금 더 비슷한 각도를 찾아볼까요?</h3>
+                                    <p className="text-xs font-extrabold tracking-[0.13em] text-[#b4553f]">MISSION FAILED</p>
+                                    <h3 className="mt-2 text-xl font-extrabold">아쉬워요, 실패예요 · {result.score}점</h3>
                                     <p className="mt-2 text-sm leading-6 text-[#697b70]">
-                                        임시 판정 점수는 {result.score}점이에요. 위치와 사진을 다시 확인하고 재도전해 보세요.
+                                        {result.hint || '원본 사진과 비교해서 위치나 방향을 바꿔 다시 찍어 보세요.'}
                                     </p>
+                                    <p className="mt-1 text-xs text-[#8a9a8f]">50점 이상이면 성공이에요.</p>
                                 </>
                             ) : (
                                 <>
