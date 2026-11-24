@@ -4,13 +4,7 @@ import { getCommunityPhotos, judge, sharePhoto } from '../lib/api.js'
 import { saveDiary, updateDiaryShared } from '../lib/records.js'
 import { pickNextMission } from '../lib/missionSelection.js'
 import { createPhotoShareSession } from '../lib/photoSharing.js'
-
-// docs/fake-functions.md §2.5: 로컬 원본은 /data/, 게시 후에는 photo에 외부 URL이 담긴다.
-function getMissionPhotoSrc(photo) {
-    if (!photo) return ''
-    if (/^https?:\/\//.test(photo)) return photo
-    return '/data/' + photo.replace(/^\/+/, '').replace(/^data\//, '')
-}
+import { missionPhotoSrc as getMissionPhotoSrc } from '../lib/missionPhotos.js'
 
 const LOCATION_GUIDE = '위치 권한을 허용해야 사진을 찍을 수 있어요'
 
