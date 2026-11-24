@@ -135,14 +135,17 @@ const done = count >= 10              // 축하 메시지
 
 ```jsx
 import missions from '../../data/missions.json'
+import { missionPhotoSrc } from '../lib/missionPhotos.js'
 
 const playable = missions.filter((m) => m.status === 'confirmed' && m.zone)
 const mission = missions.find((m) => m.id === 'm003')
-const originalSrc = `/data/${mission.photo}` // "/data/photos/m003.jpg"
+const originalSrc = missionPhotoSrc(mission.photo) // "/photos/m003.jpg"
 ```
 
-- 원본 사진은 각자 PC의 `data/photos/`에 있고 git에는 없다. 없으면 `python scripts/collect_gallery.py --photos-only`로 받는다.
-- `/data/photos/...` 주소는 **개발 서버(`npm run dev`)에서만** 열린다. 배포용 주소는 사진을 Supabase에 올린 뒤 `photo` 칸이 바뀐다 (`docs/data-pipeline.md` ⑤ 게시).
+- 앱에 보이는 원본 사진은 `public/photos/`에 있다 (사용 사진 187장, 긴 변 1600px, 약 54MB, git에 포함). **개발 서버와 배포 앱 모두** 같은 주소로 열린다.
+- 라벨링이 바뀌어 사용 사진이 달라지면 `python scripts/build_public_photos.py`를 다시 실행한다.
+- 원본 크기 사진(`data/photos/`, 282장 190MB)은 git에 없고 각자 PC에만 있다. 판정 기준 데이터를 만들 때(`server/precompute.py`)와 위 스크립트를 돌릴 때만 필요하다. 없으면 `python scripts/collect_gallery.py --photos-only`로 받는다.
+- 주소는 직접 만들지 말고 `missionPhotoSrc()`를 쓴다. 사진 위치가 바뀌어도 이 함수만 고치면 된다.
 - ⚠ 라벨링 결과가 아직 `missions.json`에 합쳐지지 않으면 `confirmed` 사진이 0장이다. 팀장이 `python scripts/merge_parts.py --write`를 실행해야 한다.
 - 게임 중에는 `title`, `description`을 보여주지 않는다 (장소명이 들어 있음, #4).
 

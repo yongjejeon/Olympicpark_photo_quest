@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { missionPhotoSrc } from '../lib/missionPhotos.js'
 
 export function RecordPhoto({ src, alt, caption }) {
   const [failedSrc, setFailedSrc] = useState(null)
@@ -24,10 +25,7 @@ export function RecordPhoto({ src, alt, caption }) {
 }
 
 export function OriginalPhoto({ mission }) {
-  let src = mission?.photo
-  if (src && !/^https?:\/\//.test(src)) {
-    src = '/data/' + src.replace(/^\/+/, '').replace(/^data\//, '')
-  }
+  const src = missionPhotoSrc(mission?.photo)
   const year = mission?.takenAt?.slice(0, 4)
   return (
     <RecordPhoto
