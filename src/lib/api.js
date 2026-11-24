@@ -23,6 +23,8 @@ const sharedThisSession = []
 // 판정 서버 주소 (server/app.py). 설정하면 진짜 판정, 없으면 가짜 판정.
 // 예: .env.local 에 VITE_JUDGE_URL=http://localhost:8000  (배포 후에는 Hugging Face 주소)
 const JUDGE_URL = (import.meta.env.VITE_JUDGE_URL || '').replace(/\/$/, '')
+// 판정을 기다리는 최대 시간. 서버가 잠들었다 깨는 중이거나 응답이 없을 때 끝없이 기다리지 않게 한다 (docs/judge-connect.md 2장)
+const JUDGE_TIMEOUT_MS = Number(import.meta.env.VITE_JUDGE_TIMEOUT_MS) || 60_000
 
 /**
  * 찍은 사진과 미션 원본 사진을 판정한다.
@@ -31,7 +33,7 @@ const JUDGE_URL = (import.meta.env.VITE_JUDGE_URL || '').replace(/\/$/, '')
  * @param {Blob} photoBlob  찍은 사진
  * @returns {Promise<{ score: number, passed: boolean, hint: string | null }>}
  *   score: 0~100, 50 이상이면 통과. hint: 실패 이유 안내 문구 (통과면 null). 결과 화면에 그대로 보여주면 된다.
- *   서버에 연결하지 못하거나 서버가 거절하면 사용자에게 보여줄 문구로 에러를 던진다.
+ *   서버에 연결하지 못하거나, 시간 안에 응답이 없거나, 서버가 거절하면 사용자에게 보여줄 문구로 에러를 던진다.
  */
 export async function judge(mission, photoBlob) {
   if (!mission?.id) throw new Error('judge: mission.id가 없습니다')
@@ -41,14 +43,23 @@ export async function judge(mission, photoBlob) {
   const form = new FormData()
   form.append('missionId', mission.id)
   form.append('photo', photoBlob, 'photo.jpg')
-  let res
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), JUDGE_TIMEOUT_MS)
+  let res, body
   try {
-    res = await fetch(`${JUDGE_URL}/judge`, { method: 'POST', body: form })
-  } catch {
+    res = await fetch(`${JUDGE_URL}/judge`, { method: 'POST', body: form, signal: controller.signal })
+    body = await res.json().catch(() => ({}))
+  } catch (error) {
+    if (error?.name === 'AbortError') throw new Error('판정 서버가 응답하지 않아요. 잠시 후 다시 시도해 주세요')
     throw new Error('판정 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요')
+  } finally {
+    clearTimeout(timer)
   }
-  const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(body.detail || `판정하지 못했어요 (${res.status})`)
+  if (!res.ok) {
+    // 서버 문구는 글자일 때만 그대로 보여준다 (FastAPI 422는 이유를 목록으로 보냄 → [object Object] 방지)
+    const reason = typeof body.detail === 'string' ? body.detail : ''
+    throw new Error(reason || `판정하지 못했어요 (${res.status})`)
+  }
   return { score: body.score, passed: body.passed, hint: body.hint ?? null }
 }
 
