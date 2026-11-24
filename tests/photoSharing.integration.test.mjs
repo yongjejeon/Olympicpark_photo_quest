@@ -1,3 +1,5 @@
+// records.js는 브라우저의 IndexedDB에 저장한다 (#19). Node에는 IndexedDB가 없어서 테스트용 가짜를 먼저 붙인다.
+import 'fake-indexeddb/auto'
 import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
 import { createServer } from 'vite'
