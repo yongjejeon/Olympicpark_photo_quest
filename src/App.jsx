@@ -3,6 +3,7 @@ import HomePage from './pages/HomePage.jsx'
 import GamePage from './pages/GamePage.jsx'
 import StampPage from './pages/StampPage.jsx'
 import DiaryPage from './pages/DiaryPage.jsx'
+import CommunityPage from './pages/CommunityPage.jsx'
 
 const TABS = [
   { to: '/', label: '홈' },
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/game" element={<GamePage />} />
           <Route path="/stamp" element={<StampPage />} />
           <Route path="/diary" element={<DiaryPage />} />
+          <Route path="/community/:missionId" element={<CommunityPage />} />
         </Routes>
       </main>
 

@@ -1,10 +1,37 @@
-// 기기 저장 함수 (개발 3, #6 이슈 1)
-// 지금은 가짜 버전: 더미 데이터로 시작해서 메모리에만 저장한다 (새로고침하면 더미 데이터로 돌아감).
-// #6 이슈 1에서 안쪽만 IndexedDB로 교체한다. 함수 이름과 반환 형식은 바꾸지 않는다.
+const STORE = 'diary'
 
-import mockDiary from '../mocks/diaryEntries.json'
+function openDiary() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('olympicpark-photo-quest', 1)
+    request.onupgradeneeded = () => {
+      const store = request.result.createObjectStore(STORE, { keyPath: 'id' })
+      store.createIndex('missionId', 'missionId')
+    }
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+  })
+}
 
-let diary = [...mockDiary]
+// 요청 하나가 끝나도 저장은 실패할 수 있으므로 트랜잭션이 완료된 뒤에 결과를 돌려준다.
+async function withDiaryStore(mode, operation) {
+  let db
+  try {
+    db = await openDiary()
+    return await new Promise((resolve, reject) => {
+      const transaction = db.transaction(STORE, mode)
+      const request = operation(transaction.objectStore(STORE))
+      transaction.oncomplete = () => resolve(request?.result)
+      transaction.onabort = () => reject(transaction.error)
+    })
+  } catch (error) {
+    const message = error?.name === 'QuotaExceededError'
+      ? '기기 저장 공간이 부족해 사진 일기를 저장하지 못했어요.'
+      : '사진 일기 저장소를 사용할 수 없어요. 브라우저의 저장 설정을 확인해 주세요.'
+    throw new Error(message, { cause: error })
+  } finally {
+    db?.close()
+  }
+}
 
 /**
  * DiaryEntry
@@ -26,13 +53,12 @@ let diary = [...mockDiary]
  */
 export async function saveDiary(entry) {
   const { lat, lng } = entry?.location ?? {}
-  if (typeof lat !== 'number' || typeof lng !== 'number') {
-    throw new Error('saveDiary: 위치(location.lat, location.lng)가 없어 저장하지 않았습니다')
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    throw new Error('촬영 위치를 확인할 수 없어 사진 일기를 저장하지 못했어요.')
   }
-  if (!entry.missionId) throw new Error('saveDiary: missionId가 없습니다')
-  const id = crypto.randomUUID()
-  diary.push({ shared: false, capturedAt: new Date().toISOString(), ...entry, id })
-  return id
+  if (!entry.missionId) throw new Error('미션 정보가 없어 사진 일기를 저장하지 못했어요.')
+  const record = { shared: false, capturedAt: new Date().toISOString(), ...entry, id: crypto.randomUUID() }
+  return withDiaryStore('readwrite', (store) => store.add(record))
 }
 
 /**
@@ -42,7 +68,12 @@ export async function saveDiary(entry) {
  * @returns {Promise<void>}
  */
 export async function updateDiaryShared(id, shared) {
-  diary = diary.map((e) => (e.id === id ? { ...e, shared } : e))
+  await withDiaryStore('readwrite', (store) => {
+    const request = store.get(id)
+    request.onsuccess = () => {
+      if (request.result) store.put({ ...request.result, shared })
+    }
+  })
 }
 
 /**
@@ -50,7 +81,8 @@ export async function updateDiaryShared(id, shared) {
  * @returns {Promise<DiaryEntry[]>}
  */
 export async function getDiary() {
-  return [...diary].sort((a, b) => new Date(b.capturedAt) - new Date(a.capturedAt))
+  const entries = await withDiaryStore('readonly', (store) => store.getAll())
+  return entries.sort((a, b) => new Date(b.capturedAt) - new Date(a.capturedAt))
 }
 
 /**
@@ -59,7 +91,19 @@ export async function getDiary() {
  * @returns {Promise<number>}
  */
 export async function getSuccessCount() {
-  return new Set(diary.map((e) => e.missionId)).size
+  let count = 0
+  await withDiaryStore('readonly', (store) => {
+    // 스탬프 수만 필요하므로 사진을 불러오지 않고 서로 다른 미션 키만 센다.
+    const request = store.index('missionId').openKeyCursor(null, 'nextunique')
+    request.onsuccess = () => {
+      const cursor = request.result
+      if (cursor) {
+        count += 1
+        cursor.continue()
+      }
+    }
+  })
+  return count
 }
 
 /**
