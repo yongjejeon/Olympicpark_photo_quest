@@ -20,17 +20,39 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 // 이번 세션에서 공유한 사진 (가짜 버전 전용, 새로고침하면 사라짐)
 const sharedThisSession = []
 
+// 판정 서버 주소 (server/app.py). 설정하면 진짜 판정, 없으면 가짜 판정.
+// 예: .env.local 에 VITE_JUDGE_URL=http://localhost:8000  (배포 후에는 Hugging Face 주소)
+const JUDGE_URL = (import.meta.env.VITE_JUDGE_URL || '').replace(/\/$/, '')
+
 /**
- * 찍은 사진과 미션 원본 사진의 유사도를 판정한다.
- * 가짜 버전: 0.8초 뒤 0~100점 무작위, 50점 이상이면 성공, 실패하면 힌트 하나.
+ * 찍은 사진과 미션 원본 사진을 판정한다.
+ * VITE_JUDGE_URL 이 있으면 판정 서버에 보내고, 없으면 가짜 판정(0.8초 뒤 0~100점 무작위)을 한다.
  * @param {{ id: string }} mission  missions.json의 미션
  * @param {Blob} photoBlob  찍은 사진
  * @returns {Promise<{ score: number, passed: boolean, hint: string | null }>}
- *   hint: 실패 이유 안내 문구 (성공이면 null). 결과 화면에 그대로 보여주면 된다.
+ *   score: 0~100, 50 이상이면 통과. hint: 실패 이유 안내 문구 (통과면 null). 결과 화면에 그대로 보여주면 된다.
+ *   서버에 연결하지 못하거나 서버가 거절하면 사용자에게 보여줄 문구로 에러를 던진다.
  */
 export async function judge(mission, photoBlob) {
   if (!mission?.id) throw new Error('judge: mission.id가 없습니다')
   if (!photoBlob) throw new Error('judge: 사진이 없습니다')
+  if (!JUDGE_URL) return fakeJudge()
+
+  const form = new FormData()
+  form.append('missionId', mission.id)
+  form.append('photo', photoBlob, 'photo.jpg')
+  let res
+  try {
+    res = await fetch(`${JUDGE_URL}/judge`, { method: 'POST', body: form })
+  } catch {
+    throw new Error('판정 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요')
+  }
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(body.detail || `판정하지 못했어요 (${res.status})`)
+  return { score: body.score, passed: body.passed, hint: body.hint ?? null }
+}
+
+async function fakeJudge() {
   await wait(800)
   const score = Math.floor(Math.random() * 101)
   const passed = score >= FAKE_PASS_SCORE
