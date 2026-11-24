@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import CommunityRecordsLink from '../components/CommunityRecordsLink.jsx'
 import { OriginalPhoto, OriginalPhotoCredit, RecordPhoto } from '../components/RecordPhoto.jsx'
 import { formatPhotoDate, missionsById } from '../lib/missionPhotos.js'
 import { getDiary, photoSrc } from '../lib/records.js'
@@ -25,6 +26,7 @@ function DiaryCard({ entry }) {
         <OriginalPhoto mission={mission} />
         <RecordPhoto src={entry.photoUrl} alt={`내가 찍은 ${place} 사진`} caption="내 사진" />
       </div>
+      {mission && <CommunityRecordsLink missionId={mission.id} />}
     </article>
   )
 }
