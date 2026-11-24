@@ -64,10 +64,11 @@ def health():
 @app.post("/judge")
 async def judge(missionId: str = Form(...), photo: UploadFile = File(...)):
     """찍은 사진 판정 → { score (0~100, 50 이상 = 성공), passed, similarity, layout, hint (실패 이유) }"""
+    # 사진을 먼저 끝까지 받는다. 받기 전에 거절하면 앱 쪽에서는 '연결 끊김'으로 보여 이유를 알 수 없다.
+    data = await photo.read(MAX_UPLOAD + 1)
     n = refs.index.get(missionId)
     if n is None:
         raise HTTPException(404, f"판정할 수 없는 미션입니다: {missionId}")
-    data = await photo.read(MAX_UPLOAD + 1)
     if len(data) > MAX_UPLOAD:
         raise HTTPException(413, f"사진이 너무 큽니다 (최대 {MAX_UPLOAD // 1024 // 1024}MB)")
     try:
