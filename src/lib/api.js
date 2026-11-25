@@ -107,14 +107,28 @@ export async function sharePhoto(missionId, photoBlob) {
   return { photoUrl }
 }
 
-/**
- * 이 장소의 시민 기록 사진 목록 (최신순, 최대 20개).
- * @param {string} missionId
- * @returns {Promise<Array<{ photoUrl: string, createdAt: string }>>}
- */
-export async function getCommunityPhotos(missionId) {
+function missionPhotosPath(missionId) {
   if (!missionId) throw new Error('미션 정보가 없어요')
-  const photos = await requestCommunity(`/missions/${encodeURIComponent(missionId)}/photos`)
+  return `/missions/${encodeURIComponent(missionId)}/photos`
+}
+
+/** 이 장소의 최신 시민 사진 최대 20장. */
+export async function getCommunityPhotos(missionId) {
+  const photos = await requestCommunity(missionPhotosPath(missionId))
   if (!Array.isArray(photos)) throw new Error('시민 기록 목록을 받지 못했어요')
   return photos
+}
+
+/** 전체 화면에서 마지막 사진 다음부터 20장씩 이어 읽는다. */
+export async function getCommunityPhotoPage(missionId, cursor) {
+  const query = new URLSearchParams({ paged: 'true' })
+  if (cursor) {
+    query.set('before', cursor.createdAt)
+    query.set('before_id', cursor.id)
+  }
+  const page = await requestCommunity(`${missionPhotosPath(missionId)}?${query}`)
+  // 페이지 조회를 지원하기 전 서버는 첫 20장만 배열로 돌려준다.
+  if (Array.isArray(page)) return { photos: page, nextCursor: null, total: page.length < 20 ? page.length : null }
+  if (!Array.isArray(page?.photos)) throw new Error('시민 기록 목록을 받지 못했어요')
+  return page
 }
