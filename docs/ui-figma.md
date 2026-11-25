@@ -86,7 +86,20 @@
 
 ---
 
-## 6. 부품 → 코드 부품 (A 작업에서 만들 것)
+## 6. 부품 → 코드 부품 (A 작업, #32에서 만듦)
+
+- 위치: `src/components/game/`. 디자인 값은 `src/index.css`의 `@theme`에 이름으로 등록돼 있다 (`text-ink`, `border-line`, `bg-cta`, `bg-coin`, `bg-cream`, `bg-mint`, `text-forest`, `font-jua`, `font-num`, `shadow-game`, `rounded-game` …)
+- **부품 견본 화면: 앱 주소 `/ui`** (탭에는 없음). Figma 구성 요소 시트와 나란히 놓고 비교한다
+- 기본 글꼴은 Noto Sans KR. 제목·버튼처럼 Jua가 필요한 곳은 `font-jua`를 붙이거나 부품을 쓴다
+- 글꼴은 `@fontsource` 패키지로 앱 안에 넣었다 (Google 서버에 의존하지 않음). Noto Sans KR 500은 CSS 크기 때문에 빼고 400·700만 쓴다
+- 예:
+  ```jsx
+  import GameButton from '../components/game/GameButton.jsx'
+  <GameButton variant="yellow" onClick={claim}>84코인 받기</GameButton>
+  <GameButton to="/game">모험 시작</GameButton>   // to가 있으면 화면 이동
+  ```
+- 탭 주소: 상점 `/shop` · 꾸미기 `/decorate` · 홈 `/` · 사진일기 `/diary` · 마이페이지 `/me` (`src/lib/tabs.js`). 사진 미션 `/game`은 홈 탭으로 표시
+- 아직 새 디자인이 아닌 화면(장소 찾기, 사진일기, 시민 기록)은 `App.jsx`의 `OldScreen` 틀(흰 바탕)에 들어 있다. 화면을 바꾸면 이 틀을 벗긴다
 
 | Figma 부품 | 코드 부품 (제안) | 종류 |
 |---|---|---|
@@ -100,6 +113,8 @@
 | 올림픽공원 / 필드 | `ParkScreen` (배경 깔린 화면 틀) | 모든 탭 화면의 바탕 |
 | (게임 창) | `GamePanel` | 크림/흰 큰 판 |
 | 게임 아이콘 8개 | `Icon` (`name`) | coin, shop, decorate, camera, journal, back, arrow, home |
+| ('사진 미션', '올림픽공원' 라벨) | `GameLabel` (`tone`: mint / cream) | |
+| (호야 자리) | `HoyaPlaceholder` (`pose`: default, happy, sad, curious, shooting, face) | 최종 그림 전까지 점선 자리 |
 
 ---
 
