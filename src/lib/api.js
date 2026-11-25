@@ -119,7 +119,7 @@ export async function getCommunityPhotos(missionId) {
   return photos
 }
 
-/** 전체 화면에서 마지막 사진 다음부터 20장씩 이어 읽는다. */
+/** 수첩에서 마지막으로 본 시민 사진 다음부터 20장씩 이어 읽는다. */
 export async function getCommunityPhotoPage(missionId, cursor) {
   const query = new URLSearchParams({ paged: 'true' })
   if (cursor) {

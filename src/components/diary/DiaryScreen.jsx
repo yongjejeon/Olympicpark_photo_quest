@@ -13,7 +13,7 @@ export default function DiaryScreen({ backTo = '/', backLabel = '공원으로', 
         <CoinChip />
       </header>
       <GamePanel className="relative flex flex-1 flex-col px-[15px] pb-6 pt-5">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-[15%] -top-[10px] flex justify-between">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-[15%] -top-[10px] z-10 flex justify-between">
           <span className={ring} />
           <span className={ring} />
         </div>

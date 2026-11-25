@@ -5,6 +5,7 @@ const SIZES = {
   album: { aspect: 'aspect-[145/100]', title: 'text-[20px]' },    // 장소 앨범: "제1경" + 장소 이름
   compare: { aspect: 'aspect-[145/108]', title: 'text-[16px]' },  // 원본 / 내가 찍은 사진 나란히
   record: { aspect: 'aspect-[145/94]', title: 'text-[16px]' },    // 시민기록
+  gallery: { aspect: 'aspect-[4/3]', title: 'text-[16px]' },      // 수첩 안에서 크게 본 시민 사진
 }
 
 /**
