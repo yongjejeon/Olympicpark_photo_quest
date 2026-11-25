@@ -105,12 +105,18 @@ npm run dev
 - 서버 설정: 2 CPU, 메모리 2GB, 한 대가 동시에 4건까지, 최대 2대, 안 쓰면 0대. 허용 주소(CORS)는 정식 주소 + `olympicpark-photo-quest…vercel.app` 미리보기 주소 + 내 PC(5173, 5174).
 
 ### 판정 서버를 다시 배포하는 법
-서버 코드(`app.py`, `judge_core.py`)나 기준 데이터(`references.npz`)를 바꿨을 때:
+서버 코드(`app.py`, `judge_core.py`, `shared_photos.py`)나 기준 데이터(`references.npz`)를 바꿨을 때:
 ```
-# Docker Desktop 켜고, gcloud 로그인 된 상태에서 (태그는 매번 새로: v2, v3, ...)
-server\.venv\Scripts\python.exe server\deploy_cloudrun.py --tag v2
+# Docker Desktop 켜고, gcloud 로그인 된 상태에서 (태그는 매번 새로: v3, v4, ...)
+server\.venv\Scripts\python.exe server\deploy_cloudrun.py --tag v3
 ```
 묶음 만들기 → 이미지 빌드 → 서울 저장소(Artifact Registry)에 올리기 → Cloud Run 배포까지 한 번에 한다. 주소는 바뀌지 않는다.
+
+- **배포는 이미지만 바꾼다.** 서비스에 저장된 설정(허용 주소, `SUPABASE_URL`, Supabase 키 연결)은 그대로 남는다.
+- 이미지는 올렸는데 마지막 배포만 실패했을 때: `--tag v3 --no-build` (다시 빌드하지 않고 배포만)
+- 허용할 앱 주소를 바꿀 때: 스크립트 위쪽의 `ALLOWED_ORIGINS`·`ALLOWED_ORIGIN_REGEX`를 고치고 `--origins`
+- 지금 서비스: 이미지 `judge:v2` (2026-11-25, #13 시민 기록 API 포함). Supabase 키는 Google Secret Manager의 `supabase-secret-key` (`docs/issue-13-implementation.md`)
+- 윈도우 주의: `gcloud.cmd`는 명령 창을 거치며 `^`를 지워 버린다 (허용 주소의 구분자 `^@^`, 정규식의 `^`). 스크립트는 SDK 안의 파이썬으로 `gcloud.py`를 직접 실행해 이 문제를 피한다. 손으로 칠 때는 PowerShell에서 작은따옴표로 감싼다.
 
 ### 왜 Hugging Face가 아니라 Cloud Run인가
 - 처음 계획은 Hugging Face Spaces(무료 CPU 서버)였다. 2026-11-25 올리려 하자 **"Docker Space를 무료 CPU에서 돌리려면 PRO 구독(월 약 $9)이 필요하다"**며 거절됐다 (정책 변경).
