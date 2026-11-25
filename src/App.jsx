@@ -23,7 +23,8 @@ export default function App() {
   return (
     // 위치를 허용해야 앱이 보인다 (처음 한 번만 묻는다, #29)
     <LocationGate>
-      <div className="mx-auto min-h-dvh max-w-md bg-white">
+      {/* 바탕색을 두지 않는다: 공원 배경(ParkScreen)이 이 틀 뒤에 고정돼 있다 (#47). 예전 화면은 OldScreen이 흰 바탕 */}
+      <div className="mx-auto min-h-dvh max-w-md">
         <main>
           <Routes>
             {/* 탭 5칸: 상점 · 꾸미기 · 홈 · 사진일기 · 마이페이지 (docs/ui-design.md) */}
