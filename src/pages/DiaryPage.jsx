@@ -10,11 +10,12 @@ import { missionPhotoSrc, missionsById } from '../lib/missionPhotos.js'
 import { isPlayableMission } from '../lib/missionSelection.js'
 import { getDiaryMissionIds } from '../lib/records.js'
 
-const totalMissions = Array.from(missionsById.values()).filter(isPlayableMission).length
+const playableIds = new Set(Array.from(missionsById.values()).filter(isPlayableMission).map((mission) => mission.id))
 
 export default function DiaryPage() {
   const [missionIds, setMissionIds] = useState(null)
   const [error, setError] = useState('')
+  const found = missionIds?.filter((id) => playableIds.has(id)).length
 
   useEffect(() => {
     let active = true
@@ -32,7 +33,7 @@ export default function DiaryPage() {
       <p className="mt-3 text-sm text-moss">내가 찾은 장소를 앨범에서 다시 만나요.</p>
       <h2 className="mt-5 flex min-h-11 items-center justify-between rounded-[15px] border border-forest bg-mint px-3 font-jua text-[17px] text-forest">
         내 장소 앨범
-        <span className="font-num text-lg font-extrabold tabular-nums">{missionIds?.length ?? '…'} / {totalMissions}</span>
+        <span className="font-num text-lg font-extrabold tabular-nums">{found ?? '…'} / {playableIds.size}</span>
       </h2>
 
       {error && <p role="alert" className="my-8 text-sm text-bark">{error}</p>}
@@ -46,6 +47,7 @@ export default function DiaryPage() {
             {missionIds.map((id) => {
               const mission = missionsById.get(id)
               const name = mission ? placeName(mission) : '장소 정보 없음'
+              const caption = mission?.title === name ? `${mission.zone} 구역` : mission?.title
               return (
                 <li key={id} className="min-w-0">
                   <Link to={`/diary/${encodeURIComponent(id)}`} className="block h-full rounded-game focus-visible:outline-2 focus-visible:outline-forest active:translate-y-0.5">
@@ -54,7 +56,7 @@ export default function DiaryPage() {
                       src={missionPhotoSrc(mission?.photo)}
                       alt={`${name} 원본 사진`}
                       title={name}
-                      caption={mission && (mission.title !== name ? mission.title : `${mission.zone} 구역`)}
+                      caption={playableIds.has(id) ? caption : '이전 미션'}
                       className="h-full"
                     />
                   </Link>
