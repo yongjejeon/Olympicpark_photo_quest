@@ -146,6 +146,7 @@ Figma API로 내보내 저장했다 (2026-11-25). 코드에서는 `import coin f
 | `icons/coin.svg`, `shop.svg`, `decorate.svg`, `camera.svg`, `journal.svg`, `back.svg`, `arrow.svg`, `home.svg` | 게임 아이콘 8개 | 25 (코인 29) |
 | `icons/hoyaFace.svg` | 호야 얼굴 (`Icon name="hoyaFace"`). ⚠ 안은 71 × 70 PNG | 34 (탭바 26) |
 | `icons/hoya.svg` | 호야 기본 포즈 (게임 홈). ⚠ 안은 249 × 302 PNG | 168 × 195 |
+| `images/hoya-explore.svg` | 돋보기를 든 탐험 호야 (시작 화면). **진짜 벡터**라 선명 | 136 × 136 |
 | `images/coin-big.svg` | 큰 탐험 코인 | 65 |
 | `images/landmark-peace-gate.svg` | 평화의문 미니어처 (꾸미기 랜드마크) | 110 × 78 |
 
