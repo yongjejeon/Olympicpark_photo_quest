@@ -48,9 +48,14 @@ export default function StartScreen({ onStart }) {
         <p className="mx-auto w-fit rounded-full bg-cream/90 px-4 py-1.5 text-[15px] font-bold text-moss">
           사진 한 장 들고 떠나는 공원 탐험
         </p>
-        <GameButton onClick={onStart} className="gap-1">
-          START
-          <Icon name="arrow" size={22} />
+        {/* 누르고 싶게: 숨쉬기 + 빛줄기 + 화살표 톡톡 ('동작 줄이기' 설정이면 멈춤) */}
+        <GameButton onClick={onStart} className="relative gap-1 overflow-hidden motion-safe:animate-breathe">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/4 -skew-x-12 bg-white/40 motion-safe:animate-shine motion-reduce:hidden"
+          />
+          <span className="relative">START</span>
+          <Icon name="arrow" size={22} className="relative motion-safe:animate-nudge-x" />
         </GameButton>
         {/* 원본 사진은 공공누리 제2유형 → 출처 표시가 이용 조건 (docs/ui-design.md 9장 남은 질문 1) */}
         <p className="-mt-1 text-center text-[11px] leading-4 text-white [text-shadow:0_1px_2px_rgb(31_59_43/0.9)]">
