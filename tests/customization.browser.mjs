@@ -1,0 +1,182 @@
+// 선택 실행: node tests/customization.browser.mjs
+// 설치된 Chrome의 임시 프로필 + 임시 개발 서버에서 실제 UI를 검증한다.
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createServer } from 'vite'
+
+const chromePath = process.env.CHROME_PATH || (process.platform === 'win32'
+    ? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+    : '/usr/bin/google-chrome')
+assert.ok(existsSync(chromePath), 'CHROME_PATH에 설치된 Chrome 실행 파일을 지정해 주세요.')
+const profile = await mkdtemp(join(tmpdir(), 'photoquest-decorate-'))
+const server = await createServer({ server: { host: '127.0.0.1', port: 0, strictPort: false } })
+let chrome
+let socket
+let nextId = 0
+const pending = new Map()
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function waitFor(fn, message, timeout = 15000) {
+    const start = Date.now()
+    while (Date.now() - start < timeout) {
+        try {
+            const result = await fn()
+            if (result) return result
+        } catch {
+            // 준비 중에 발생할 수 있는 연결 오류는 제한 시간 동안 다시 확인한다.
+        }
+        await sleep(100)
+    }
+    throw new Error(message)
+}
+
+function command(method, params = {}) {
+    return new Promise((resolve, reject) => {
+        const id = ++nextId
+        const timer = setTimeout(() => {
+            pending.delete(id)
+            reject(new Error('CDP timeout: ' + method))
+        }, 12000)
+        pending.set(id, { resolve, reject, timer })
+        socket.send(JSON.stringify({ id, method, params }))
+    })
+}
+
+async function evaluate(expression) {
+    const result = await command('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text)
+    return result.result.value
+}
+
+async function waitText(text) {
+    await waitFor(() => evaluate('document.body.innerText.includes(' + JSON.stringify(text) + ')'), '문구를 찾지 못함: ' + text)
+}
+
+async function click(selector) {
+    await evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()')
+}
+
+try {
+    await server.listen()
+    const origin = 'http://127.0.0.1:' + server.httpServer.address().port
+    chrome = spawn(chromePath, [
+        '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+        '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank',
+    ], { stdio: 'ignore', windowsHide: true })
+    const port = await waitFor(async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0].trim(), 'Chrome 실행 실패')
+    const target = await waitFor(async () => (await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()).find((item) => item.type === 'page'), 'Chrome 페이지 연결 실패')
+    socket = new WebSocket(target.webSocketDebuggerUrl)
+    await new Promise((resolve, reject) => {
+        socket.addEventListener('open', resolve, { once: true })
+        socket.addEventListener('error', reject, { once: true })
+    })
+    socket.addEventListener('message', (event) => {
+        const data = JSON.parse(event.data)
+        const task = pending.get(data.id)
+        if (!task) return
+        pending.delete(data.id)
+        clearTimeout(task.timer)
+        if (data.error) task.reject(new Error(data.error.message))
+        else task.resolve(data.result)
+    })
+    await command('Page.enable')
+    await command('Browser.grantPermissions', { origin, permissions: ['geolocation'] })
+    await command('Emulation.setGeolocationOverride', { latitude: 37.52, longitude: 127.12, accuracy: 10 })
+    await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+    await command('Page.navigate', { url: origin + '/decorate' })
+    await waitText('아직 보유한 아이템이 없어요')
+    await waitText('상점에서 구매하기')
+    assert.ok(!(await evaluate('document.body.innerText.includes("곧 열려요!")')))
+    assert.ok(await evaluate('Boolean(document.querySelector(\'a[href="/shop"]\'))'))
+    assert.equal(await evaluate('localStorage.getItem("photoquest.customization")'), null)
+    console.log('PASS: 빈 보유 목록과 상점 이동 링크')
+
+    // 임시 브라우저 프로필에만 실제 코인 함수로 테스트 구매 내역을 만든다.
+    await evaluate(`(async () => {
+        const { earnMissionCoins, spendCoins } = await import('/src/lib/coins.js')
+        for (const missionId of ['m001','m002','m003']) earnMissionCoins({ missionId, score: 100, label: '테스트' })
+        for (const [itemId, amount] of [['peace-gate',30],['bench',20],['straw-hat',30],['explorer-vest',50],['camera',40]]) {
+            spendCoins({ amount, itemId, label: itemId })
+        }
+        return true
+    })()`)
+    await waitText('평화의 문')
+    await click('button[data-item-id="peace-gate"]')
+    await click('button[data-slot-id="slot1"]')
+    await waitText('배치 중')
+    assert.equal(await evaluate('localStorage.getItem("photoquest.customization")'), null)
+    // 버튼의 드래그/드롭 이벤트 경로도 검증한다.
+    await evaluate(`(() => {
+        const dataTransfer = new DataTransfer()
+        const item = document.querySelector('button[data-item-id="bench"]')
+        item.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer }))
+        document.querySelector('button[data-slot-id="slot2"]').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }))
+        return true
+    })()`)
+    await waitFor(() => evaluate('document.querySelector(\'button[data-slot-id="slot2"]\').getAttribute("aria-label").includes("벤치")'), '드롭 배치 실패')
+    await click('button[data-item-id="peace-gate"]')
+    await click('button[data-slot-id="slot3"]')
+    assert.ok(await evaluate('document.querySelector(\'button[data-slot-id="slot1"]\').getAttribute("aria-label").includes("비어 있음")'))
+    await click('button[aria-label="벤치 배치 해제"]')
+    assert.ok(await evaluate('document.querySelector(\'button[data-slot-id="slot2"]\').getAttribute("aria-label").includes("비어 있음")'))
+    console.log('PASS: 고정 칸 탭 배치/드롭/이동/해제 및 저장 전 미반영')
+
+    async function clickText(label) {
+        await evaluate(`[...document.querySelectorAll('button')].find(button => button.innerText.trim() === ${JSON.stringify(label)}).click()`)
+    }
+    await clickText('캐릭터')
+    await click('button[data-item-id="straw-hat"]')
+    await clickText('옷')
+    await click('button[data-item-id="explorer-vest"]')
+    await clickText('소품')
+    await click('button[data-item-id="camera"]')
+    assert.equal(await evaluate('document.querySelectorAll("[data-equipped]").length'), 3)
+    await clickText('착용 해제')
+    assert.equal(await evaluate('document.querySelectorAll("[data-equipped]").length'), 2)
+    await click('button[data-item-id="camera"]')
+    await clickText('저장')
+    await waitText('꾸미기를 저장했어요!')
+    const saved = await evaluate('JSON.parse(localStorage.getItem("photoquest.customization"))')
+    assert.equal(saved.home.slot3, 'peace-gate')
+    assert.deepEqual(saved.character, { hat: 'straw-hat', clothes: 'explorer-vest', accessory: 'camera' })
+    await command('Page.reload')
+    await waitText('내 공원 꾸미기')
+    await waitFor(() => evaluate('document.querySelector(\'button[data-slot-id="slot3"]\')?.getAttribute("aria-label").includes("평화의 문")'), '새로고침 배치 복원 실패')
+    await clickText('캐릭터')
+    await waitFor(() => evaluate('document.querySelectorAll("[data-equipped]").length === 3'), '착용 복원 실패')
+    console.log('PASS: 모자/옷/소품 착용 및 해제, 저장·새로고침 복원')
+
+    for (const width of [320,375,390,430]) {
+        await command('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true })
+        await sleep(100)
+        assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, width + 'px 캐릭터 가로 오버플로')
+    }
+    await clickText('홈')
+    for (const width of [320,375,390,430]) {
+        await command('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true })
+        await sleep(100)
+        assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, width + 'px 홈 꾸미기 가로 오버플로')
+    }
+    console.log('PASS: 홈/캐릭터 320·375·390·430px 반응형')
+    await click('nav a[href="/"]')
+    await waitText('모험 시작')
+    await waitFor(() => evaluate('Boolean(document.querySelector(\'[data-landmark-slot="slot3"][data-item-id="peace-gate"]\'))'), '게임 홈 장식 미반영')
+    assert.equal(await evaluate('document.querySelectorAll("[data-equipped]").length'), 3)
+    assert.equal(await evaluate(`(async () => (await import('/src/lib/coins.js')).getCoins())()`), 130)
+    console.log('PASS: 게임 홈에 저장한 장식·착용 반영, 꾸미기 추가 코인 차감 없음')
+} finally {
+    socket?.close()
+    if (chrome && chrome.exitCode === null) {
+        chrome.kill()
+        await new Promise((resolve) => {
+            chrome.once('exit', resolve)
+            setTimeout(resolve, 2000)
+        })
+    }
+    await server.close()
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {})
+}
