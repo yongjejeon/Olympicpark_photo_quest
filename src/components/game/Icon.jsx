@@ -4,10 +4,11 @@ import camera from '../../assets/icons/camera.svg'
 import coin from '../../assets/icons/coin.svg'
 import decorate from '../../assets/icons/decorate.svg'
 import home from '../../assets/icons/home.svg'
+import hoyaFace from '../../assets/icons/hoyaFace.svg'
 import journal from '../../assets/icons/journal.svg'
 import shop from '../../assets/icons/shop.svg'
 
-const ICONS = { arrow, back, camera, coin, decorate, home, journal, shop }
+const ICONS = { arrow, back, camera, coin, decorate, home, hoyaFace, journal, shop }   // hoyaFace: 호야 얼굴 (탐험가 칩, 탭바 마이페이지)
 
 /**
  * 게임 아이콘 (Figma '게임 아이콘 / …'에서 내보낸 SVG).
