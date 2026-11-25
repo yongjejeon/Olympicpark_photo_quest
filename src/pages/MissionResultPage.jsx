@@ -92,18 +92,21 @@ function CoinReward({ coins, coinRef }) {
   )
 }
 
-// 실패: 유사도와 다시 찍는 방법(서버 힌트)을 한 틀에 (2026-11-25)
 // 실패: 성공 화면의 코인 자리에 다시 찍는 방법. 코인은 성공해야 받는다 (2026-11-25, 성공·실패 같은 배치)
-// 호야가 말해 주는 말풍선 (Figma 게임 홈 '호야의 한마디'와 같은 모양), 문구는 호야 말투 (src/lib/hintCopy.js)
+// 왼쪽 호야 얼굴 + 오른쪽 말풍선. 말풍선은 게임 홈 말풍선과 같은 모양 (테두리, 둥근 모서리, 아래 입체 그림자, Jua 18),
+// 꼬리만 왼쪽(호야 쪽)을 가리킨다. 문구는 호야 말투 (src/lib/hintCopy.js)
 function RetryHint({ hint }) {
   return (
     <div className="flex items-center gap-3">
       <HoyaPlaceholder pose="face" size={48} />
-      <div className="relative min-w-0 flex-1">
-        {/* 말풍선 꼬리: 호야 쪽(왼쪽)을 가리키는 마름모 */}
-        <span aria-hidden="true" className="absolute left-[-8px] top-1/2 h-4 w-4 -translate-y-1/2 rotate-45 rounded-[3px] border-b-[1.8px] border-l-[1.8px] border-line bg-white" />
-        <p className="relative rounded-[22px] border-2 border-line bg-white px-4 py-3 font-jua text-[18px] leading-snug">
+      <div className="min-w-0 flex-1">
+        <p className="relative rounded-game border-2 border-line bg-white px-4 py-2 font-jua text-[18px] leading-tight shadow-game">
           <span className="sr-only">호야: </span>{hoyaHint(hint)}
+          {/* 꼬리: 왼쪽 가운데, 호야를 가리킨다 (홈 말풍선의 아래 꼬리를 왼쪽으로) */}
+          <span
+            aria-hidden="true"
+            className="absolute -left-[7px] top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 border-b-2 border-l-2 border-line bg-white"
+          />
         </p>
       </div>
     </div>
