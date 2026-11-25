@@ -33,7 +33,7 @@ export default function UiGalleryPage() {
     <ParkScreen className="space-y-4">
       <div className="flex items-start justify-between gap-2">
         <ExplorerChip to="/me" />
-        <CoinChip amount={100} to="/me" />
+        <CoinChip />
       </div>
       <div className="flex flex-wrap gap-2">
         <GameLabel tone="cream">올림픽공원</GameLabel>

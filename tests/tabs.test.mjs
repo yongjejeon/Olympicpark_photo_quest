@@ -11,8 +11,9 @@ test('각 탭 주소에서 그 탭이 지금 탭이다', () => {
     for (const tab of TABS) assert.equal(activeTab(tab.to), tab)
 })
 
-test('사진 미션은 홈, 시민 기록은 사진일기 탭으로 표시한다', () => {
+test('사진 미션·코인 내역은 홈, 시민 기록은 사진일기 탭으로 표시한다', () => {
     assert.equal(activeTab('/game').label, '홈')
+    assert.equal(activeTab('/coins').label, '홈')
     assert.equal(activeTab('/community/m003').label, '사진일기')
 })
 

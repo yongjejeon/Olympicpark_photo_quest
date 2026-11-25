@@ -5,6 +5,7 @@ import DiaryPage from './pages/DiaryPage.jsx'
 import CommunityPage from './pages/CommunityPage.jsx'
 import ComingSoonPage from './pages/ComingSoonPage.jsx'
 import UiGalleryPage from './pages/UiGalleryPage.jsx'
+import CoinsPage from './pages/CoinsPage.jsx'
 import LocationGate from './components/LocationGate.jsx'
 import GameTabBar from './components/game/GameTabBar.jsx'
 
@@ -30,6 +31,7 @@ export default function App() {
             {/* 탭 밖: 홈의 '모험 시작'으로 들어가는 사진 미션, 시민 기록 */}
             <Route path="/game" element={<OldScreen><GamePage /></OldScreen>} />
             <Route path="/community/:missionId" element={<OldScreen><CommunityPage /></OldScreen>} />
+            <Route path="/coins" element={<CoinsPage />} />
             {/* 개발용 부품 견본 */}
             <Route path="/ui" element={<UiGalleryPage />} />
           </Routes>
