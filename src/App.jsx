@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom'
 import HomePage from './pages/HomePage.jsx'
-import GamePage from './pages/GamePage.jsx'
+import MissionPage from './pages/MissionPage.jsx'
+import MissionCameraPage from './pages/MissionCameraPage.jsx'
+import MissionResultPage from './pages/MissionResultPage.jsx'
 import DiaryPage from './pages/DiaryPage.jsx'
 import CommunityPage from './pages/CommunityPage.jsx'
 import ComingSoonPage from './pages/ComingSoonPage.jsx'
@@ -28,8 +30,10 @@ export default function App() {
             <Route path="/decorate" element={<ComingSoonPage title="꾸미기" />} />
             <Route path="/diary" element={<OldScreen><DiaryPage /></OldScreen>} />
             <Route path="/me" element={<ComingSoonPage title="마이페이지" />} />
-            {/* 탭 밖: 홈의 '모험 시작'으로 들어가는 사진 미션, 시민 기록 */}
-            <Route path="/game" element={<OldScreen><GamePage /></OldScreen>} />
+            {/* 탭 밖: 홈의 '모험 시작'으로 들어가는 사진 미션 → 카메라 → 결과 (#23), 시민 기록 */}
+            <Route path="/game" element={<MissionPage />} />
+            <Route path="/game/shoot" element={<MissionCameraPage />} />
+            <Route path="/game/result" element={<MissionResultPage />} />
             <Route path="/community/:missionId" element={<OldScreen><CommunityPage /></OldScreen>} />
             <Route path="/coins" element={<CoinsPage />} />
             {/* 개발용 부품 견본 */}

@@ -11,7 +11,7 @@
 
 ```
 앱 (React)                                   판정 서버 (FastAPI, server/app.py)
- GamePage ─ 촬영 ─▶ judge(mission, photo) ──▶ POST /judge  (missionId, photo)
+ 미션 카메라 ─ 촬영 ─▶ judge(mission, photo) ──▶ POST /judge  (missionId, photo)
                      src/lib/api.js         ◀── { score, passed, similarity, layout, hint }
 ```
 

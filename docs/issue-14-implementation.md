@@ -1,5 +1,8 @@
 # 이슈 #14 구현 기록 — 성공 후 시민 기록 공유 질문
 
+> **2026-11-25 (#23):** `GamePage.jsx`는 사진 미션·카메라·결과 화면으로 나뉘었다 → `docs/mission-flow.md`. 아래는 당시 내용.
+
+
 > GitHub 이슈: [#14 성공 후 공유 질문 (시민 기록으로 남기기)](https://github.com/yongjejeon/Olympicpark_photo_quest/issues/14)  
 > 기준 작업: [#4 미션 카드 및 촬영·판정·저장](https://github.com/yongjejeon/Olympicpark_photo_quest/issues/4), [PR #18](https://github.com/yongjejeon/Olympicpark_photo_quest/pull/18)  
 > 작성일: 2026-11-24  

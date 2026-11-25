@@ -1,5 +1,8 @@
 # 이슈 #4 구현 기록 — 사진 속 장소 찾기
 
+> **2026-11-25 (#23):** `GamePage.jsx`는 사진 미션·카메라·결과 화면으로 나뉘었다 → `docs/mission-flow.md`. 아래는 당시 내용.
+
+
 > 이슈: [#4 장소 찾기 - 미션 사진 카드·촬영 및 위치 저장](https://github.com/yongjejeon/Olympicpark_photo_quest/issues/4)
 >
 > 작성일: 2026-11-23

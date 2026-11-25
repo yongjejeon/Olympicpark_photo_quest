@@ -13,18 +13,17 @@
 | 하고 싶은 것 | 쓰는 것 | 누가 |
 |---|---|---|
 | 보유 코인 보여주기 | `<CoinChip />` (위 오른쪽 칩, 누르면 `/coins`) 또는 `const coins = useCoins()` | 모든 화면 |
-| 성공 화면의 "n코인 받기"에 보여줄 숫자 | `previewMissionCoins(missionId, score)` → 이미 받은 미션이면 0 | F 결과 화면 |
-| "n코인 받기" 버튼 | `earnMissionCoins({ missionId, score, label })` → `{ earned, balance, alreadyEarned }` | F 결과 화면 |
+| 성공 화면의 "받은 탐험 코인"에 보여줄 숫자 | `previewMissionCoins(missionId, score)` → 이미 받은 미션이면 0 | F 결과 화면 |
+| 미션 성공 코인 넣기 (결과 화면이 **자동으로**, 버튼 없음) | `earnMissionCoins({ missionId, score, label })` → `{ earned, balance, alreadyEarned }` | F 결과 화면 (`docs/mission-flow.md`) |
 | 구매 | `spendCoins({ amount, itemId, label })` → 모자라면 `"코인이 부족해요. n코인이 더 필요해요."` 에러 | I 상점 |
 | 내역 목록 | `getCoinHistory()` (최신순) | 내역 화면, K 마이페이지 |
 
 ```jsx
 import { earnMissionCoins, previewMissionCoins } from '../lib/coins.js'
 
-const reward = previewMissionCoins(mission.id, verdict.score)      // 84 (이미 받았으면 0)
-<GameButton variant="yellow" onClick={() => earnMissionCoins({ missionId: mission.id, score: verdict.score, label: `${mission.title} 사진 미션` })}>
-  {reward}코인 받기
-</GameButton>
+const reward = previewMissionCoins(mission.id, verdict.score)      // 84 (이미 받았으면 0) → "받은 탐험 코인 +84"
+// 버튼 없이 자동으로 넣는다. 결과 화면은 코인이 칩으로 날아가 닿을 때 부른다 (src/pages/MissionResultPage.jsx)
+earnMissionCoins({ missionId: mission.id, score: verdict.score, label: `${mission.title} 사진 미션` })
 ```
 
 ```jsx
@@ -50,7 +49,7 @@ try {
 | 점수 → 코인 | **점수 = 코인** (84점 → 84코인) | ⚠ **임시.** 비율은 아직 정하지 않음 → `coinsForScore()` 한 곳만 고치면 된다 |
 | 같은 장소를 다시 성공하면 | **처음 성공할 때만** 코인 | ⚠ **임시.** `REWARD_FIRST_SUCCESS_ONLY` 한 줄로 바꾼다. 처음만 주는 이유: 같은 곳을 반복해서 찍어 코인을 무한히 모으는 것을 막기 위해 |
 | 코인이 모자랄 때 구매 | 쓰지 않고 "코인이 부족해요. n코인이 더 필요해요." | 정함 |
-| "n코인 받기"를 두 번 누름 | 한 번만 받는다 | 정함 |
+| 같은 결과 화면에서 두 번 넣으려 함 (뒤로 가기 등) | 한 번만 받는다 | 정함 |
 
 ---
 
