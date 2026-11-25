@@ -2,7 +2,7 @@
 const TONES = {
   mint: 'bg-mint text-[13px]',
   cream: 'bg-cream text-[15px]',
-  gold: 'bg-[#fff0b7] text-[13px]',
+  gold: 'bg-lemon text-[13px]',
 }
 
 /** @param {{ tone?: 'mint' | 'cream' | 'gold', children: React.ReactNode }} props */

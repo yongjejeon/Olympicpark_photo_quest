@@ -37,8 +37,8 @@ export default function JudgingOverlay({ error, previewUrl, onRetry, onRetake })
           <>
             <div className="relative mx-auto flex h-[150px] w-[150px] items-center justify-center">
               <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full animate-spin [animation-duration:1.4s]" aria-hidden="true">
-                <circle cx="50" cy="50" r="44" fill="none" stroke="#daf8db" strokeWidth="8" />
-                <circle cx="50" cy="50" r="44" fill="none" stroke="#43d875" strokeWidth="8" strokeLinecap="round" strokeDasharray="80 200" />
+                <circle cx="50" cy="50" r="44" fill="none" className="stroke-mint" strokeWidth="8" />
+                <circle cx="50" cy="50" r="44" fill="none" className="stroke-cta" strokeWidth="8" strokeLinecap="round" strokeDasharray="80 200" />
               </svg>
               <HoyaPlaceholder pose="shooting" />
             </div>
