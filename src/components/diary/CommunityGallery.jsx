@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { prefersReducedMotion } from '../../lib/useCountUp.js'
 import BackChip from '../game/BackChip.jsx'
-import GameLabel from '../game/GameLabel.jsx'
 
 export default function CommunityGallery({ previewRef, place, count, onBack, children }) {
   const pageRef = useRef(null)
@@ -11,10 +10,11 @@ export default function CommunityGallery({ previewRef, place, count, onBack, chi
   useLayoutEffect(() => {
     const page = pageRef.current
     page.focus({ preventScroll: true })
+    const book = page.getBoundingClientRect()
+    page.style.setProperty('--book-top', `${book.top + window.scrollY}px`)
     if (!page.animate || prefersReducedMotion()) return
 
     const preview = previewRef.current.getBoundingClientRect()
-    const book = page.getBoundingClientRect()
     const edges = [preview.top - book.top, book.right - preview.right, book.bottom - preview.bottom, preview.left - book.left]
     const inset = edges.map((edge) => `${Math.max(0, edge)}px`).join(' ')
     const animation = page.animate(
@@ -47,18 +47,19 @@ export default function CommunityGallery({ previewRef, place, count, onBack, chi
       onKeyDown={(event) => { if (event.key === 'Escape') goBack() }}
       className="absolute inset-0 z-0 flex flex-col overflow-clip rounded-[21px] bg-cream text-ink outline-none"
     >
-      <header className="sticky top-0 z-10 shrink-0 border-b-2 border-divider bg-cream px-[15px] pb-3 pt-5">
-        <div className="flex items-center justify-between gap-3">
+      <div className="flex h-full min-h-[22rem] max-h-[calc(100dvh-var(--book-top)-var(--park-bottom))] flex-col">
+        <header className="sticky top-0 z-10 flex shrink-0 items-center gap-3 border-b-2 border-divider bg-cream px-[15px] py-3">
           <BackChip onClick={goBack}>뒤로 가기</BackChip>
-          <GameLabel>{place}</GameLabel>
+          <div className="min-w-0 flex-1">
+            <h1 id="citizen-gallery-title" className="font-jua text-[26px] leading-7">시민기록</h1>
+            <p className="flex justify-between gap-2 text-xs font-bold text-forest">
+              <span className="truncate">{place}</span><span className="shrink-0">{count}</span>
+            </p>
+          </div>
+        </header>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-[15px] py-3">
+          {children}
         </div>
-        <div className="mt-3 flex items-baseline justify-between gap-2">
-          <h1 id="citizen-gallery-title" className="font-jua text-[32px] leading-tight">시민기록</h1>
-          <span className="text-xs font-bold text-forest">{count}</span>
-        </div>
-      </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-[15px] pb-6 pt-4">
-        {children}
       </div>
     </section>
   )

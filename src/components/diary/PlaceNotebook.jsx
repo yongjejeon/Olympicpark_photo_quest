@@ -5,22 +5,18 @@ import { placeName } from '../../lib/missionFlow.js'
 import { formatPhotoDate } from '../../lib/missionPhotos.js'
 import PhotoCard from '../game/PhotoCard.jsx'
 import PillButton from '../game/PillButton.jsx'
-import GameButton from '../game/GameButton.jsx'
+import AlbumCarousel from './AlbumCarousel.jsx'
 import CommunityGallery from './CommunityGallery.jsx'
 import OriginalPhotoCredit from './OriginalPhotoCredit.jsx'
 
 const GALLERY_HASH = '#community-photos'
 
-function CitizenPhotoList({ photos, place, large = false }) {
-  return (
-    <ul className={`grid gap-4 ${large ? 'grid-cols-1' : 'mt-5 grid-cols-2 gap-x-[14px]'}`}>
-      {photos.map((photo) => (
-        <li key={photo.photoUrl} className="min-w-0">
-          <PhotoCard size={large ? 'gallery' : 'record'} contain={large} src={photo.photoUrl} alt={`시민이 찍은 ${place} 사진`} title={formatPhotoDate(photo.createdAt)} />
-        </li>
-      ))}
-    </ul>
-  )
+function photoCards(photos, place, size) {
+  return photos.map((photo) => (
+    <li key={photo.photoUrl} className="min-h-0 min-w-0">
+      <PhotoCard size={size} contain={size === 'gallery'} src={photo.photoUrl} alt={`시민이 찍은 ${place} 사진`} title={formatPhotoDate(photo.createdAt)} />
+    </li>
+  ))
 }
 
 export default function PlaceNotebook({ mission, children }) {
@@ -103,17 +99,20 @@ export default function PlaceNotebook({ mission, children }) {
             <PillButton ref={moreRef} className="ml-auto min-h-11" aria-expanded={expanded} onClick={openGallery}>+더보기</PillButton>
           </div>
           <p className="mt-1">이곳을 다녀간 다른 탐험가들의 사진이에요.</p>
-          {hasPhotos ? <CitizenPhotoList photos={feed.photos.slice(0, 2)} place={place} /> : feedback}
+          {hasPhotos ? <ul className="mt-5 grid grid-cols-2 gap-x-[14px]">{photoCards(feed.photos.slice(0, 2), place, 'record')}</ul> : feedback}
         </section>
         <div className="mt-auto pt-6"><OriginalPhotoCredit /></div>
       </div>
       {expanded && (
         <CommunityGallery previewRef={previewRef} place={place} count={count} onBack={closeGallery}>
-          {hasPhotos && <CitizenPhotoList photos={feed.photos} place={place} large />}
-          {feedback}
-          {feed?.nextCursor && status === 'ready' && (
-            <GameButton variant="white" onClick={loadNext} className="mx-auto mt-5 max-w-sm">다음 사진 불러오기</GameButton>
-          )}
+          {hasPhotos ? (
+            <AlbumCarousel
+              gallery total={feed.total} hasMore={Boolean(feed.nextCursor)} feedback={feedback}
+              onLoadMore={status === 'ready' ? loadNext : undefined}
+            >
+              {photoCards(feed.photos, place, 'gallery')}
+            </AlbumCarousel>
+          ) : feedback}
         </CommunityGallery>
       )}
     </>

@@ -7,7 +7,7 @@ import bgPark from '../../assets/images/bg-park.jpg'
 export default function ParkScreen({ className = '', children }) {
   return (
     <div
-      className={`relative min-h-dvh bg-cover bg-center px-[13px] pb-[104px] pt-[18px] text-ink ${className}`}
+      className={`relative min-h-dvh bg-cover bg-center px-[13px] [--park-bottom:104px] pb-(--park-bottom) pt-[18px] text-ink ${className}`}
       style={{ backgroundImage: `url(${bgPark})` }}
     >
       {children}
