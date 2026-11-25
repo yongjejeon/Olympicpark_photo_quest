@@ -1,13 +1,26 @@
-// 마스코트 호야 자리 표시 (2026-11-25 결정: 최종 그림을 받기 전까지 그림 없이 자리만 잡는다).
-// 크기는 Figma 시안에서 호야가 차지하는 크기 (docs/ui-figma.md 7장).
-// 그림을 받으면 이 부품 안에서 <img src={hoya…}>로 바꾸면 쓰는 쪽은 고칠 필요가 없다.
+import hoyaDefault from '../../assets/icons/hoya.svg'
+import hoyaFace from '../../assets/icons/hoyaFace.svg'
+import hoyaHappy from '../../assets/images/hoya-happy.png'
+import hoyaShooting from '../../assets/images/hoya-shooting.png'
+
+// 마스코트 호야. 그 포즈의 그림이 있으면 그림, 없으면 점선 자리 표시 (2026-11-25: "호야 그림이 있으면 넣는다").
+// 크기는 Figma 시안에서 호야가 차지하는 크기 (docs/ui-figma.md 7장). 그림은 그 크기 안에 비율대로 맞춘다.
+// 새 포즈 그림을 받으면 ART에 한 줄 추가하면 쓰는 쪽은 고칠 필요가 없다. 같은 파일 이름으로 덮어쓰면 그림만 바뀐다.
 const POSES = {
   default: { width: 168, height: 195, label: '호야' },   // 기본 포즈: 게임 홈, 꾸미기, 마이페이지
   happy: { width: 88, height: 99, label: '신남' },       // 미션 성공
-  sad: { width: 88, height: 99, label: '아쉬움' },       // 미션 실패, 오류
-  curious: { width: 88, height: 99, label: '갸웃' },     // 미션 제시
+  sad: { width: 88, height: 99, label: '아쉬움' },       // 미션 실패, 오류 — 그림 없음
+  curious: { width: 88, height: 99, label: '갸웃' },     // 미션 제시, 준비 중 — 그림 없음
   shooting: { width: 58, height: 78, label: '찰칵' },    // 사진 미션, 판정 중
-  face: { width: 34, height: 34, label: '' },            // 탐험가 칩, 탭바
+  face: { width: 34, height: 34, label: '' },            // 탐험가 칩, 탭바, 프로필, 말풍선 옆
+}
+
+// 지금 있는 그림 (Figma에서 내보냄, 해상도가 낮아 최종 그림을 받으면 바꾼다)
+const ART = {
+  default: hoyaDefault,
+  face: hoyaFace,
+  happy: hoyaHappy,
+  shooting: hoyaShooting,
 }
 
 /**
@@ -18,8 +31,22 @@ export default function HoyaPlaceholder({ pose = 'default', size, className = ''
   const p = POSES[pose] ?? POSES.default
   const width = size ?? p.width
   const height = size ?? p.height
-  const round = pose === 'face' ? 'rounded-full' : 'rounded-[28%]'
+  const art = ART[pose]
 
+  if (art) {
+    return (
+      <img
+        src={art}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        style={{ width, height }}
+        className={`shrink-0 select-none object-contain ${className}`}
+      />
+    )
+  }
+
+  const round = pose === 'face' ? 'rounded-full' : 'rounded-[28%]'
   return (
     <div
       aria-hidden="true"
