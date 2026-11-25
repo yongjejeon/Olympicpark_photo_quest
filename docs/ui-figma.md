@@ -114,6 +114,8 @@
 | (게임 창) | `GamePanel` | 크림/흰 큰 판 |
 | 게임 아이콘 8개 | `Icon` (`name`) | coin, shop, decorate, camera, journal, back, arrow, home |
 | ('사진 미션', '올림픽공원' 라벨) | `GameLabel` (`tone`: mint / cream) | |
+| (작은 알약 버튼: 다른 사진 등) | `PillButton` | 힌트 버튼과 같은 모양 |
+| (팝업) | `GameModal` | 사진 크게 보기, 확인 질문 |
 | (호야 자리) | `HoyaPlaceholder` (`pose`: default, happy, sad, curious, shooting, face) | 최종 그림 전까지 점선 자리 |
 
 ---

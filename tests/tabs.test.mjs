@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { TABS, activeTab } from '../src/lib/tabs.js'
+import { TABS, activeTab, showsTabBar } from '../src/lib/tabs.js'
+
+test('미션 카메라에서만 탭바를 숨긴다', () => {
+    assert.equal(showsTabBar('/game/shoot'), false)
+    assert.equal(showsTabBar('/game'), true)
+    assert.equal(showsTabBar('/game/result'), true)
+    assert.equal(showsTabBar('/'), true)
+    assert.equal(activeTab('/game/result').label, '홈')
+})
 
 test('탭은 5칸이고 가운데가 홈이다', () => {
     assert.deepEqual(TABS.map((t) => t.label), ['상점', '꾸미기', '홈', '사진일기', '마이페이지'])

@@ -1,0 +1,40 @@
+import { useEffect, useRef } from 'react'
+import GamePanel from './GamePanel.jsx'
+
+/**
+ * 팝업 (어두운 배경 + 게임 창). 사진 크게 보기, 확인 질문 등.
+ * 바깥(어두운 곳)을 누르거나 Esc를 누르면 onClose. onClose가 없으면 답을 골라야만 닫힌다.
+ * @param {{ label: string, onClose?: () => void, children: React.ReactNode, className?: string }} props
+ *   label: 화면 읽기 프로그램이 읽을 팝업 이름
+ */
+export default function GameModal({ label, onClose, className = '', children }) {
+  const panelRef = useRef(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+
+  // 열릴 때 한 번만: 팝업에 포커스, Esc로 닫기, 뒤 화면 스크롤 막기. 닫히면 원래 포커스로
+  useEffect(() => {
+    const previous = document.activeElement
+    panelRef.current?.focus()
+    const onKey = (e) => { if (e.key === 'Escape') closeRef.current?.() }
+    document.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'   // 뒤 화면이 스크롤되지 않게
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
+      previous?.focus?.()
+    }
+  }, [])
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#173e32]/75 px-4 py-6 backdrop-blur-[2px]"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose?.() }}
+    >
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} className="max-h-full w-full max-w-[364px] overflow-y-auto outline-none">
+        <GamePanel className={className}>{children}</GamePanel>
+      </div>
+    </div>
+  )
+}

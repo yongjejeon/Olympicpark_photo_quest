@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { TABS, activeTab } from '../../lib/tabs.js'
+import { TABS, activeTab, showsTabBar } from '../../lib/tabs.js'
 import HoyaPlaceholder from './HoyaPlaceholder.jsx'
 import Icon from './Icon.jsx'
 
@@ -7,6 +7,7 @@ import Icon from './Icon.jsx'
 export default function GameTabBar() {
   const { pathname } = useLocation()
   const current = activeTab(pathname)
+  if (!showsTabBar(pathname)) return null
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-[13px] pb-[max(14px,env(safe-area-inset-bottom))]">

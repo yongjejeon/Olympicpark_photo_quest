@@ -1,0 +1,176 @@
+import { useEffect, useRef, useState } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom'
+import missions from '../../data/missions.json'
+import BackChip from '../components/game/BackChip.jsx'
+import GameButton from '../components/game/GameButton.jsx'
+import JudgingOverlay from '../components/mission/JudgingOverlay.jsx'
+import { judge } from '../lib/api.js'
+import { judgeShot } from '../lib/judgeShot.js'
+import { getCurrentLocation } from '../lib/location.js'
+import { loadCurrentMission, saveCurrentMission, setMissionResult } from '../lib/missionFlow.js'
+import { pickNextMission } from '../lib/missionSelection.js'
+import { missionPhotoSrc } from '../lib/missionPhotos.js'
+import { captureVideoFrame, resizePhoto } from '../lib/photo.js'
+import { saveDiary } from '../lib/records.js'
+import { useMissionCamera } from '../lib/useMissionCamera.js'
+
+// E. 미션 카메라 + 판정 중 (#23, docs/ui-design.md 4.5·4.6, Figma '미션 카메라 / 예시 촬영')
+// 앱 안 카메라에 원본을 겹쳐 보며 찍는다. 안 되면 휴대폰 기본 카메라 앱으로 대신 찍는다 (원본을 먼저 크게 보여줌).
+
+const DEPS = { getCurrentLocation, resizePhoto, judge, saveDiary }
+
+function GuideFrame() {
+  // 구도 맞추기 테두리 (Figma 240 × 187, 흰 4px 모서리)
+  const corner = 'absolute h-8 w-8 border-white'
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[42%] h-[187px] w-[240px] -translate-x-1/2 -translate-y-1/2">
+      <span className={`${corner} left-0 top-0 rounded-tl-lg border-l-4 border-t-4`} />
+      <span className={`${corner} right-0 top-0 rounded-tr-lg border-r-4 border-t-4`} />
+      <span className={`${corner} bottom-0 left-0 rounded-bl-lg border-b-4 border-l-4`} />
+      <span className={`${corner} bottom-0 right-0 rounded-br-lg border-b-4 border-r-4`} />
+    </div>
+  )
+}
+
+function OriginalThumb({ src, big, onToggle }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={big ? '원본 사진 작게 보기' : '원본 사진 크게 보기'}
+      className={`rounded-[14px] border-2 border-line bg-cream p-[5px] text-left shadow-game transition-[width] ${big ? 'w-[min(78vw,320px)]' : 'w-[117px]'}`}
+    >
+      <img src={src} alt="원본 사진" className="aspect-[107/67] w-full rounded-[9px] bg-mint object-cover" />
+      <span className="flex justify-between px-1 pt-1 text-[11px] font-bold text-forest">
+        원본 사진<span aria-hidden="true">{big ? '－' : '🔍'}</span>
+      </span>
+    </button>
+  )
+}
+
+export default function MissionCameraPage() {
+  const navigate = useNavigate()
+  const [mission] = useState(() => loadCurrentMission(missions))
+  const camera = useMissionCamera()
+  const [bigThumb, setBigThumb] = useState(false)
+  const [judging, setJudging] = useState(null)   // { file, previewUrl, error }
+  const fileInputRef = useRef(null)
+  const busyRef = useRef(false)
+
+  useEffect(() => () => { if (judging?.previewUrl) URL.revokeObjectURL(judging.previewUrl) }, [judging?.previewUrl])
+
+  if (!mission) return <Navigate to="/game" replace />
+  const originalSrc = missionPhotoSrc(mission.photo)
+
+  async function run(file, previewUrl) {
+    if (busyRef.current) return
+    busyRef.current = true
+    setJudging({ file, previewUrl, error: '' })
+    try {
+      const result = await judgeShot({ mission, file, deps: DEPS })
+      setMissionResult(result)
+      // 성공하면 바로 다음 미션으로 바꿔 둔다 (다른 구역). 결과 화면은 방금 찍은 미션을 result.missionId로 보여준다
+      if (result.passed) saveCurrentMission(pickNextMission(missions, mission) ?? mission)
+      navigate('/game/result', { replace: true })
+    } catch (error) {
+      setJudging({ file, previewUrl, error: error?.message || '사진을 처리하지 못했어요' })
+    } finally {
+      busyRef.current = false
+    }
+  }
+
+  async function shoot() {
+    if (busyRef.current || camera.status !== 'live') return
+    try {
+      const frame = await captureVideoFrame(camera.videoRef.current)
+      camera.pause()
+      run(frame, URL.createObjectURL(frame))
+    } catch (error) {
+      setJudging({ file: null, previewUrl: '', error: error?.message || '사진을 찍지 못했어요' })
+    }
+  }
+
+  function onPhoneCameraFile(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (file) run(file, URL.createObjectURL(file))
+  }
+
+  function retake() {
+    setJudging(null)
+    camera.resume()
+    if (camera.status === 'fallback') fileInputRef.current?.click()
+  }
+
+  const phoneCameraInput = (
+    <input
+      ref={fileInputRef}
+      type="file"
+      accept="image/*"
+      capture="environment"
+      onChange={onPhoneCameraFile}
+      aria-label="휴대폰 카메라로 장소 사진 찍기"
+      className="sr-only"
+    />
+  )
+
+  return (
+    <div className="relative min-h-dvh overflow-hidden bg-[#173e32] text-white">
+      {/* 앱 안 카메라 화면 (fallback이면 숨김). video는 처음부터 있어야 카메라를 연결할 수 있다 */}
+      <video
+        ref={camera.videoRef}
+        playsInline
+        muted
+        autoPlay
+        aria-label="카메라 화면"
+        className={`absolute inset-0 h-full w-full object-cover ${camera.status === 'live' ? '' : 'invisible'}`}
+      />
+      {camera.status === 'live' && <GuideFrame />}
+
+      <div className="relative z-10 flex items-start justify-between gap-3 px-[14px] pt-[19px]">
+        <BackChip to="/game">미션으로</BackChip>
+        {camera.status !== 'fallback' && <OriginalThumb src={originalSrc} big={bigThumb} onToggle={() => setBigThumb((v) => !v)} />}
+      </div>
+
+      {camera.status === 'starting' && (
+        <p role="status" className="relative z-10 mt-[30vh] text-center font-jua text-lg">카메라를 켜는 중…</p>
+      )}
+
+      {camera.status === 'fallback' ? (
+        // 기본 카메라 앱 위에는 원본을 겹칠 수 없다 → 찍기 전에 원본을 크게 보여준다
+        <div className="relative z-10 px-5 pb-10 pt-6">
+          {camera.reason && <p className="mb-3 rounded-xl bg-white/10 px-4 py-3 text-sm leading-6">{camera.reason} 휴대폰 카메라로 찍어 주세요.</p>}
+          <img src={originalSrc} alt="원본 사진" className="w-full rounded-2xl border-2 border-line bg-mint object-contain" />
+          <p className="mt-4 text-center font-jua text-xl leading-snug">원본을 잘 보고,<br />같은 자리에서 같은 방향으로 찍어 주세요</p>
+          <GameButton onClick={() => fileInputRef.current?.click()} className="mt-5">📷 카메라 열기</GameButton>
+          {phoneCameraInput}
+        </div>
+      ) : (
+        <div className="absolute inset-x-0 bottom-0 z-10 flex h-[222px] flex-col items-center bg-[#23543c] pb-[max(12px,env(safe-area-inset-bottom))] pt-7">
+          <p className="font-jua text-[22px]">구도를 맞췄다면 찍어봐!</p>
+          <button
+            type="button"
+            onClick={shoot}
+            disabled={camera.status !== 'live'}
+            aria-label="찍기"
+            className="mt-[14px] flex h-[86px] w-[86px] items-center justify-center rounded-full border-[3px] border-ink bg-white transition active:scale-95 disabled:opacity-50"
+          >
+            <span className="h-[68px] w-[68px] rounded-full border-2 border-forest bg-cta" />
+          </button>
+          <button type="button" onClick={camera.switchToPhoneCamera} className="mt-3 text-[13px] font-medium text-white/80 underline underline-offset-4">
+            휴대폰 카메라로 찍기
+          </button>
+        </div>
+      )}
+
+      {judging && (
+        <JudgingOverlay
+          error={judging.error}
+          previewUrl={judging.previewUrl}
+          onRetry={() => (judging.file ? run(judging.file, judging.previewUrl) : retake())}
+          onRetake={retake}
+        />
+      )}
+    </div>
+  )
+}
