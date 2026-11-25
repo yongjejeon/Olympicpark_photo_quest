@@ -1,0 +1,248 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import BackChip from '../components/game/BackChip.jsx'
+import CoinChip from '../components/game/CoinChip.jsx'
+import GameButton from '../components/game/GameButton.jsx'
+import GamePanel from '../components/game/GamePanel.jsx'
+import HoyaPlaceholder from '../components/game/HoyaPlaceholder.jsx'
+import Icon from '../components/game/Icon.jsx'
+import ParkScreen from '../components/game/ParkScreen.jsx'
+import { missionsById } from '../lib/missionPhotos.js'
+import { getDiary, getSuccessCount } from '../lib/records.js'
+import { useCoins } from '../lib/useCoins.js'
+import {
+    calendarDays,
+    diaryDay,
+    diaryDayLabel,
+    diaryTime,
+    groupDiaryByDay,
+    isDiaryDay,
+    moveMonth,
+    selectMonthDay,
+    summarizeDiary,
+} from '../lib/myPage.js'
+
+const TOTAL_PLACES = [...missionsById.values()].filter((mission) => mission.status === 'confirmed').length
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
+
+function SummaryTile({ label, value, unit }) {
+    return (
+        <div className="min-w-0 rounded-game border-2 border-line bg-white px-1 py-3 text-center shadow-card">
+            <p className="flex flex-wrap items-baseline justify-center gap-0.5 font-num leading-none text-ink">
+                <span className="text-[24px] font-extrabold tabular-nums">{value}</span>
+                <span className="text-sm font-extrabold">{unit}</span>
+            </p>
+            <p className="mt-2 text-[11px] font-bold text-moss">{label}</p>
+        </div>
+    )
+}
+
+function Calendar({ month, selectedDay, days, today, onMonthChange, onDayChange }) {
+    const [year, monthNumber] = month.split('-').map(Number)
+    return (
+        <section aria-labelledby="calendar-title" className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+                <h2 id="calendar-title" className="font-jua text-[22px]">탐험 달력</h2>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-moss">
+                    <span aria-hidden="true" className="h-3 w-3 rounded-full border border-forest bg-mint" />
+                    탐험한 날
+                </span>
+            </div>
+            <div className="rounded-game border-2 border-line bg-white p-2.5 shadow-card">
+                <div className="mb-2 flex items-center justify-between">
+                    <button type="button" onClick={() => onMonthChange(-1)} aria-label="이전 달"
+                        className="flex h-10 w-10 items-center justify-center rounded-game border border-line bg-cream active:bg-mint">
+                        <Icon name="back" size={22} />
+                    </button>
+                    <p aria-live="polite" className="font-jua text-[21px]">{year}년 {monthNumber}월</p>
+                    <button type="button" onClick={() => onMonthChange(1)} aria-label="다음 달"
+                        className="flex h-10 w-10 items-center justify-center rounded-game border border-line bg-cream active:bg-mint">
+                        <Icon name="arrow" size={22} />
+                    </button>
+                </div>
+                <div className="grid grid-cols-7 gap-1 text-center" aria-label={`${year}년 ${monthNumber}월 달력`}>
+                    {WEEKDAYS.map((day) => (
+                        <span key={day} className="py-2 text-[11px] font-bold text-moss">{day}</span>
+                    ))}
+                    {calendarDays(month).map((day, index) => {
+                        if (!day) return <span key={`blank-${index}`} aria-hidden="true" />
+                        const explored = days.has(day)
+                        const selected = selectedDay === day
+                        const isToday = today === day
+                        return (
+                            <button key={day} type="button" onClick={() => onDayChange(day)}
+                                aria-label={`${diaryDayLabel(day)}${explored ? ', 탐험 기록 ' + days.get(day).length + '장' : ', 기록 없음'}`}
+                                aria-pressed={selected} aria-current={isToday ? 'date' : undefined}
+                                className={`relative flex min-h-9 min-w-0 flex-col items-center justify-center rounded-[11px] border-2 font-num text-[15px] font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${selected ? 'border-line bg-cta text-ink' : explored ? 'border-forest bg-mint text-forest' : 'border-transparent bg-white text-ink'} ${isToday && !selected ? 'underline decoration-forest underline-offset-4' : ''}`}>
+                                {Number(day.slice(-2))}
+                                {explored && <span aria-hidden="true" className="h-1 w-1 rounded-full bg-forest" />}
+                            </button>
+                        )
+                    })}
+                </div>
+            </div>
+        </section>
+    )
+}
+
+function DailyRecords({ day, entries, loading }) {
+    return (
+        <section aria-labelledby="daily-title" className="space-y-2.5">
+            <div className="flex items-baseline justify-between gap-2">
+                <h2 id="daily-title" className="font-jua text-[21px]">{diaryDayLabel(day)}</h2>
+                <span className="text-[11px] font-bold text-moss">촬영 {entries.length}장</span>
+            </div>
+            {loading ? (
+                <p role="status" className="rounded-game border border-line bg-white p-4 text-center text-sm text-moss">탐험 기록을 불러오는 중이에요.</p>
+            ) : entries.length === 0 ? (
+                <div className="rounded-game border border-dashed border-line bg-white px-3 py-4 text-center">
+                    <p className="text-sm font-bold text-ink">이날의 탐험 기록이 없어요.</p>
+                    <p className="mt-1 text-xs leading-5 text-moss">다른 날짜를 선택하거나 사진 미션에 도전해 보세요.</p>
+                </div>
+            ) : (
+                <ul className="space-y-2">
+                    {entries.map((entry) => {
+                        const mission = missionsById.get(entry.missionId)
+                        const place = mission?.landmark || mission?.title || '장소 정보 없음'
+                        return (
+                            <li key={entry.id}>
+                                <Link to={`/diary/entry/${encodeURIComponent(entry.id)}?from=me&date=${day}`}
+                                    className="flex min-h-[62px] items-center gap-2 rounded-game border border-line bg-white px-3 py-2 text-ink active:bg-mint">
+                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-mint"><Icon name="camera" size={23} /></span>
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block font-jua text-[17px] leading-tight">{place}</span>
+                                        <span className="mt-1 block font-num text-xs font-extrabold text-moss">{diaryTime(entry.capturedAt)}</span>
+                                    </span>
+                                    <span className="shrink-0 font-num text-lg font-extrabold text-forest">{entry.score ?? 0}<span className="text-xs">점</span></span>
+                                    <Icon name="arrow" size={16} />
+                                </Link>
+                            </li>
+                        )
+                    })}
+                </ul>
+            )}
+        </section>
+    )
+}
+
+export default function MyPage() {
+    const coins = useCoins()
+    const [searchParams] = useSearchParams()
+    const requestedDay = searchParams.get('date')
+    const [today] = useState(() => diaryDay(new Date()))
+    const [selectedDay, setSelectedDay] = useState(() => isDiaryDay(requestedDay) ? requestedDay : today)
+    const [month, setMonth] = useState(() => selectedDay.slice(0, 7))
+    const [entries, setEntries] = useState([])
+    const [successCount, setSuccessCount] = useState(0)
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
+    const [attempt, setAttempt] = useState(0)
+
+    useEffect(() => {
+        let active = true
+        Promise.all([getDiary(), getSuccessCount()])
+            .then(([items, count]) => {
+                if (!active) return
+                setEntries(items)
+                setSuccessCount(count)
+                // 상세 화면에서 돌아온 날짜를 우선하고, 최초 진입 시 최근 탐험일을 보여준다.
+                const days = groupDiaryByDay(items)
+                const latest = [...days.keys()].sort().at(-1)
+                const day = isDiaryDay(requestedDay) ? requestedDay : latest ?? today
+                setSelectedDay(day)
+                setMonth(day.slice(0, 7))
+            })
+            .catch((cause) => {
+                if (active) setError(cause?.message || '탐험 기록을 읽지 못했어요.')
+            })
+            .finally(() => {
+                if (active) setLoading(false)
+            })
+        return () => { active = false }
+    }, [attempt, requestedDay, today])
+
+    const days = useMemo(() => groupDiaryByDay(entries), [entries])
+    const { photos, bestScore } = summarizeDiary(entries)
+    const selectedEntries = days.get(selectedDay) ?? []
+
+    function changeMonth(delta) {
+        const next = moveMonth(month, delta)
+        setMonth(next)
+        setSelectedDay(selectMonthDay(next, days, today))
+    }
+
+    function retry() {
+        setError('')
+        setLoading(true)
+        setAttempt((value) => value + 1)
+    }
+
+    return (
+        <ParkScreen className="space-y-[21px]">
+            <div className="flex items-start justify-between gap-2">
+                <BackChip to="/">공원으로</BackChip>
+                <CoinChip />
+            </div>
+            <GamePanel className="space-y-5 px-3.5 pb-6 pt-5 sm:px-[17px]">
+                <header>
+                    <h1 className="font-jua text-[30px] leading-tight">내 탐험 정보</h1>
+                </header>
+
+                <div className="flex items-center gap-4 rounded-game border-2 border-line bg-mint p-3 shadow-card">
+                    <HoyaPlaceholder pose="face" size={76} />
+                    <div className="min-w-0">
+                        <p className="text-xs font-bold text-moss">초보 탐험가</p>
+                        <p className="mt-1 font-jua text-[28px] leading-none">호야</p>
+                    </div>
+                </div>
+
+                <section aria-label="탐험 요약" className="space-y-2.5">
+                    <h2 className="font-jua text-[22px]">탐험 요약</h2>
+                    {error ? (
+                        <div role="alert" className="space-y-2 rounded-game border border-line bg-white p-3 text-sm">
+                            <p>{error}</p>
+                            <GameButton variant="white" onClick={retry}>다시 불러오기</GameButton>
+                        </div>
+                    ) : loading ? (
+                        <p role="status" className="text-sm text-moss">요약을 불러오는 중이에요.</p>
+                    ) : (
+                        <div className="grid grid-cols-3 gap-2">
+                            <SummaryTile label="찾은 장소" value={successCount} unit="곳" />
+                            <SummaryTile label="촬영" value={photos} unit="장" />
+                            <SummaryTile label="최고 점수" value={bestScore} unit="점" />
+                        </div>
+                    )}
+                </section>
+
+                {!error && (
+                    <>
+                        <Calendar month={month} selectedDay={selectedDay} days={days} today={today} onMonthChange={changeMonth} onDayChange={setSelectedDay} />
+                        <DailyRecords day={selectedDay} entries={selectedEntries} loading={loading} />
+                    </>
+                )}
+
+                <section aria-labelledby="progress-title" className="space-y-2.5">
+                    <h2 id="progress-title" className="font-jua text-[22px]">탐험 기록</h2>
+                    <Link to="/diary" className="flex min-h-[70px] items-center gap-3 rounded-game border-2 border-line bg-white p-3 shadow-card active:translate-y-[3px] active:shadow-none">
+                        <Icon name="journal" size={28} />
+                        <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-moss">내 장소 앨범</p>
+                            <p className="mt-0.5 font-num text-[23px] font-extrabold leading-tight">{error || loading ? '–' : successCount}<span className="text-sm text-moss"> / {TOTAL_PLACES}</span></p>
+                            <progress className="mt-1 block h-1.5 w-full accent-forest" max={TOTAL_PLACES || 1} value={error || loading ? 0 : Math.min(successCount, TOTAL_PLACES)} aria-label="장소 탐험 진행률" />
+                        </div>
+                        <Icon name="arrow" size={19} />
+                    </Link>
+                    <Link to="/coins" className="flex min-h-[65px] items-center gap-3 rounded-game border-2 border-line bg-coin/40 p-3 shadow-card active:translate-y-[3px] active:shadow-none">
+                        <Icon name="coin" size={32} />
+                        <span className="min-w-0 flex-1">
+                            <span className="block text-xs font-bold text-bark">보유 탐험 코인</span>
+                            <span className="block font-num text-[24px] font-extrabold leading-tight tabular-nums">{coins.toLocaleString('ko-KR')}</span>
+                        </span>
+                        <Icon name="arrow" size={19} />
+                    </Link>
+                </section>
+                <GameButton to="/" variant="white">공원으로 돌아가기</GameButton>
+            </GamePanel>
+        </ParkScreen>
+    )
+}
