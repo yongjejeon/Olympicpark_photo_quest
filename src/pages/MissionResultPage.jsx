@@ -274,7 +274,7 @@ export default function MissionResultPage() {
 
             <div className="space-y-3">
               <GameButton onClick={nextMission}>다음 모험</GameButton>
-              <Link to="/diary" className="block text-center font-jua text-[17px] text-forest">{place} 앨범 보기</Link>
+              <Link to={`/diary/${mission.id}`} className="block text-center font-jua text-[17px] text-forest">{place} 앨범 보기</Link>
             </div>
           </>
         ) : (

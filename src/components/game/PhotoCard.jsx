@@ -8,19 +8,19 @@ const SIZES = {
 }
 
 /**
- * @param {{ src: string, alt: string, title?: string, caption?: string, size?: keyof typeof SIZES, className?: string }} props
+ * @param {{ src?: string, alt: string, title?: string, caption?: string, size?: keyof typeof SIZES, contain?: boolean, placeholder?: string, className?: string }} props
  *   caption: 이름 위 작은 글씨 (예: 제1경). 카드 폭은 감싸는 쪽(그리드)이 정한다.
  */
-export default function PhotoCard({ src, alt, title, caption, size = 'album', className = '' }) {
+export default function PhotoCard({ src, alt, title, caption, size = 'album', contain = false, placeholder = '사진을 볼 수 없어요', className = '' }) {
   const s = SIZES[size] ?? SIZES.album
   const [failedSrc, setFailedSrc] = useState(null)
   const frame = `w-full rounded-[13px] bg-mint ${s.aspect}`
   return (
     <figure className={`rounded-game border-2 border-line bg-white p-1.5 shadow-card ${className}`}>
       {src && src !== failedSrc ? (
-        <img src={src} alt={alt} loading="lazy" onError={() => setFailedSrc(src)} className={`${frame} object-cover`} />
+        <img src={src} alt={alt} loading="lazy" onError={() => setFailedSrc(src)} className={`${frame} ${contain ? 'object-contain' : 'object-cover'}`} />
       ) : (
-        <span className={`${frame} flex items-center justify-center text-xs text-moss`}>사진을 볼 수 없어요</span>
+        <span className={`${frame} flex items-center justify-center px-1 text-center text-xs text-moss`}>{src ? '사진을 볼 수 없어요' : placeholder}</span>
       )}
       {(caption || title) && (
         <figcaption className="px-1 pb-1 pt-1.5 leading-tight">

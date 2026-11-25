@@ -18,7 +18,15 @@ const koreanDate = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul',
 })
 
-export function formatPhotoDate(value) {
+const koreanDateTime = new Intl.DateTimeFormat('ko-KR', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  hourCycle: 'h23',
+  timeZone: 'Asia/Seoul',
+})
+
+export function formatPhotoDate(value, withTime = false) {
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '날짜 미상' : koreanDate.format(date)
+  if (!value || Number.isNaN(date.getTime())) return '날짜 미상'
+  return (withTime ? koreanDateTime : koreanDate).format(date)
 }
