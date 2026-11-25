@@ -34,7 +34,7 @@ export default function App() {
             <Route path="/diary" element={<OldScreen><DiaryPage /></OldScreen>} />
             <Route path="/diary/entry/:entryId" element={<DiaryEntryPage />} />
             <Route path="/me" element={<MyPage />} />
-            {/* 탭 밖: 홈의 '모험 시작'으로 들어가는 사진 미션 → 카메라 → 결과 (#23), 시민 기록 */}
+            {/* 탭 밖: 홈의 '탐험 시작'으로 들어가는 사진 미션 → 카메라 → 결과 (#23), 시민 기록 */}
             <Route path="/game" element={<MissionPage />} />
             <Route path="/game/shoot" element={<MissionCameraPage />} />
             <Route path="/game/result" element={<MissionResultPage />} />

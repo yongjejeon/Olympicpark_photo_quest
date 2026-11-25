@@ -4,27 +4,28 @@ import missions from '../../data/missions.json'
 import CoinChip from '../components/game/CoinChip.jsx'
 import ExplorerChip from '../components/game/ExplorerChip.jsx'
 import GameButton from '../components/game/GameButton.jsx'
-import GameLabel from '../components/game/GameLabel.jsx'
 import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
 import { loadCurrentMission, saveCurrentMission } from '../lib/missionFlow.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
 import { isPlayableMission, pickNextMission } from '../lib/missionSelection.js'
 import { getSuccessCount } from '../lib/records.js'
+import { useCountUp } from '../lib/useCountUp.js'
 import hoya from '../assets/icons/hoya.svg'
 
 // 전체 장소 수 = 게임에 쓸 수 있는 확정 미션 수 (지금 187, docs/ui-design.md 9장)
 const TOTAL_PLACES = missions.filter(isPlayableMission).length
 
-/** 내 장소 n / 187 (Figma 게임 홈 왼쪽 위 작은 카드) */
+/** 내 장소 n / 187 (Figma 게임 홈 왼쪽 위 작은 카드). 숫자를 불러오면 0에서 올라가며 카드가 살짝 튄다 */
 function PlaceCount({ found }) {
+  const { value, bumped } = useCountUp(found)
   return (
-    <div className="inline-flex items-center gap-1.5 rounded-[14px] border-2 border-line bg-cream py-1.5 pl-2 pr-3 shadow-game">
+    <div className={`inline-flex items-center gap-1.5 rounded-[14px] border-2 border-line bg-cream py-1.5 pl-2 pr-3 shadow-game transition-transform duration-200 ${bumped ? 'scale-105' : ''}`}>
       <Icon name="journal" size={20} />
       <div className="leading-none">
         <p className="font-body text-[10px] font-bold tracking-[-0.02em] text-moss">내 장소</p>
         <p className="mt-0.5 font-num text-[19px] font-extrabold tabular-nums">
-          {found} / {TOTAL_PLACES}
+          {value} / {TOTAL_PLACES}
           <span className="sr-only">곳 찾음</span>
         </p>
       </div>
@@ -32,10 +33,10 @@ function PlaceCount({ found }) {
   )
 }
 
-/** 호야 위 말풍선 (아래로 꼬리) */
+/** 호야 위 말풍선 (아래로 꼬리). 들어올 때 꼬리 쪽에서 톡 튀어나온다 */
 function SpeechBubble({ children }) {
   return (
-    <p className="relative rounded-game border-2 border-line bg-white px-4 py-2 font-jua text-[18px] leading-tight shadow-game">
+    <p className="relative origin-bottom rounded-game border-2 border-line bg-white px-4 py-2 font-jua text-[18px] leading-tight shadow-game motion-safe:animate-pop-in" style={{ animationDelay: '250ms' }}>
       {children}
       <span
         aria-hidden="true"
@@ -51,7 +52,8 @@ function TodayMissionCard({ mission }) {
     <Link
       to="/game"
       aria-label="오늘의 사진 미션 보러 가기"
-      className="flex h-[78px] items-center gap-3 rounded-game border-2 border-line bg-white py-2 pl-2 pr-3 shadow-game transition-[transform,box-shadow] duration-75 active:translate-y-[3px] active:shadow-none"
+      className="flex h-[78px] items-center gap-3 rounded-game border-2 border-line bg-white py-2 pl-2 pr-3 shadow-game transition-[transform,box-shadow] duration-75 active:translate-y-[3px] active:shadow-none motion-safe:animate-rise-in"
+      style={{ animationDelay: '100ms' }}
     >
       <img
         src={missionPhotoSrc(mission.photo)}
@@ -93,20 +95,31 @@ export default function HomePage() {
         <CoinChip />
       </div>
 
-      <div className="relative mt-4 flex flex-col items-start gap-3">
-        <GameLabel tone="cream">올림픽공원</GameLabel>
+      <div className="relative mt-4 flex flex-col items-start">
         <PlaceCount found={found} />
       </div>
 
       <div className="relative flex flex-1 flex-col items-center justify-center gap-4 py-4">
         <SpeechBubble>오늘은 어디를 탐험해볼까?</SpeechBubble>
-        {/* 홈만 Figma 호야 그림을 쓴다 (다른 화면은 아직 HoyaPlaceholder). 보이는 크기 168 (docs/ui-figma.md 7장) */}
-        <img src={hoya} alt="" aria-hidden="true" width={168} draggable={false} className="h-auto w-[168px] select-none" />
+        {/* 호야 (보이는 크기 168, docs/ui-figma.md 7장): 둥실둥실 + 발밑 그림자가 같은 박자로 작아졌다 커진다 */}
+        <div className="relative flex flex-col items-center">
+          <img src={hoya} alt="" aria-hidden="true" width={168} draggable={false} className="relative z-10 h-auto w-[168px] select-none motion-safe:animate-float" />
+          <span aria-hidden="true" className="-mt-3 h-3 w-[110px] rounded-[50%] bg-shade opacity-30 motion-safe:animate-float-shadow" />
+        </div>
       </div>
 
       <div className="relative space-y-4">
         {mission && <TodayMissionCard mission={mission} />}
-        <GameButton to="/game">모험 시작</GameButton>
+        {/* START 버튼처럼: 올라오기 + 숨쉬기 + 빛줄기 ('동작 줄이기' 설정이면 멈춤) */}
+        <div className="motion-safe:animate-rise-in" style={{ animationDelay: '200ms' }}>
+          <GameButton to="/game" className="relative overflow-hidden motion-safe:animate-breathe">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-1/4 -skew-x-12 bg-white/40 motion-safe:animate-shine motion-reduce:hidden"
+            />
+            <span className="relative">탐험 시작</span>
+          </GameButton>
+        </div>
       </div>
     </ParkScreen>
   )
