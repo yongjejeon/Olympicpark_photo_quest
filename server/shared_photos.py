@@ -1,4 +1,4 @@
-"""공유에 동의한 시민 사진을 저장하는 API."""
+"""공유에 동의한 시민 사진을 저장하고 조회하는 API."""
 
 from hashlib import sha256
 from io import BytesIO
@@ -78,3 +78,21 @@ def share_photo(mission_id: str = Form(alias="missionId"), photo: UploadFile = F
             headers={"Prefer": "resolution=ignore-duplicates,return=minimal"},
         )
     return {"photoUrl": photo_url}
+
+
+@router.get("/missions/{mission_id}/photos")
+def get_community_photos(mission_id: str):
+    if mission_id not in MISSIONS:
+        raise HTTPException(404, "미션을 찾을 수 없어요.")
+
+    with supabase_client() as client:
+        photos = request_supabase(
+            client, "GET", "/rest/v1/shared_photos",
+            params={
+                "mission_id": f"eq.{mission_id}",
+                "select": "photo_url,created_at",
+                "order": "created_at.desc",
+                "limit": 20,
+            },
+        ).json()
+    return [{"photoUrl": photo["photo_url"], "createdAt": photo["created_at"]} for photo in photos]
