@@ -11,8 +11,7 @@ import CoinsPage from './pages/CoinsPage.jsx'
 import LocationGate from './components/LocationGate.jsx'
 import GameTabBar from './components/game/GameTabBar.jsx'
 
-// 아직 새 디자인으로 바꾸지 않은 화면 (장소 찾기, 사진일기, 시민 기록). 예전처럼 흰 바탕 + 여백.
-// 각 화면을 새 디자인으로 바꾸면(B~K) 이 틀을 벗긴다.
+// 아직 새 디자인으로 바꾸지 않은 시민 기록 화면의 여백.
 function OldScreen({ children }) {
   return <div className="min-h-dvh bg-white p-4 pb-[104px]">{children}</div>
 }
@@ -28,7 +27,8 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/shop" element={<ComingSoonPage title="상점" />} />
             <Route path="/decorate" element={<ComingSoonPage title="꾸미기" />} />
-            <Route path="/diary" element={<OldScreen><DiaryPage /></OldScreen>} />
+            <Route path="/diary" element={<DiaryPage />} />
+            <Route path="/diary/:missionId" element={<OldScreen><CommunityPage /></OldScreen>} />
             <Route path="/me" element={<ComingSoonPage title="마이페이지" />} />
             {/* 탭 밖: 홈의 '모험 시작'으로 들어가는 사진 미션 → 카메라 → 결과 (#23), 시민 기록 */}
             <Route path="/game" element={<MissionPage />} />

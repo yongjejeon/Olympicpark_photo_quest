@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 // 사진 카드 (Figma '게임 수첩 / …'). 카드 폭 157 기준 사진 145 × (100 | 108 | 94)
 const SIZES = {
   album: { aspect: 'aspect-[145/100]', title: 'text-[20px]' },    // 장소 앨범: "제1경" + 장소 이름
@@ -11,9 +13,15 @@ const SIZES = {
  */
 export default function PhotoCard({ src, alt, title, caption, size = 'album', className = '' }) {
   const s = SIZES[size] ?? SIZES.album
+  const [failedSrc, setFailedSrc] = useState(null)
+  const frame = `w-full rounded-[13px] bg-mint ${s.aspect}`
   return (
     <figure className={`rounded-game border-2 border-line bg-white p-1.5 shadow-card ${className}`}>
-      <img src={src} alt={alt} loading="lazy" className={`w-full rounded-[13px] bg-mint object-cover ${s.aspect}`} />
+      {src && src !== failedSrc ? (
+        <img src={src} alt={alt} loading="lazy" onError={() => setFailedSrc(src)} className={`${frame} object-cover`} />
+      ) : (
+        <span className={`${frame} flex items-center justify-center text-xs text-moss`}>사진을 볼 수 없어요</span>
+      )}
       {(caption || title) && (
         <figcaption className="px-1 pb-1 pt-1.5 leading-tight">
           {caption && <span className="block font-body text-[10px] font-bold tracking-[-0.02em] text-forest">{caption}</span>}
