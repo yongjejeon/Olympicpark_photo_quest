@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import AlbumCarousel from '../components/diary/AlbumCarousel.jsx'
 import DiaryScreen from '../components/diary/DiaryScreen.jsx'
 import GameButton from '../components/game/GameButton.jsx'
 import Icon from '../components/game/Icon.jsx'
@@ -43,7 +44,7 @@ export default function DiaryPage() {
       )}
       {missionIds?.length > 0 && (
         <>
-          <ul className="mt-[22px] grid grid-cols-2 gap-x-[14px] gap-y-5">
+          <AlbumCarousel>
             {missionIds.map((id) => {
               const mission = missionsById.get(id)
               const name = mission ? placeName(mission) : '장소 정보 없음'
@@ -63,11 +64,11 @@ export default function DiaryPage() {
                 </li>
               )
             })}
-          </ul>
-          <div className="mt-4"><OriginalPhotoCredit /></div>
+          </AlbumCarousel>
+          <div className="mt-2"><OriginalPhotoCredit /></div>
         </>
       )}
-      <div className="mt-auto pt-6">
+      <div className="mt-auto pt-3">
         <GameButton to="/game">사진 미션 도전하기</GameButton>
       </div>
     </DiaryScreen>
