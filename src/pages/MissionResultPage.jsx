@@ -7,7 +7,7 @@ import GameButton from '../components/game/GameButton.jsx'
 import GameLabel from '../components/game/GameLabel.jsx'
 import GamePanel from '../components/game/GamePanel.jsx'
 import HoyaPlaceholder from '../components/game/HoyaPlaceholder.jsx'
-import Icon from '../components/game/Icon.jsx'
+import coinBig from '../assets/images/coin-big.svg'
 import ParkScreen from '../components/game/ParkScreen.jsx'
 import GameModal from '../components/game/GameModal.jsx'
 import PhotoCard from '../components/game/PhotoCard.jsx'
@@ -66,17 +66,35 @@ function Score({ score }) {
   )
 }
 
-// 성공: 받은 코인만 가로로 꽉 차게 (점수는 큰 제목 'n점!'에 있다, 2026-11-25). coinRef = 날아가는 코인의 출발점
-function SuccessBoard({ coins, coinRef }) {
+// 성공: 받은 코인 = 동전 더미 + 큰 숫자, 칸 없이 (2026-11-25, 통계 칸처럼 보이지 않게).
+// 동전이 하나씩 떨어져 쌓이고, 날아가는 코인은 이 더미(coinRef)에서 출발한다.
+const COIN_STACK = [
+  { left: 4, top: 22, rotate: -14 },
+  { left: 40, top: 26, rotate: 10 },
+  { left: 20, top: 4, rotate: -4 },
+  { left: 54, top: 8, rotate: 16 },
+]
+
+function CoinReward({ coins, coinRef }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-[18px] border-[1.7px] border-[#b97126] bg-[#fff0b7] px-5 py-4">
-      <p className="flex items-center gap-2 text-sm font-bold text-bark">
-        <span ref={coinRef} className="inline-flex"><Icon name="coin" size={36} /></span>
-        받은 탐험 코인
-      </p>
+    <div className="flex items-center justify-center gap-5 py-1">
+      <div ref={coinRef} aria-hidden="true" className="relative h-[72px] w-[104px] shrink-0">
+        {COIN_STACK.map((c, i) => (
+          <img
+            key={i}
+            src={coinBig}
+            alt=""
+            width={48}
+            height={48}
+            style={{ left: c.left, top: c.top, rotate: `${c.rotate}deg`, animationDelay: `${i * 90}ms` }}
+            className="absolute drop-shadow-[0_3px_0_rgb(31_59_43/0.35)] motion-safe:animate-coin-drop"
+          />
+        ))}
+      </div>
       <p className="leading-none">
-        <span className="font-num text-[34px] font-extrabold">{coins > 0 ? `+${coins}` : '0'}</span>
-        <span className="ml-1 font-jua text-base">코인</span>
+        <span className="sr-only">받은 탐험 코인 </span>
+        <span className="font-num text-[46px] font-extrabold">+{coins}</span>
+        <span className="ml-1 font-jua text-[22px]">코인</span>
       </p>
     </div>
   )
@@ -227,7 +245,7 @@ export default function MissionResultPage() {
 
         {passed ? (
           <>
-            <SuccessBoard coins={reward} coinRef={coinRef} />
+            {reward > 0 && <CoinReward coins={reward} coinRef={coinRef} />}
             {reward > 0 && !result.coinsEarned && <CoinFlight fromRef={coinRef} onArrive={earnCoins} />}
 
             {/* 기록으로 남기기: 점수 바로 아래 (2026-11-25). 고르지 않고 떠나면 팝업으로 묻는다 */}
