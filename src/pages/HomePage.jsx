@@ -1,16 +1,113 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import missions from '../../data/missions.json'
+import CoinChip from '../components/game/CoinChip.jsx'
+import ExplorerChip from '../components/game/ExplorerChip.jsx'
 import GameButton from '../components/game/GameButton.jsx'
-import HoyaPlaceholder from '../components/game/HoyaPlaceholder.jsx'
+import GameLabel from '../components/game/GameLabel.jsx'
+import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
+import { loadCurrentMission, saveCurrentMission } from '../lib/missionFlow.js'
+import { missionPhotoSrc } from '../lib/missionPhotos.js'
+import { isPlayableMission, pickNextMission } from '../lib/missionSelection.js'
+import { getSuccessCount } from '../lib/records.js'
+import hoya from '../assets/icons/hoya.svg'
 
-// 임시 홈 (A, #32): 장소 찾기로 들어가는 '모험 시작' 버튼만 둔다.
-// 게임 홈의 실제 내용(탐험가·코인 칩, 내 장소 n / 187, 오늘의 사진 미션 카드, 말풍선)은 C 작업 (docs/ui-design.md 4.3).
+// 전체 장소 수 = 게임에 쓸 수 있는 확정 미션 수 (지금 187, docs/ui-design.md 9장)
+const TOTAL_PLACES = missions.filter(isPlayableMission).length
+
+/** 내 장소 n / 187 (Figma 게임 홈 왼쪽 위 작은 카드) */
+function PlaceCount({ found }) {
+  return (
+    <div className="inline-flex items-center gap-1.5 rounded-[14px] border-2 border-line bg-cream py-1.5 pl-2 pr-3 shadow-game">
+      <Icon name="journal" size={20} />
+      <div className="leading-none">
+        <p className="font-body text-[10px] font-bold tracking-[-0.02em] text-moss">내 장소</p>
+        <p className="mt-0.5 font-num text-[19px] font-extrabold tabular-nums">
+          {found} / {TOTAL_PLACES}
+          <span className="sr-only">곳 찾음</span>
+        </p>
+      </div>
+    </div>
+  )
+}
+
+/** 호야 위 말풍선 (아래로 꼬리) */
+function SpeechBubble({ children }) {
+  return (
+    <p className="relative rounded-game border-2 border-line bg-white px-4 py-2 font-jua text-[18px] leading-tight shadow-game">
+      {children}
+      <span
+        aria-hidden="true"
+        className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-line bg-white"
+      />
+    </p>
+  )
+}
+
+/** 오늘의 사진 미션 카드. 장소 이름은 성공 전에는 숨긴다 (#36) → 사진만 작게 */
+function TodayMissionCard({ mission }) {
+  return (
+    <Link
+      to="/game"
+      aria-label="오늘의 사진 미션 보러 가기"
+      className="flex h-[78px] items-center gap-3 rounded-game border-2 border-line bg-white py-2 pl-2 pr-3 shadow-game transition-[transform,box-shadow] duration-75 active:translate-y-[3px] active:shadow-none"
+    >
+      <img
+        src={missionPhotoSrc(mission.photo)}
+        alt=""
+        className="h-full w-[84px] shrink-0 rounded-[13px] border-[1.4px] border-line bg-mint object-cover"
+      />
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="block font-body text-[10px] font-bold tracking-[-0.02em] text-forest">오늘의 사진 미션</span>
+        <span className="mt-1 block font-jua text-[20px] text-ink">여기는 어디일까?</span>
+      </span>
+      <Icon name="arrow" size={22} />
+    </Link>
+  )
+}
+
+// C. 게임 홈 (#36, docs/ui-design.md 4.3, Figma '게임 홈')
 export default function HomePage() {
+  // 사진 미션(/game)과 같은 미션. 저장된 게 없으면 여기서 골라 저장 → 사진 미션에서도 같은 사진이 나온다
+  const [mission] = useState(() => loadCurrentMission(missions) ?? pickNextMission(missions))
+  const [found, setFound] = useState(0)
+
+  useEffect(() => { saveCurrentMission(mission) }, [mission])
+
+  useEffect(() => {
+    let alive = true
+    getSuccessCount()
+      .then((count) => { if (alive) setFound(count) })
+      .catch(() => {})   // 저장소를 못 쓰면 0으로 둔다
+    return () => { alive = false }
+  }, [])
+
   return (
     <ParkScreen className="flex flex-col">
-      <div className="flex flex-1 items-center justify-center">
-        <HoyaPlaceholder pose="default" />
+      {/* 꾸미기(J, #39)에서 배치한 랜드마크가 놓일 자리. 정해진 칸은 J에서 같이 정한다 */}
+      <div aria-hidden="true" data-slot="landmarks" className="pointer-events-none absolute inset-0" />
+
+      <div className="relative flex items-start justify-between gap-2">
+        <ExplorerChip to="/me" />
+        <CoinChip />
       </div>
-      <GameButton to="/game" className="mx-auto max-w-[338px]">모험 시작</GameButton>
+
+      <div className="relative mt-4 flex flex-col items-start gap-3">
+        <GameLabel tone="cream">올림픽공원</GameLabel>
+        <PlaceCount found={found} />
+      </div>
+
+      <div className="relative flex flex-1 flex-col items-center justify-center gap-4 py-4">
+        <SpeechBubble>오늘은 어디를 탐험해볼까?</SpeechBubble>
+        {/* 홈만 Figma 호야 그림을 쓴다 (다른 화면은 아직 HoyaPlaceholder). 보이는 크기 168 (docs/ui-figma.md 7장) */}
+        <img src={hoya} alt="" aria-hidden="true" width={168} draggable={false} className="h-auto w-[168px] select-none" />
+      </div>
+
+      <div className="relative space-y-4">
+        {mission && <TodayMissionCard mission={mission} />}
+        <GameButton to="/game">모험 시작</GameButton>
+      </div>
     </ParkScreen>
   )
 }
