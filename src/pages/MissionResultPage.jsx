@@ -17,6 +17,7 @@ import { useMissionShare } from '../components/mission/useMissionShare.js'
 import { earnMissionCoins, previewMissionCoins } from '../lib/coins.js'
 import { clearMissionResult, getMissionResult, placeName } from '../lib/missionFlow.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
+import { hoyaHint } from '../lib/hintCopy.js'
 
 // F. 미션 결과 (#23, docs/ui-design.md 4.7·4.7-2, docs/mission-flow.md)
 // 판정 결과는 카메라 화면에서 메모리로 넘겨받는다. 새로고침 등으로 없으면 사진 미션으로 돌아간다.
@@ -57,15 +58,6 @@ function LeaveSharePrompt({ share, onYes, onNo, onCancel }) {
   )
 }
 
-function Score({ score }) {
-  return (
-    <div>
-      <p className="text-xs font-bold text-bark">사진 유사도</p>
-      <p className="mt-1 leading-none"><span className="font-num text-[31px] font-extrabold">{score}</span><span className="ml-1 font-jua text-base">점</span></p>
-    </div>
-  )
-}
-
 // 성공: 받은 코인 = 동전 더미 + 큰 숫자, 칸 없이 (2026-11-25, 통계 칸처럼 보이지 않게).
 // 동전이 하나씩 떨어져 쌓이고, 날아가는 코인은 이 더미(coinRef)에서 출발한다.
 const COIN_STACK = [
@@ -100,14 +92,23 @@ function CoinReward({ coins, coinRef }) {
   )
 }
 
-// 실패: 유사도와 다시 찍는 방법(서버 힌트)을 한 틀에 (2026-11-25)
-function FailBoard({ score, hint }) {
+// 실패: 성공 화면의 코인 자리에 다시 찍는 방법. 코인은 성공해야 받는다 (2026-11-25, 성공·실패 같은 배치)
+// 왼쪽 호야 얼굴 + 오른쪽 말풍선. 말풍선은 게임 홈 말풍선과 같은 모양 (테두리, 둥근 모서리, 아래 입체 그림자, Jua 18),
+// 꼬리만 왼쪽(호야 쪽)을 가리킨다. 문구는 호야 말투 (src/lib/hintCopy.js)
+function RetryHint({ hint }) {
   return (
-    <div className="rounded-[18px] border-[1.7px] border-[#b97126] bg-lemon px-[18px] py-4">
-      <Score score={score} />
-      <p className="mt-3 border-t border-divider pt-3 text-[14px] font-medium leading-6">
-        {hint || '원본 사진과 비교해서 서 있는 위치나 방향을 바꿔 다시 찍어 보세요.'}
-      </p>
+    <div className="flex items-center gap-3">
+      <HoyaPlaceholder pose="face" size={48} />
+      <div className="min-w-0 flex-1">
+        <p className="relative rounded-game border-2 border-line bg-white px-4 py-2 font-jua text-[18px] leading-tight shadow-game">
+          <span className="sr-only">호야: </span>{hoyaHint(hint)}
+          {/* 꼬리: 왼쪽 가운데, 호야를 가리킨다 (홈 말풍선의 아래 꼬리를 왼쪽으로) */}
+          <span
+            aria-hidden="true"
+            className="absolute -left-[7px] top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 border-b-2 border-l-2 border-line bg-white"
+          />
+        </p>
+      </div>
     </div>
   )
 }
@@ -210,14 +211,10 @@ export default function MissionResultPage() {
         <header className="flex items-start justify-between gap-3">
           <div>
             <GameLabel tone="gold">사진 미션 결과</GameLabel>
-            {/* 성공: 큰 제목 = 점수, 아래 = 미션 성공! (2026-11-25) */}
-            <h1 className="mt-3 font-jua text-[38px] leading-tight">{passed ? `${result.score}점!` : '아쉬워요!'}</h1>
-            {passed ? (
-              // 큰 제목과 같은 글꼴·색, 크기만 작게 (2026-11-25)
-              <p className="mt-1 font-jua text-[24px] leading-tight">{place} 발견!</p>
-            ) : (
-              <p className="mt-1 text-[15px] font-medium text-moss">조금만 더 맞춰 볼까요?</p>
-            )}
+            {/* 성공·실패 같은 배치 (2026-11-25): 큰 제목 = 점수, 아래 = 같은 글꼴로 작게.
+                성공 "100점!" / "(장소) 발견!", 실패 "29점" / "아쉬워요!" (실패는 장소 이름을 알려 주지 않는다) */}
+            <h1 className="mt-3 font-jua text-[38px] leading-tight">{passed ? `${result.score}점!` : `${result.score}점`}</h1>
+            <p className="mt-1 font-jua text-[24px] leading-tight">{passed ? `${place} 발견!` : '아쉬워요!'}</p>
           </div>
           <HoyaPlaceholder pose={passed ? 'happy' : 'sad'} />
         </header>
@@ -279,7 +276,7 @@ export default function MissionResultPage() {
           </>
         ) : (
           <>
-            <FailBoard score={result.score} hint={result.hint} />
+            <RetryHint hint={result.hint} />
             <div className="space-y-3">
               <GameButton onClick={retake}>다시 찍기</GameButton>
               <GameButton variant="white" to="/game">미션으로</GameButton>

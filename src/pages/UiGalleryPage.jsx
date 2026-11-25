@@ -71,7 +71,7 @@ export default function UiGalleryPage() {
           </div>
         </Row>
 
-        <Row title="호야 자리 표시 (최종 그림 전까지)">
+        <Row title="호야 (그림이 있으면 그림, 없는 포즈는 점선 자리)">
           <div className="flex flex-wrap items-end gap-3">
             <HoyaPlaceholder pose="default" />
             <HoyaPlaceholder pose="happy" />

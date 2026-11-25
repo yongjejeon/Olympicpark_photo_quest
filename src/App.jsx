@@ -5,6 +5,9 @@ import MissionCameraPage from './pages/MissionCameraPage.jsx'
 import MissionResultPage from './pages/MissionResultPage.jsx'
 import DiaryPage from './pages/DiaryPage.jsx'
 import DiaryDetailPage from './pages/DiaryDetailPage.jsx'
+import DiaryEntryPage from './pages/DiaryEntryPage.jsx'
+import MyPage from './pages/MyPage.jsx'
+import DecoratePage from './pages/DecoratePage.jsx'
 import ComingSoonPage from './pages/ComingSoonPage.jsx'
 import UiGalleryPage from './pages/UiGalleryPage.jsx'
 import CoinsPage from './pages/CoinsPage.jsx'
@@ -15,16 +18,18 @@ export default function App() {
   return (
     // 위치를 허용해야 앱이 보인다 (처음 한 번만 묻는다, #29)
     <LocationGate>
-      <div className="mx-auto min-h-dvh max-w-md bg-white">
+      {/* ParkScreen의 고정 공원 배경이 보이도록 앱 틀은 투명하게 둔다 (#47). */}
+      <div className="mx-auto min-h-dvh max-w-md">
         <main>
           <Routes>
             {/* 탭 5칸: 상점 · 꾸미기 · 홈 · 사진일기 · 마이페이지 (docs/ui-design.md) */}
             <Route path="/" element={<HomePage />} />
             <Route path="/shop" element={<ComingSoonPage title="상점" />} />
-            <Route path="/decorate" element={<ComingSoonPage title="꾸미기" />} />
+            <Route path="/decorate" element={<DecoratePage />} />
             <Route path="/diary" element={<DiaryPage />} />
+            <Route path="/diary/entry/:entryId" element={<DiaryEntryPage />} />
             <Route path="/diary/:missionId" element={<DiaryDetailPage />} />
-            <Route path="/me" element={<ComingSoonPage title="마이페이지" />} />
+            <Route path="/me" element={<MyPage />} />
             {/* 탭 밖: 홈의 '모험 시작'으로 들어가는 사진 미션 → 카메라 → 결과 (#23), 시민 기록 */}
             <Route path="/game" element={<MissionPage />} />
             <Route path="/game/shoot" element={<MissionCameraPage />} />

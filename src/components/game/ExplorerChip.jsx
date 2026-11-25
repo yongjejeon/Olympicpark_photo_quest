@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import HoyaPlaceholder from './HoyaPlaceholder.jsx'
 import Icon from './Icon.jsx'
 
 /**
@@ -15,7 +14,7 @@ export default function ExplorerChip({ title = '초보 탐험가', name = '호�
   const content = (
     <>
       <span className="flex h-[38px] w-[38px] items-center justify-center rounded-[13px] bg-mint">
-        <HoyaPlaceholder pose="face" size={34} />
+        <Icon name="hoyaFace" size={34} />
       </span>
       <span className="flex flex-col leading-none">
         <span className="font-body text-[10px] font-bold tracking-[-0.02em] text-moss">{title}</span>

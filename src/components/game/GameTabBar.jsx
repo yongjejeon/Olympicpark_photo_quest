@@ -1,6 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
 import { TABS, activeTab, showsTabBar } from '../../lib/tabs.js'
-import HoyaPlaceholder from './HoyaPlaceholder.jsx'
 import Icon from './Icon.jsx'
 
 // 아래 탭 5칸 (Figma '게임 도구 모음', 364 × 66). 지금 탭은 아이콘 칸이 초록 + 아래 작은 막대.
@@ -27,7 +26,7 @@ export default function GameTabBar() {
               <span
                 className={`flex h-[32px] w-[47px] items-center justify-center rounded-[13px] ${active ? 'border-[1.3px] border-forest bg-cta' : ''}`}
               >
-                {tab.icon ? <Icon name={tab.icon} size={25} /> : <HoyaPlaceholder pose="face" size={26} />}
+                <Icon name={tab.icon} size={tab.icon === 'hoyaFace' ? 26 : 25} />
               </span>
               <span className="font-jua text-[13px] leading-[17px] text-ink">{tab.label}</span>
               {active && <span aria-hidden="true" className="absolute bottom-[1px] h-[3px] w-[18px] rounded-full bg-forest" />}
