@@ -12,6 +12,8 @@
 
 [서버 API](../server/shared_photos.py) · [프론트 API](../src/lib/api.js) · [테이블과 권한](../supabase/migrations/20261125051813_create_shared_photos.sql)
 
+사진일기 수첩은 같은 조회 주소에 `paged=true`를 붙여 20장 이후의 사진도 이어서 읽는다. [#37 조회 방식과 배포 인계](issue-37-implementation.md)
+
 ## 검증
 
 - 실제 Supabase에서 검사용 사진의 업로드, 재시도 시 한 건 유지, 장소별 목록 조회, 공개 이미지 URL 조회를 확인했다. 검사용 파일과 행은 정리했다.
