@@ -21,6 +21,7 @@ RUN python -c "from transformers import AutoImageProcessor, AutoModel; m='facebo
 
 # 서버 코드 + 미리 계산한 기준 데이터 (server/data/references.npz)
 COPY server/ server/
+COPY data/missions.json data/missions.json
 RUN chown -R user /app
 USER user
 

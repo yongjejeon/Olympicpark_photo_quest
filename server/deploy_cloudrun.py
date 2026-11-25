@@ -5,7 +5,7 @@
   server/.venv/Scripts/python.exe server/deploy_cloudrun.py --stage out_dir   # 묶음만 만들기 (docker build로 미리 시험)
 
 하는 일
-  1. 묶음 폴더 만들기: Dockerfile + server/app.py, judge_core.py, requirements.txt, data/references.npz
+  1. 묶음 폴더 만들기: 서버 코드, 판정 기준 파일, 미션 목록
   2. docker build → Artifact Registry(서울)에 push
   3. gcloud run deploy (2 CPU, 2GB, 안 쓰면 0대로 줄어 비용 없음)
 
@@ -39,8 +39,10 @@ FILES = {
     "Dockerfile": SERVER / "Dockerfile",
     "server/app.py": SERVER / "app.py",
     "server/judge_core.py": SERVER / "judge_core.py",
+    "server/shared_photos.py": SERVER / "shared_photos.py",
     "server/requirements.txt": SERVER / "requirements.txt",
     "server/data/references.npz": SERVER / "data" / "references.npz",
+    "data/missions.json": SERVER.parent / "data" / "missions.json",
 }
 
 
@@ -94,7 +96,7 @@ def main():
     run(g, "run", "deploy", SERVICE, "--image", image, "--project", PROJECT, "--region", REGION,
         "--port", "7860", "--memory", "2Gi", "--cpu", "2", "--cpu-boost", "--concurrency", "4",
         "--min-instances", "0", "--max-instances", "2", "--timeout", "120", "--allow-unauthenticated",
-        "--set-env-vars", f"^@^ALLOWED_ORIGINS={ALLOWED_ORIGINS}@ALLOWED_ORIGIN_REGEX={ALLOWED_ORIGIN_REGEX}",
+        "--update-env-vars", f"^@^ALLOWED_ORIGINS={ALLOWED_ORIGINS}@ALLOWED_ORIGIN_REGEX={ALLOWED_ORIGIN_REGEX}",
         env=env)
 
 
