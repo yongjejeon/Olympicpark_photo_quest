@@ -6,6 +6,7 @@ import MissionResultPage from './pages/MissionResultPage.jsx'
 import DiaryPage from './pages/DiaryPage.jsx'
 import DiaryEntryPage from './pages/DiaryEntryPage.jsx'
 import MyPage from './pages/MyPage.jsx'
+import DecoratePage from './pages/DecoratePage.jsx'
 import CommunityPage from './pages/CommunityPage.jsx'
 import ComingSoonPage from './pages/ComingSoonPage.jsx'
 import UiGalleryPage from './pages/UiGalleryPage.jsx'
@@ -30,7 +31,7 @@ export default function App() {
             {/* 탭 5칸: 상점 · 꾸미기 · 홈 · 사진일기 · 마이페이지 (docs/ui-design.md) */}
             <Route path="/" element={<HomePage />} />
             <Route path="/shop" element={<ComingSoonPage title="상점" />} />
-            <Route path="/decorate" element={<ComingSoonPage title="꾸미기" />} />
+            <Route path="/decorate" element={<DecoratePage />} />
             <Route path="/diary" element={<OldScreen><DiaryPage /></OldScreen>} />
             <Route path="/diary/entry/:entryId" element={<DiaryEntryPage />} />
             <Route path="/me" element={<MyPage />} />

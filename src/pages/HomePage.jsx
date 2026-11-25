@@ -5,6 +5,7 @@ import CoinChip from '../components/game/CoinChip.jsx'
 import ExplorerChip from '../components/game/ExplorerChip.jsx'
 import GameButton from '../components/game/GameButton.jsx'
 import GameLabel from '../components/game/GameLabel.jsx'
+import HomeDecorations from '../components/game/HomeDecorations.jsx'
 import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
 import { loadCurrentMission, saveCurrentMission } from '../lib/missionFlow.js'
@@ -85,9 +86,6 @@ export default function HomePage() {
 
   return (
     <ParkScreen className="flex flex-col">
-      {/* 꾸미기(J, #39)에서 배치한 랜드마크가 놓일 자리. 정해진 칸은 J에서 같이 정한다 */}
-      <div aria-hidden="true" data-slot="landmarks" className="pointer-events-none absolute inset-0" />
-
       <div className="relative flex items-start justify-between gap-2">
         <ExplorerChip to="/me" />
         <CoinChip />
@@ -101,7 +99,9 @@ export default function HomePage() {
       <div className="relative flex flex-1 flex-col items-center justify-center gap-4 py-4">
         <SpeechBubble>오늘은 어디를 탐험해볼까?</SpeechBubble>
         {/* 홈만 Figma 호야 그림을 쓴다 (다른 화면은 아직 HoyaPlaceholder). 보이는 크기 168 (docs/ui-figma.md 7장) */}
-        <img src={hoya} alt="" aria-hidden="true" width={168} draggable={false} className="h-auto w-[168px] select-none" />
+        <HomeDecorations>
+          <img src={hoya} alt="" aria-hidden="true" width={168} draggable={false} className="h-auto w-[168px] select-none" />
+        </HomeDecorations>
       </div>
 
       <div className="relative space-y-4">
