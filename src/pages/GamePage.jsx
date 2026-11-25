@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import missions from '../../data/missions.json'
-import { getCommunityPhotos, judge, sharePhoto } from '../lib/api.js'
+import { getCommunityPhotos, judge, sharePhoto, wakeJudge } from '../lib/api.js'
 import { saveDiary, updateDiaryShared } from '../lib/records.js'
 import { pickNextMission, restoreMission } from '../lib/missionSelection.js'
 import { createPhotoShareSession } from '../lib/photoSharing.js'
@@ -155,6 +155,11 @@ export default function GamePage() {
             active = false
             if (permission) permission.onchange = null
         }
+    }, [])
+
+    // 판정 서버가 잠들어 있으면 장소를 찾는 동안 미리 깨워 둔다
+    useEffect(() => {
+        wakeJudge()
     }, [])
 
     useEffect(() => {

@@ -195,7 +195,7 @@ const originalSrc = missionPhotoSrc(mission.photo) // "/photos/m003.jpg"
 | 함수 | 담당 | 바꾸는 시점 |
 |---|---|---|
 | `saveDiary`, `getDiary`, `getSuccessCount`, `updateDiaryShared` | 개발 3 (#6 이슈 1) | IndexedDB 구현 완료 시 (11/24~25) |
-| `judge` | 개발 2 (#7) | 판정 서버를 Hugging Face Spaces에 배포한 뒤 |
+| `judge` | 개발 2 (#7) | ✅ 교체됨 (PR #24). `VITE_JUDGE_URL`이 있으면 진짜 서버 (배포: Cloud Run, docs/judge-connect.md 4장) |
 | `sharePhoto`, `getCommunityPhotos` | 개발 2 (#13) | 공유 API를 배포한 뒤 |
 
 **11/26(목) 기능 연결까지 전부 진짜 함수로 바뀌어 있어야 한다.** 11/27 현장 테스트를 가짜 함수로 하면 안 된다.

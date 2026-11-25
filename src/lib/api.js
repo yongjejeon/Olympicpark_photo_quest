@@ -21,7 +21,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const sharedThisSession = []
 
 // 판정 서버 주소 (server/app.py). 설정하면 진짜 판정, 없으면 가짜 판정.
-// 예: .env.local 에 VITE_JUDGE_URL=http://localhost:8000  (배포 후에는 Hugging Face 주소)
+// 예: .env.local 에 VITE_JUDGE_URL=http://localhost:8000  (배포: Vercel 환경변수에 Cloud Run 주소)
 const JUDGE_URL = (import.meta.env.VITE_JUDGE_URL || '').replace(/\/$/, '')
 // 판정을 기다리는 최대 시간. 서버가 잠들었다 깨는 중이거나 응답이 없을 때 끝없이 기다리지 않게 한다 (docs/judge-connect.md 2장)
 const JUDGE_TIMEOUT_MS = Number(import.meta.env.VITE_JUDGE_TIMEOUT_MS) || 60_000
@@ -61,6 +61,16 @@ export async function judge(mission, photoBlob) {
     throw new Error(reason || `판정하지 못했어요 (${res.status})`)
   }
   return { score: body.score, passed: body.passed, hint: body.hint ?? null }
+}
+
+/**
+ * 판정 서버를 미리 깨운다. 장소 찾기 화면에 들어올 때 부른다.
+ * 서버는 한동안 안 쓰면 잠들고, 깨어나는 데 시간이 걸린다 → 사용자가 장소를 찾는 동안 미리 깨워 둔다 (docs/judge-connect.md 2장).
+ * 결과를 기다리거나 실패를 알릴 필요 없다 (실패해도 판정할 때 다시 시도됨).
+ */
+export function wakeJudge() {
+  if (!JUDGE_URL) return
+  fetch(`${JUDGE_URL}/health`).catch(() => {})
 }
 
 async function fakeJudge() {
