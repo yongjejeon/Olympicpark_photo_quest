@@ -1,45 +1,41 @@
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import HomePage from './pages/HomePage.jsx'
 import GamePage from './pages/GamePage.jsx'
 import DiaryPage from './pages/DiaryPage.jsx'
 import CommunityPage from './pages/CommunityPage.jsx'
+import ComingSoonPage from './pages/ComingSoonPage.jsx'
+import UiGalleryPage from './pages/UiGalleryPage.jsx'
 import LocationGate from './components/LocationGate.jsx'
+import GameTabBar from './components/game/GameTabBar.jsx'
 
-const TABS = [
-  { to: '/', label: '홈' },
-  { to: '/game', label: '장소 찾기' },
-  { to: '/diary', label: '사진 일기' },
-]
+// 아직 새 디자인으로 바꾸지 않은 화면 (장소 찾기, 사진일기, 시민 기록). 예전처럼 흰 바탕 + 여백.
+// 각 화면을 새 디자인으로 바꾸면(B~K) 이 틀을 벗긴다.
+function OldScreen({ children }) {
+  return <div className="min-h-dvh bg-white p-4 pb-[104px]">{children}</div>
+}
 
 export default function App() {
   return (
     // 위치를 허용해야 앱이 보인다 (처음 한 번만 묻는다, #29)
     <LocationGate>
-    <div className="mx-auto min-h-dvh max-w-md bg-white">
-      <main className="p-4 pb-20">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/game" element={<GamePage />} />
-          <Route path="/diary" element={<DiaryPage />} />
-          <Route path="/community/:missionId" element={<CommunityPage />} />
-        </Routes>
-      </main>
-
-      <nav className="fixed bottom-0 left-1/2 grid w-full max-w-md -translate-x-1/2 grid-cols-3 border-t border-gray-200 bg-white">
-        {TABS.map((tab) => (
-          <NavLink
-            key={tab.to}
-            to={tab.to}
-            end={tab.to === '/'}
-            className={({ isActive }) =>
-              `py-3 text-center text-sm ${isActive ? 'font-bold text-green-700' : 'text-gray-500'}`
-            }
-          >
-            {tab.label}
-          </NavLink>
-        ))}
-      </nav>
-    </div>
+      <div className="mx-auto min-h-dvh max-w-md bg-white">
+        <main>
+          <Routes>
+            {/* 탭 5칸: 상점 · 꾸미기 · 홈 · 사진일기 · 마이페이지 (docs/ui-design.md) */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/shop" element={<ComingSoonPage title="상점" />} />
+            <Route path="/decorate" element={<ComingSoonPage title="꾸미기" />} />
+            <Route path="/diary" element={<OldScreen><DiaryPage /></OldScreen>} />
+            <Route path="/me" element={<ComingSoonPage title="마이페이지" />} />
+            {/* 탭 밖: 홈의 '모험 시작'으로 들어가는 사진 미션, 시민 기록 */}
+            <Route path="/game" element={<OldScreen><GamePage /></OldScreen>} />
+            <Route path="/community/:missionId" element={<OldScreen><CommunityPage /></OldScreen>} />
+            {/* 개발용 부품 견본 */}
+            <Route path="/ui" element={<UiGalleryPage />} />
+          </Routes>
+        </main>
+        <GameTabBar />
+      </div>
     </LocationGate>
   )
 }
