@@ -5,33 +5,8 @@ import { saveDiary, updateDiaryShared } from '../lib/records.js'
 import { pickNextMission, restoreMission } from '../lib/missionSelection.js'
 import { createPhotoShareSession } from '../lib/photoSharing.js'
 import { missionPhotoSrc as getMissionPhotoSrc } from '../lib/missionPhotos.js'
-
-const LOCATION_GUIDE = '위치 권한을 허용해야 사진을 찍을 수 있어요'
-
-function getCurrentLocation() {
-    return new Promise((resolve, reject) => {
-        if (!window.isSecureContext || !navigator.geolocation) {
-            reject(new Error('위치 기능은 HTTPS 또는 localhost 환경에서 사용할 수 있어요'))
-            return
-        }
-
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                const lat = position.coords.latitude
-                const lng = position.coords.longitude
-
-                if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-                    reject(new Error('현재 위치를 확인할 수 없어요'))
-                    return
-                }
-
-                resolve({ lat, lng })
-            },
-            reject,
-            { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
-        )
-    })
-}
+// 위치 권한은 앱을 처음 열 때 한 번 받는다 (LocationGate, #29). 여기서는 촬영할 때 좌표만 받는다.
+import { getCurrentLocation } from '../lib/location.js'
 
 function formatCapturedAt(date) {
     const offset = -date.getTimezoneOffset()
@@ -115,7 +90,6 @@ function saveCurrentMission(mission) {
 
 export default function GamePage() {
     const [mission, setMission] = useState(() => loadCurrentMission() ?? pickNextMission(missions))
-    const [locationStatus, setLocationStatus] = useState('idle')
     const [locationMessage, setLocationMessage] = useState('')
     const [busy, setBusy] = useState(false)
     const [result, setResult] = useState(null)
@@ -128,34 +102,6 @@ export default function GamePage() {
     const cameraInputRef = useRef(null)
     const shareSessionRef = useRef(null)
     const sharingInFlightRef = useRef(false)
-
-    useEffect(() => {
-        if (!navigator.permissions?.query) return undefined
-
-        let active = true
-        let permission
-
-        navigator.permissions.query({ name: 'geolocation' }).then((status) => {
-            if (!active) return
-
-            permission = status
-            if (status.state === 'denied') setLocationStatus('denied')
-
-            status.onchange = () => {
-                if (status.state !== 'granted') {
-                    setLocationStatus(status.state === 'denied' ? 'denied' : 'idle')
-                    setLocationMessage('')
-                }
-            }
-        }).catch(() => {
-            // Safari 등 Permissions API를 지원하지 않으면 직접 위치를 요청한다.
-        })
-
-        return () => {
-            active = false
-            if (permission) permission.onchange = null
-        }
-    }, [])
 
     // 판정 서버가 잠들어 있으면 장소를 찾는 동안 미리 깨워 둔다
     useEffect(() => {
@@ -174,7 +120,7 @@ export default function GamePage() {
 
     const imageUrl = mission ? getMissionPhotoSrc(mission.photo) : ''
     const canTakePhoto = Boolean(
-        mission && imageUrl && locationStatus === 'ready' && !busy
+        mission && imageUrl && !busy
         && shareStatus !== 'uploading' && communityStatus !== 'loading',
     )
 
@@ -200,23 +146,10 @@ export default function GamePage() {
         clearShareState()
     }
 
-    async function allowLocation() {
-        setLocationStatus('checking')
-        setLocationMessage('')
-
-        try {
-            await getCurrentLocation()
-            setLocationStatus('ready')
-        } catch (error) {
-            setLocationStatus(error?.code === 1 ? 'denied' : 'error')
-            setLocationMessage(error?.code === 1 ? '' : (error?.message || '현재 위치를 확인할 수 없어요'))
-        }
-    }
-
     async function handleCapture(event) {
         const file = event.target.files?.[0]
         event.target.value = ''
-        if (!file || !mission || busy || sharingInFlightRef.current || locationStatus !== 'ready') return
+        if (!file || !mission || busy || sharingInFlightRef.current) return
 
         const capturedAt = formatCapturedAt(new Date())
         setBusy(true)
@@ -225,7 +158,7 @@ export default function GamePage() {
         clearShareState()
 
         try {
-            // 촬영 직전에 허용된 권한을 다시 확인해 실제 위치를 사진과 함께 기록한다.
+            // 촬영한 곳의 위치를 사진 일기에 함께 기록한다 (권한은 앱을 열 때 받아 둠)
             const location = await getCurrentLocation()
             const myPhoto = await resizePhoto(file)
             const verdict = await judge(mission, myPhoto)
@@ -256,9 +189,11 @@ export default function GamePage() {
             })
             setResult({ type: 'success', score: verdict.score, id, myPhoto, missionId: mission.id })
         } catch (error) {
-            if (error?.code === 1 || error?.code === 2 || error?.code === 3) {
-                setLocationStatus(error.code === 1 ? 'denied' : 'error')
-                setLocationMessage(error.code === 1 ? '' : '현재 위치를 확인할 수 없어요. 다시 시도해 주세요')
+            if (error?.code === 1) {
+                // 앱을 쓰는 중에 설정에서 위치를 끈 경우. 권한이 바뀌면 LocationGate가 안내 화면으로 바꾼다.
+                setLocationMessage('위치 권한이 꺼져 있어요. 휴대폰 설정에서 위치를 허용한 뒤 다시 찍어 주세요')
+            } else if (error?.code === 2 || error?.code === 3) {
+                setLocationMessage('현재 위치를 확인할 수 없어요. 하늘이 보이는 곳에서 다시 찍어 주세요')
             } else {
                 setResult({ type: 'error', message: error?.message || '사진을 처리하지 못했어요' })
             }
@@ -387,23 +322,8 @@ export default function GamePage() {
                             <h3 className="text-[17px] font-bold">발견한 장소 인증하기</h3>
                         </div>
                         <p className="mt-2 text-[13px] leading-6 text-[#c5d9cb]">
-                            사진을 촬영하려면 위치 확인이 필요해요. 위치 정보는 사진 일기에만 전달하고 별도로 서버에 보내지 않아요.
+                            촬영할 때 현재 위치를 함께 기록해요. 위치 정보는 사진 일기에만 저장하고 서버에 보내지 않아요.
                         </p>
-
-                        {locationStatus !== 'ready' ? (
-                            <button
-                                type="button"
-                                onClick={allowLocation}
-                                disabled={busy || locationStatus === 'checking'}
-                                className="mt-4 w-full rounded-2xl bg-[#dcf1b8] px-4 py-3.5 text-sm font-extrabold text-[#244634] transition hover:bg-[#c8e79b] disabled:cursor-wait disabled:opacity-60"
-                            >
-                                {locationStatus === 'checking' ? '현재 위치 확인 중...' : '위치 권한 허용하기'}
-                            </button>
-                        ) : (
-                            <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-[#d5eebb]">
-                                <span aria-hidden="true">✓</span> 위치 확인 완료
-                            </p>
-                        )}
 
                         <input
                             ref={cameraInputRef}
@@ -423,15 +343,9 @@ export default function GamePage() {
                         >
                             {busy ? '사진 확인 중...' : '📸 사진 찍고 인증하기'}
                         </button>
-                        {locationStatus !== 'ready' && (
-                            <p role="status" className="mt-3 text-center text-xs leading-5 text-[#f1e9ca]">
-                                {LOCATION_GUIDE}
-                                {locationMessage && <span className="mt-1 block">{locationMessage}</span>}
-                            </p>
-                        )}
-                        {locationStatus === 'ready' && (
-                            <p className="mt-3 text-center text-[11px] leading-5 text-[#c5d9cb]">
-                                촬영 후 위치를 한 번 더 확인합니다.
+                        {locationMessage && (
+                            <p role="alert" className="mt-3 text-center text-xs leading-5 text-[#f1e9ca]">
+                                {locationMessage}
                             </p>
                         )}
                     </section>

@@ -4,6 +4,7 @@ import GamePage from './pages/GamePage.jsx'
 import StampPage from './pages/StampPage.jsx'
 import DiaryPage from './pages/DiaryPage.jsx'
 import CommunityPage from './pages/CommunityPage.jsx'
+import LocationGate from './components/LocationGate.jsx'
 
 const TABS = [
   { to: '/', label: '홈' },
@@ -14,6 +15,8 @@ const TABS = [
 
 export default function App() {
   return (
+    // 위치를 허용해야 앱이 보인다 (처음 한 번만 묻는다, #29)
+    <LocationGate>
     <div className="mx-auto min-h-dvh max-w-md bg-white">
       <main className="p-4 pb-20">
         <Routes>
@@ -40,5 +43,6 @@ export default function App() {
         ))}
       </nav>
     </div>
+    </LocationGate>
   )
 }
