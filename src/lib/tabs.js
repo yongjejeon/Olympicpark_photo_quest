@@ -4,7 +4,7 @@
 export const TABS = [
   { to: '/shop', label: '상점', icon: 'shop', match: ['/shop'] },
   { to: '/decorate', label: '꾸미기', icon: 'decorate', match: ['/decorate'] },
-  { to: '/', label: '홈', icon: 'home', match: ['/', '/game'] },
+  { to: '/', label: '홈', icon: 'home', match: ['/', '/game', '/coins'] },
   { to: '/diary', label: '사진일기', icon: 'journal', match: ['/diary', '/community'] },
   { to: '/me', label: '마이페이지', icon: null, match: ['/me'] },   // 아이콘 자리에 호야 얼굴
 ]
