@@ -6,6 +6,8 @@
 설정 (환경변수, 없으면 기본값)
   LAYOUT_MIN, C_MIN, REL_MARGIN, NEAR_DUP, C_FULL   판정 기준 (judge_core.py)
   ALLOWED_ORIGINS  프론트 주소, 쉼표로 구분 (기본 http://localhost:5173)
+  ALLOWED_ORIGIN_REGEX  프론트 주소 패턴 (선택). Vercel 미리보기 주소(PR마다 다름)를 허용할 때
+                        예: ^https://olympicpark-photo-quest[a-z0-9-]*\.vercel\.app$
   MAX_UPLOAD_MB    사진 최대 크기 (기본 10)
 
 판정 기록(attempts)은 저장하지 않는다. 판정 서버는 판정만 하고 사진·기록을 어디에도 남기지 않는다.
@@ -29,10 +31,12 @@ from judge_core import (  # noqa: E402
 
 MAX_UPLOAD = int(float(os.getenv("MAX_UPLOAD_MB", "10")) * 1024 * 1024)
 ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
+ORIGIN_REGEX = os.getenv("ALLOWED_ORIGIN_REGEX") or None
 REFS_PATH = Path(__file__).parent / "data" / "references.npz"
 
 app = FastAPI(title="올림픽공원 사진 판정 서버")
-app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_origin_regex=ORIGIN_REGEX,
+                   allow_methods=["GET", "POST"], allow_headers=["*"])
 
 
 class References:
