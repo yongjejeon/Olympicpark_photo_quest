@@ -1,5 +1,5 @@
 """
-판정 서버 (#7).
+사진 판정 및 시민 기록 서버 (#7, #13).
 
   server/.venv/Scripts/python.exe -m uvicorn app:app --app-dir server --port 8000
 
@@ -9,8 +9,9 @@
   ALLOWED_ORIGIN_REGEX  프론트 주소 패턴 (선택). Vercel 미리보기 주소(PR마다 다름)를 허용할 때
                         예: ^https://olympicpark-photo-quest[a-z0-9-]*\.vercel\.app$
   MAX_UPLOAD_MB    사진 최대 크기 (기본 10)
+  SUPABASE_URL, SUPABASE_SECRET_KEY    시민 기록 저장소 접속 설정
 
-판정 기록(attempts)은 저장하지 않는다. 판정 서버는 판정만 하고 사진·기록을 어디에도 남기지 않는다.
+판정 API는 판정에 사용한 사진과 판정 기록을 저장하지 않는다.
 판단 근거: docs/judge-decisions.md
 """
 from __future__ import annotations
@@ -28,15 +29,17 @@ sys.path.insert(0, str(Path(__file__).parent))
 from judge_core import (  # noqa: E402
     C_MIN, LAYOUT_MIN, MODEL_NAME, Embedder, decide, layout_similarity_many, load_image,
 )
+from shared_photos import router as shared_photos_router  # noqa: E402
 
 MAX_UPLOAD = int(float(os.getenv("MAX_UPLOAD_MB", "10")) * 1024 * 1024)
 ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 ORIGIN_REGEX = os.getenv("ALLOWED_ORIGIN_REGEX") or None
 REFS_PATH = Path(__file__).parent / "data" / "references.npz"
 
-app = FastAPI(title="올림픽공원 사진 판정 서버")
+app = FastAPI(title="올림픽공원 사진 판정 및 시민 기록 서버")
 app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_origin_regex=ORIGIN_REGEX,
                    allow_methods=["GET", "POST"], allow_headers=["*"])
+app.include_router(shared_photos_router)
 
 
 class References:

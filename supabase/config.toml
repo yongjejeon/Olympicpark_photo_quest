@@ -1,0 +1,6 @@
+project_id = "olympicpark-photo-quest"
+
+[storage.buckets.shared-photos]
+public = true
+file_size_limit = "5MiB"
+allowed_mime_types = ["image/*"]
