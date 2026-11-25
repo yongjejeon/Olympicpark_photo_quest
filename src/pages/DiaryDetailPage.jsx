@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import CapturePicker from '../components/diary/CapturePicker.jsx'
 import CommunityPhotos from '../components/diary/CommunityPhotos.jsx'
 import DiaryScreen from '../components/diary/DiaryScreen.jsx'
 import OriginalPhotoCredit from '../components/diary/OriginalPhotoCredit.jsx'
@@ -40,14 +41,7 @@ function PlaceDiary({ missionId }) {
   return (
     <DiaryScreen backTo="/diary" backLabel="앨범 목록">
       {entries?.length > 1 ? (
-        <select
-          aria-label="촬영 기록" value={entry.id} onChange={(event) => setSelectedId(event.target.value)}
-          className="min-h-11 max-w-full self-start rounded-[14px] border border-forest bg-mint px-3 font-jua text-sm text-forest"
-        >
-          {entries.map((item) => (
-            <option key={item.id} value={item.id}>{formatPhotoDate(item.capturedAt, true)} · {item.score}점</option>
-          ))}
-        </select>
+        <CapturePicker entries={entries} selected={entry} onSelect={setSelectedId} />
       ) : entry && (
         <div><GameLabel><time dateTime={entry.capturedAt}>{formatPhotoDate(entry.capturedAt, true)}</time></GameLabel></div>
       )}
