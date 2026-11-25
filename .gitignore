@@ -32,3 +32,16 @@ data/photos/
 # Python
 __pycache__/
 *.pyc
+
+# 비밀 값 (실수로 프로젝트 안에 만들어도 git에 올라가지 않게).
+# 토큰·키는 프로젝트 밖(C:\Users\<이름>\)에 두거나 Google Secret Manager에 넣는다 (docs/judge-connect.md, docs/ui-figma.md)
+.figma_token
+.figma_file_key
+.supabase_secret
+*.secret
+*.pem
+*.key
+*.p12
+service-account*.json
+*-credentials.json
+credentials.json
