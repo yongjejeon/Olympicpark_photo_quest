@@ -85,7 +85,14 @@ function Calendar({ month, selectedDay, days, today, onMonthChange, onDayChange 
     )
 }
 
+// 날짜별 기록은 처음 PREVIEW_COUNT장만 보이고, 더 있으면 '더보기'로 펼친다 (#47, 기록이 쌓여도 화면이 너무 길어지지 않게)
+const PREVIEW_COUNT = 3
+
 function DailyRecords({ day, entries, loading }) {
+    // 다른 날짜를 고르면 다시 접힌 상태로 (부모가 key={day}로 새로 만든다)
+    const [expanded, setExpanded] = useState(false)
+    const hidden = Math.max(0, entries.length - PREVIEW_COUNT)
+    const visible = expanded ? entries : entries.slice(0, PREVIEW_COUNT)
     return (
         <section aria-labelledby="daily-title" className="space-y-2.5">
             <div className="flex items-baseline justify-between gap-2">
@@ -100,8 +107,9 @@ function DailyRecords({ day, entries, loading }) {
                     <p className="mt-1 text-xs leading-5 text-moss">다른 날짜를 선택하거나 사진 미션에 도전해 보세요.</p>
                 </div>
             ) : (
-                <ul className="space-y-2">
-                    {entries.map((entry) => {
+                <>
+                <ul id="daily-records" className="space-y-2">
+                    {visible.map((entry) => {
                         const mission = missionsById.get(entry.missionId)
                         const place = mission?.landmark || mission?.title || '장소 정보 없음'
                         return (
@@ -120,6 +128,17 @@ function DailyRecords({ day, entries, loading }) {
                         )
                     })}
                 </ul>
+                {hidden > 0 && (
+                    // 글자 + 화살표 (앱에서 흔한 더보기 모양). 목록 사이에서 튀지 않게 버튼 틀 없이
+                    <div className="flex justify-center">
+                        <button type="button" onClick={() => setExpanded((open) => !open)} aria-expanded={expanded} aria-controls="daily-records"
+                            className="inline-flex min-h-10 items-center gap-0.5 px-3 font-jua text-[15px] text-forest active:opacity-60">
+                            {expanded ? '접기' : '더보기'}
+                            <Icon name="arrow" size={18} className={expanded ? '-rotate-90' : 'rotate-90'} />
+                        </button>
+                    </div>
+                )}
+                </>
             )}
         </section>
     )
@@ -217,7 +236,7 @@ export default function MyPage() {
                 {!error && (
                     <>
                         <Calendar month={month} selectedDay={selectedDay} days={days} today={today} onMonthChange={changeMonth} onDayChange={setSelectedDay} />
-                        <DailyRecords day={selectedDay} entries={selectedEntries} loading={loading} />
+                        <DailyRecords key={selectedDay} day={selectedDay} entries={selectedEntries} loading={loading} />
                     </>
                 )}
 

@@ -125,7 +125,7 @@
 | 단서 열기 | `HintToggle` | 힌트 열기 / 접기 |
 | 게임 도구 모음 | `GameTabBar` | 상점 · 꾸미기 · 홈 · 사진일기 · 마이페이지, 현재 탭 아래 작은 막대 (18 × 3) |
 | 게임 수첩 / 장소 앨범 · 비교 사진 · 시민기록 | `PhotoCard` (`size`) | |
-| 올림픽공원 / 필드 | `ParkScreen` (배경 깔린 화면 틀) | 모든 탭 화면의 바탕 |
+| 올림픽공원 / 필드 | `ParkScreen` (배경 깔린 화면 틀) | 모든 탭 화면의 바탕. 배경은 화면 크기로 **고정**되고 내용만 스크롤 (#47, 내용이 길어도 배경이 늘어나지 않음). 그래서 `App.jsx` 앱 틀에는 바탕색을 두지 않는다 |
 | (게임 창) | `GamePanel` | 크림/흰 큰 판 |
 | 게임 아이콘 8개 | `Icon` (`name`) | coin, shop, decorate, camera, journal, back, arrow, home |
 | ('사진 미션', '올림픽공원' 라벨) | `GameLabel` (`tone`: mint / cream) | |
