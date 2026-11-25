@@ -146,7 +146,7 @@ export default function MissionCameraPage() {
           {phoneCameraInput}
         </div>
       ) : (
-        <div className="absolute inset-x-0 bottom-0 z-10 flex h-[222px] flex-col items-center bg-[#23543c] pb-[max(12px,env(safe-area-inset-bottom))] pt-7">
+        <div className="absolute inset-x-0 bottom-0 z-10 flex h-[222px] flex-col items-center bg-park-shade pb-[max(12px,env(safe-area-inset-bottom))] pt-7">
           <p className="font-jua text-[22px]">구도를 맞췄다면 찍어봐!</p>
           <button
             type="button"

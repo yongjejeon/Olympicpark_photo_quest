@@ -103,9 +103,9 @@ function CoinReward({ coins, coinRef }) {
 // 실패: 유사도와 다시 찍는 방법(서버 힌트)을 한 틀에 (2026-11-25)
 function FailBoard({ score, hint }) {
   return (
-    <div className="rounded-[18px] border-[1.7px] border-[#b97126] bg-[#fff0b7] px-[18px] py-4">
+    <div className="rounded-[18px] border-[1.7px] border-[#b97126] bg-lemon px-[18px] py-4">
       <Score score={score} />
-      <p className="mt-3 border-t border-[#dfcda9] pt-3 text-[14px] font-medium leading-6">
+      <p className="mt-3 border-t border-divider pt-3 text-[14px] font-medium leading-6">
         {hint || '원본 사진과 비교해서 서 있는 위치나 방향을 바꿔 다시 찍어 보세요.'}
       </p>
     </div>

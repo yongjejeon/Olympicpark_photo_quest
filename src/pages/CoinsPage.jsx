@@ -13,7 +13,7 @@ import { useCoins } from '../lib/useCoins.js'
 function HistoryRow({ entry }) {
   const earn = entry.type === 'earn'
   return (
-    <li className="flex h-14 items-center gap-2.5 rounded-[14px] border border-[#dfcda9] bg-white pl-2 pr-4">
+    <li className="flex h-14 items-center gap-2.5 rounded-[14px] border border-divider bg-white pl-2 pr-4">
       <span aria-hidden="true" className={`h-[29px] w-[5px] shrink-0 rounded-full ${earn ? 'bg-cta' : 'bg-[#ffe1af]'}`} />
       <span className="min-w-0 flex-1 truncate text-sm font-medium">{entry.label}</span>
       <span className={`font-num text-[19px] font-extrabold ${earn ? 'text-forest' : 'text-bark'}`}>
@@ -43,7 +43,7 @@ export default function CoinsPage() {
           <p className="mt-0.5 text-sm text-moss">사진 미션으로 모은 코인을 확인해요.</p>
         </header>
 
-        <div className="flex h-[122px] items-center gap-5 rounded-[21px] border-2 border-[#b97126] bg-[#fff0b7] px-5 shadow-[0_3px_0_rgb(31_59_43/0.35)]">
+        <div className="flex h-[122px] items-center gap-5 rounded-[21px] border-2 border-[#b97126] bg-lemon px-5 shadow-[0_3px_0_rgb(31_59_43/0.35)]">
           <img src={coinBig} alt="" aria-hidden="true" width={65} height={65} />
           <div>
             <p className="text-[13px] font-bold text-bark">보유 코인</p>
@@ -58,7 +58,7 @@ export default function CoinsPage() {
               {history.map((entry) => <HistoryRow key={entry.id} entry={entry} />)}
             </ul>
           ) : (
-            <p className="rounded-[14px] border border-dashed border-[#dfcda9] bg-white/70 px-4 py-5 text-center text-sm leading-6 text-moss">
+            <p className="rounded-[14px] border border-dashed border-divider bg-white/70 px-4 py-5 text-center text-sm leading-6 text-moss">
               아직 받은 코인이 없어요.
               <br />
               사진 미션에 성공하면 코인을 받아요.
