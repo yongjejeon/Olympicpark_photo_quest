@@ -144,8 +144,8 @@ Figma API로 내보내 저장했다 (2026-11-25). 코드에서는 `import coin f
 | 파일 | 내용 | Figma 크기 |
 |---|---|---|
 | `icons/coin.svg`, `shop.svg`, `decorate.svg`, `camera.svg`, `journal.svg`, `back.svg`, `arrow.svg`, `home.svg` | 게임 아이콘 8개 | 25 (코인 29) |
-| `icons/hoyaFace.svg` | 호야 얼굴 (`Icon name="hoyaFace"`). ⚠ 안은 71 × 70 PNG | 34 (탭바 26) |
-| `icons/hoya.svg` | 호야 기본 포즈 (게임 홈). ⚠ 안은 249 × 302 PNG | 168 × 195 |
+| `icons/hoyaFace.svg` | 호야 얼굴 (`Icon name="hoyaFace"`). 벡터 | 34 (탭바 26) |
+| `icons/hoya.svg` | 호야 기본 포즈 (게임 홈). 벡터 | 168 × 195 |
 | `images/hoya-explore.svg` | 돋보기를 든 탐험 호야 (시작 화면). **진짜 벡터**라 선명 | 136 × 136 |
 | `images/coin-big.svg` | 큰 탐험 코인 | 65 |
 | `images/landmark-peace-gate.svg` | 평화의문 미니어처 (꾸미기 랜드마크) | 110 × 78 |
@@ -161,7 +161,7 @@ Figma API로 내보내 저장했다 (2026-11-25). 코드에서는 `import coin f
 호야 그림은 **넣지 않는다** (2026-11-25 결정). 최종 그림을 받기 전까지 화면에는 같은 크기의 **빈 자리 표시**만 둔다.
 
 **예외 (#36, 임시)**: 게임 홈의 기본 포즈(`icons/hoya.svg`)와 호야 얼굴(`icons/hoyaFace.svg`, 탐험가 칩·탭바 마이페이지)은 Figma 그림을 쓴다.
-두 파일은 `.svg`지만 **안에 저해상도 PNG가 들어 있는** 파일이라 휴대폰에서 조금 흐릴 수 있다. 최종 그림을 받으면 같은 이름으로 바꾸면 된다.
+두 파일은 고화질 **벡터 SVG**로 바꿨다 (#35). 최종 그림을 받으면 같은 이름으로 바꾸면 된다.
 
 | 자리 | 보이는 크기 | 쓰는 화면 | 지금 |
 |---|---|---|---|
