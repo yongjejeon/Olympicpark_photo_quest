@@ -118,14 +118,14 @@ const photos = await getCommunityPhotos('m003') // [{ photoUrl, createdAt }, ...
 - 더미 데이터에서 사진이 있는 미션: `m003` 3장, `m043` 2장, `m195` 1장
 - 그 외 미션(예: `m019`)은 0장이라 빈 화면 문구("아직 남겨진 기록이 없어요...")를 시험할 수 있다.
 
-### 2.4 스탬프 (개발 3, #9)
+### 2.4 찾은 장소 수 (~~스탬프 #9~~)
+
+스탬프는 없앴다 (2026-11-25, `docs/ui-design.md`). `getSuccessCount()`는 "내 장소 n / 187"의 n으로 쓴다.
 
 ```jsx
 import { getSuccessCount } from '../lib/records.js'
 
-const count = await getSuccessCount() // 더미 기준 5
-const stamps = Math.min(count, 10)    // 스탬프판은 10에서 멈춤
-const done = count >= 10              // 축하 메시지
+const found = await getSuccessCount() // 서로 다른 장소 수 (같은 장소 두 번 성공해도 1)
 ```
 
 - 같은 미션을 여러 번 성공해도 1번만 센다. 더미 데이터에 `m003`이 두 번 있어서 일기는 6개, 성공 횟수는 5다.
@@ -219,6 +219,6 @@ const originalSrc = missionPhotoSrc(mission.photo) // "/photos/m003.jpg"
 - #4 장소 찾기: 미션 사진 카드 + 촬영·위치 저장
 - #6 사진 기록: 사진 일기 저장·화면, 시민 기록 화면 (연결 함수 약속)
 - #7 판정 서버: 장면 유사도(DINOv2) + 구도 일치(특징점 매칭)
-- #9 스탬프
+- ~~#9 스탬프~~ (없앰)
 - #13 공유 API: 시민 기록 사진 저장·조회 (Supabase)
 - #14 성공 후 공유 질문
