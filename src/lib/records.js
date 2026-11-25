@@ -86,14 +86,14 @@ export async function getDiary() {
 }
 
 /**
- * 성공 횟수 = 일기에 있는 서로 다른 missionId 개수 (같은 미션은 1번만 인정, #9).
- * 10을 넘을 수 있다. 스탬프판은 최대 10으로 표시한다.
+ * 성공 횟수 = 일기에 있는 서로 다른 missionId 개수 (같은 미션은 1번만 인정).
+ * 홈·사진일기·마이페이지의 "내 장소 n / 187"에서 n으로 쓴다 (docs/ui-design.md). 스탬프는 없앰 (#9).
  * @returns {Promise<number>}
  */
 export async function getSuccessCount() {
   let count = 0
   await withDiaryStore('readonly', (store) => {
-    // 스탬프 수만 필요하므로 사진을 불러오지 않고 서로 다른 미션 키만 센다.
+    // 장소 수만 필요하므로 사진을 불러오지 않고 서로 다른 미션 키만 센다.
     const request = store.index('missionId').openKeyCursor(null, 'nextunique')
     request.onsuccess = () => {
       const cursor = request.result
