@@ -15,7 +15,7 @@ import CoinFlight from '../components/mission/CoinFlight.jsx'
 import { useLeaveGuard } from '../components/mission/useLeaveGuard.js'
 import { useMissionShare } from '../components/mission/useMissionShare.js'
 import { earnMissionCoins, previewMissionCoins } from '../lib/coins.js'
-import { clearMissionResult, getMissionResult, placeName, withObjectParticle } from '../lib/missionFlow.js'
+import { clearMissionResult, getMissionResult, placeName } from '../lib/missionFlow.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
 
 // F. 미션 결과 (#23, docs/ui-design.md 4.7·4.7-2, docs/mission-flow.md)
@@ -66,19 +66,18 @@ function Score({ score }) {
   )
 }
 
-// 성공: 유사도 | 받은 코인 (Figma '사진 미션 정산'). coinRef = 날아가는 코인의 출발점
-function SuccessBoard({ score, coins, coinRef }) {
+// 성공: 받은 코인만 가로로 꽉 차게 (점수는 큰 제목 'n점!'에 있다, 2026-11-25). coinRef = 날아가는 코인의 출발점
+function SuccessBoard({ coins, coinRef }) {
   return (
-    <div className="flex items-center rounded-[18px] border-[1.7px] border-[#b97126] bg-[#fff0b7] px-[18px] py-4">
-      <div className="flex-1"><Score score={score} /></div>
-      <span aria-hidden="true" className="mx-4 h-[84px] w-px bg-[#dfcda9]" />
-      <div className="flex-1">
-        <p className="flex items-center gap-1 text-xs font-bold text-bark"><span ref={coinRef} className="inline-flex"><Icon name="coin" size={24} /></span>받은 탐험 코인</p>
-        <p className="mt-1 leading-none">
-          <span className="font-num text-[31px] font-extrabold">{coins > 0 ? `+${coins}` : '0'}</span>
-          <span className="ml-1 font-jua text-base">코인</span>
-        </p>
-      </div>
+    <div className="flex items-center justify-between gap-3 rounded-[18px] border-[1.7px] border-[#b97126] bg-[#fff0b7] px-5 py-4">
+      <p className="flex items-center gap-2 text-sm font-bold text-bark">
+        <span ref={coinRef} className="inline-flex"><Icon name="coin" size={36} /></span>
+        받은 탐험 코인
+      </p>
+      <p className="leading-none">
+        <span className="font-num text-[34px] font-extrabold">{coins > 0 ? `+${coins}` : '0'}</span>
+        <span className="ml-1 font-jua text-base">코인</span>
+      </p>
     </div>
   )
 }
@@ -193,10 +192,14 @@ export default function MissionResultPage() {
         <header className="flex items-start justify-between gap-3">
           <div>
             <GameLabel tone="gold">사진 미션 결과</GameLabel>
-            <h1 className="mt-3 font-jua text-[38px] leading-tight">{passed ? '미션 성공!' : '아쉬워요!'}</h1>
-            <p className="mt-1 text-[15px] font-medium text-moss">
-              {passed ? `${withObjectParticle(place)} 찾았어요.` : '조금만 더 맞춰 볼까요?'}
-            </p>
+            {/* 성공: 큰 제목 = 점수, 아래 = 미션 성공! (2026-11-25) */}
+            <h1 className="mt-3 font-jua text-[38px] leading-tight">{passed ? `${result.score}점!` : '아쉬워요!'}</h1>
+            {passed ? (
+              // 큰 제목과 같은 글꼴·색, 크기만 작게 (2026-11-25)
+              <p className="mt-1 font-jua text-[24px] leading-tight">{place} 발견!</p>
+            ) : (
+              <p className="mt-1 text-[15px] font-medium text-moss">조금만 더 맞춰 볼까요?</p>
+            )}
           </div>
           <HoyaPlaceholder pose={passed ? 'happy' : 'sad'} />
         </header>
@@ -209,7 +212,8 @@ export default function MissionResultPage() {
             onClick={() => setViewing({ src: missionPhotoSrc(mission.photo), title: '원본 사진', place: passed ? place : '', description: passed ? mission.description : '' })}
             className="text-left transition active:translate-y-[2px]"
           >
-            <PhotoCard src={missionPhotoSrc(mission.photo)} alt="원본 사진" title="원본 사진" size="compare" />
+            {/* 성공하면 카드 이름 = 장소 이름. 실패하면 답을 알려 주지 않게 '원본 사진' */}
+            <PhotoCard src={missionPhotoSrc(mission.photo)} alt="원본 사진" title={passed ? place : '원본 사진'} size="compare" />
           </button>
           <button
             type="button"
@@ -223,7 +227,7 @@ export default function MissionResultPage() {
 
         {passed ? (
           <>
-            <SuccessBoard score={result.score} coins={reward} coinRef={coinRef} />
+            <SuccessBoard coins={reward} coinRef={coinRef} />
             {reward > 0 && !result.coinsEarned && <CoinFlight fromRef={coinRef} onArrive={earnCoins} />}
 
             {/* 기록으로 남기기: 점수 바로 아래 (2026-11-25). 고르지 않고 떠나면 팝업으로 묻는다 */}
@@ -234,11 +238,13 @@ export default function MissionResultPage() {
                 </p>
               ) : share.status === 'declined' ? null : (
                 <div>
+                  {/* 안내는 버튼 위에 한 줄로 (2026-11-25) */}
+                  {/* 좁은 휴대폰(360px)에서도 한 줄에 들어가게 화면 폭에 맞춰 글자 크기를 줄인다 */}
+                  <p className="mb-1.5 whitespace-nowrap text-center text-[min(11px,2.75vw)] text-moss">다른 탐험가도 볼 수 있어요 · 위치는 공유하지 않아요</p>
                   <GameButton variant="white" onClick={share.accept} disabled={share.status === 'uploading'}>
                     {share.status === 'uploading' ? '올리는 중…' : share.status === 'failed' ? '기록으로 남기기 (다시 시도)' : '기록으로 남기기'}
                   </GameButton>
                   {share.status === 'failed' && <p role="alert" className="mt-1.5 text-center text-xs text-[#a84735]">{share.error}</p>}
-                  <p className="mt-1.5 text-center text-[11px] text-moss">시민 기록은 다른 탐험가도 볼 수 있어요. 위치는 공유하지 않아요.</p>
                 </div>
               )
             )}
