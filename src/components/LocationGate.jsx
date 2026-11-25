@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { requestCameraPermission } from '../lib/cameraPermission.js'
+import { savePhotoStorageConsent } from '../lib/photoConsent.js'
 import {
   decideLocationGate,
   getCurrentLocation,
@@ -8,26 +10,64 @@ import {
   wasAllowedBefore,
   watchLocationPermission,
 } from '../lib/location.js'
+import GateScreen from './gate/GateScreen.jsx'
+import ConsentScreen from './gate/ConsentScreen.jsx'
+import StartScreen from './gate/StartScreen.jsx'
+import GameButton from './game/GameButton.jsx'
+import GamePanel from './game/GamePanel.jsx'
 
-// 앱을 처음 열 때 위치 권한을 한 번만 묻는다 (#29).
-// 허용해야 앱(children)이 보인다. 한 번 허용하면 다시 묻지 않는다. 거절하면 켜는 방법을 안내한다.
-// 화면 디자인은 Figma 시안이 나오면 바꾼다. 동작(언제 묻고 언제 막는지)은 src/lib/location.js.
+// B. 시작 화면 + 사용자 동의 (#35, docs/ui-design.md 4.1·4.2)
+// 처음 열면: 시작 화면 → START → 이용 약관 동의 → 동의하기 → 브라우저 권한 창(위치 → 카메라) → 앱
+// 동작은 #29 그대로: 처음 한 번만 묻기, 허용 기록 저장, 위치를 거부하면 막기 (판단은 src/lib/location.js).
+// 카메라는 동의 화면에서 필수로 체크하지만, 브라우저 권한 창에서 거부해도 막지 않는다 → 사진 미션에서 휴대폰 기본 카메라 앱으로 대신 찍는다.
+
+/** 브라우저에서 위치를 거부했거나 설정에서 꺼져 있을 때: 켜는 방법 */
+function DeniedScreen() {
+  return (
+    <GateScreen className="justify-center">
+      <GamePanel className="px-[17px] pb-6 pt-7">
+        <p aria-hidden="true" className="text-center text-4xl">📍</p>
+        <h1 className="mt-3 text-center font-jua text-[26px] leading-tight">위치가 꺼져 있어요</h1>
+        <p className="mt-2 text-center text-sm leading-6 text-moss">
+          사진일기에 촬영 장소를 기록해야 해서, 위치를 허용해야 앱을 쓸 수 있어요.
+        </p>
+        <div className="mt-5 space-y-3 rounded-[15px] border border-divider bg-white p-4 text-[13px] leading-6">
+          <div>
+            <p className="font-jua text-[16px]">아이폰 (Safari)</p>
+            <p className="text-moss">주소창 왼쪽 ‘가가’ 버튼 → 웹 사이트 설정 → 위치 → 허용</p>
+            <p className="text-xs text-moss">안 보이면: 설정 앱 → 개인정보 보호 및 보안 → 위치 서비스 → Safari 웹 사이트 → ‘앱을 사용하는 동안’</p>
+          </div>
+          <div className="border-t border-divider pt-3">
+            <p className="font-jua text-[16px]">안드로이드 (Chrome)</p>
+            <p className="text-moss">주소창 왼쪽 아이콘 → 권한(사이트 설정) → 위치 → 허용</p>
+          </div>
+        </div>
+        <GameButton onClick={() => window.location.reload()} className="mt-6">위치를 켰어요, 다시 확인하기</GameButton>
+      </GamePanel>
+    </GateScreen>
+  )
+}
+
 export default function LocationGate({ children }) {
   // 전에 허용했으면 일단 앱을 보여주고, 확인 결과 꺼져 있으면 그때 막는다 (매번 빈 화면이 깜빡이지 않게)
   const [gate, setGate] = useState(() => (wasAllowedBefore() ? 'allowed' : 'checking'))
+  // 처음 여는 사람의 단계: 시작 화면 → 동의 화면
+  const [step, setStep] = useState('start')
   const [requesting, setRequesting] = useState(false)
   const [message, setMessage] = useState('')
-
-  async function check() {
-    const next = decideLocationGate(await queryLocationPermission(), wasAllowedBefore())
-    if (next === 'denied') rememberAllowed(false)
-    setGate(next)
-  }
+  // 동의 후 권한을 묻는 중에는 위치 허용 알림으로 바로 앱에 들어가지 않는다 (카메라까지 물은 뒤 들어간다)
+  const askingRef = useRef(false)
 
   useEffect(() => {
-    check()
-    return watchLocationPermission((state) => {
-      if (state === 'granted') {
+    let active = true
+    queryLocationPermission().then((permission) => {
+      if (!active) return
+      const next = decideLocationGate(permission, wasAllowedBefore())
+      if (next === 'denied') rememberAllowed(false)
+      setGate(next)
+    })
+    const unwatch = watchLocationPermission((state) => {
+      if (state === 'granted' && !askingRef.current) {
         rememberAllowed(true)
         setGate('allowed')
       } else if (state === 'denied') {
@@ -35,9 +75,14 @@ export default function LocationGate({ children }) {
         setGate('denied')
       }
     })
+    return () => {
+      active = false
+      unwatch()
+    }
   }, [])
 
-  async function requestPermission() {
+  async function agree({ photos }) {
+    askingRef.current = true
     setRequesting(true)
     setMessage('')
     let error = null
@@ -49,6 +94,8 @@ export default function LocationGate({ children }) {
     const result = permissionFromResult(error)
     if (result === 'allowed') {
       rememberAllowed(true)
+      savePhotoStorageConsent(photos)
+      await requestCameraPermission()   // 거부해도 막지 않는다
       setGate('allowed')
     } else if (result === 'denied') {
       rememberAllowed(false)
@@ -56,71 +103,23 @@ export default function LocationGate({ children }) {
     } else {
       setMessage(error?.message || '위치를 확인할 수 없어요')
     }
+    askingRef.current = false
     setRequesting(false)
   }
 
   if (gate === 'allowed') return children
-  if (gate === 'checking') return <div className="min-h-dvh bg-white" aria-busy="true" />
+  if (gate === 'checking') return <div className="min-h-dvh bg-cream" aria-busy="true" />
+  if (gate === 'denied') return <DeniedScreen />
 
+  if (step === 'start') return <StartScreen onStart={() => setStep('consent')} />
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center break-keep bg-white px-6 py-10 text-[#173e32]">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#eaf3e5] text-3xl" aria-hidden="true">
-        📍
-      </div>
-
-      {gate === 'ask' ? (
-        <>
-          <h1 className="mt-6 text-center text-2xl font-extrabold tracking-tight">위치 정보가 필요해요</h1>
-          <p className="mt-3 text-center text-sm leading-6 text-[#5f7368]">
-            사진을 찍은 장소를 사진 일기에 함께 기록해요.
-            <br />
-            위치를 허용해야 앱을 사용할 수 있어요.
-          </p>
-          <ul className="mt-6 space-y-2 rounded-2xl bg-[#f5f8f1] p-4 text-[13px] leading-5 text-[#4f6658]">
-            <li>✓ 처음 한 번만 물어봐요</li>
-            <li>✓ 위치는 이 휴대폰의 사진 일기에만 저장돼요</li>
-            <li>✓ 판정 서버에는 위치를 보내지 않아요</li>
-          </ul>
-          <button
-            type="button"
-            onClick={requestPermission}
-            disabled={requesting}
-            className="mt-6 w-full rounded-2xl bg-[#245b43] px-4 py-4 text-[15px] font-extrabold text-white transition hover:bg-[#194831] disabled:cursor-wait disabled:opacity-60"
-          >
-            {requesting ? '위치 확인 중...' : '위치 허용하고 시작하기'}
-          </button>
-          <p className="mt-3 text-center text-xs text-[#7c8b80]">다음 화면에서 브라우저가 물으면 ‘허용’을 눌러 주세요.</p>
-        </>
-      ) : (
-        <>
-          <h1 className="mt-6 text-center text-2xl font-extrabold tracking-tight">위치가 꺼져 있어요</h1>
-          <p className="mt-3 text-center text-sm leading-6 text-[#5f7368]">
-            사진 일기에 촬영 장소를 기록해야 해서, 위치를 허용해야 앱을 사용할 수 있어요.
-          </p>
-          <div className="mt-6 space-y-4 rounded-2xl bg-[#f5f8f1] p-4 text-[13px] leading-6 text-[#4f6658]">
-            <div>
-              <p className="font-bold text-[#173e32]">아이폰 (Safari)</p>
-              <p>주소창 왼쪽 ‘가가’ 버튼 → 웹 사이트 설정 → 위치 → 허용</p>
-              <p className="text-xs text-[#7c8b80]">안 보이면: 설정 앱 → 개인정보 보호 및 보안 → 위치 서비스 → Safari 웹 사이트 → ‘앱을 사용하는 동안’</p>
-            </div>
-            <div>
-              <p className="font-bold text-[#173e32]">안드로이드 (Chrome)</p>
-              <p>주소창 왼쪽 아이콘 → 권한(사이트 설정) → 위치 → 허용</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="mt-6 w-full rounded-2xl bg-[#245b43] px-4 py-4 text-[15px] font-extrabold text-white transition hover:bg-[#194831]"
-          >
-            위치를 켰어요, 다시 확인하기
-          </button>
-        </>
-      )}
-
+    <>
+      <ConsentScreen requesting={requesting} onAgree={agree} />
       {message && (
-        <p role="alert" className="mt-3 text-center text-xs text-[#a84735]">{message}</p>
+        <p role="alert" className="fixed inset-x-4 bottom-6 mx-auto max-w-[364px] rounded-[15px] border-2 border-line bg-white px-4 py-3 text-center text-sm text-[#a84735] shadow-game">
+          {message}
+        </p>
       )}
-    </div>
+    </>
   )
 }

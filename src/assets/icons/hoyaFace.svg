@@ -1,9 +1,14 @@
-<svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<rect width="34" height="34" fill="url(#pattern0_66_36)"/>
-<defs>
-<pattern id="pattern0_66_36" patternContentUnits="objectBoundingBox" width="1" height="1">
-<use xlink:href="#image0_66_36" transform="translate(0 0.00704225) scale(0.0140845)"/>
-</pattern>
-<image id="image0_66_36" width="71" height="70" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEcAAABGCAMAAACpMnmIAAABwlBMVEXxmUr+8uD///9NNST159RoSDDm2chsV0haQzN5ZVaWhXaomYrTh0KJd2jTxre2dTuKWTG2ppXFt6j98d7QysWnaziZYzX11rP0qmWCbVzzo1nDfD72xpXa1dHo5eTAsJ56UTCajYT2tXe1rKbgjkWekYl9bGHe0L29tK/yy6SKcFnak1P2vISAb2TQoHNjTkDHgD/en2T94L6/sJ7Ar56jkH+gjXzIf0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/DHHbAAAAlnRSTlP//wD//////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFSSqKAAAF70lEQVR42pWY15qrOAyAYd1teoCQQtrMmXrK9n3/N1vJBoIJySS6mC9hnB9ZzZKD365J+aR/KCGJEynEi34qr64O5h+35ow4ixTKtA9wWuMgTGmTF0mSFLnRijnUsb2T08a/8BfCJJyCLMIwXOAHnhhh6bq9g8OP0kKW4Zxwi5JH/hUnEah7TsNrQo2CF6niJmdnYA0zfBFel4XVSZrddQ7VsCBOaHhbaBLD6/TuGqeN0TA8/FqsSnE7zykBExc0vEdosiLkpZzjlAowoEzn6hsGghVgJXirKi859jmniVZCrW5sjpoVrNAJ5St875Sz0xajJWFZxogo5nVa5MItkJpyNTJ2zzEIfxWsjgKQKJMxRf2L/T7XIPkeY3tBNcvcgoqJVwQZn5NIIhK6Yr8HndRM7yFXIZoYwz8YEHqvWd0v2LAVfVVEFmNOCw9yakjarwpS+2uWpVFUkTpK08xmPIuiYYU0NJdEtSPOEXbKuTjAv9en7baJMouoCb4+tfiMZGl6YOyQ/rHdntbw5CA4B6vqM6fEXYUFg/XrdxoWMWN1aglk4DC2AbNE1YF8JCF9X6PKRQjpKMuBE0O60NAw0Pk7pUawqtM+I1HH2RDmHqGFDaff4ZM0EAXgn57TQjpAGGv2HKyXEKjZYIOKZB2nIlX/MDqAa5dNEDENGQI+KzvOEdSBcDEyCpp3LavnwdoRcqLDBjULzk/TQ7xtrD7hAiqEdhwOYYfxi/b5/GBnn6H7N4N7xo9TtsI/e4xvCMyd5cAWjY14xcBPm+Ae2bBDxJTN6ZyQ3HIUYS6dcsnuxCCIkdzVEEYUckpBVl0KMnIvBg3PuhKzIqIEDhgq76qTZMH9wkRXFHJwE3CgXrgHkITRAxxwu1OIYwgFO7C3qxGFqIJHpJZuHwvw9y44myd+SB1UaHU2UFBAHNlviciCx6TuLPQvkW9B3pu5mPr8Urto6jIT9hEUfCMkmdkWVB3ihzZmP6n9jcVuJ4R8C3THoXEWTX5EfLItZGN0lMW042jk2F1y5XFc+aumZDK24XOmeOf4M2ep6uexDfu3rxuQ9brneBurBk48cBJV+fmD+/o8bZdOtqdP+8TzRSWSsT6vbl9+FG6yrP75DkcrTQroHBZ0+bPOMg/zXDt9rH16f4F9Jl7+3OIBzf8RzDYPC/o+DYNs4HwLoPrsnb8m4bzeojPwaCF4KOHn7XrCifsKZIIn2UWTmXBO1B3n1rzGfTn5HOLixxD5FJS/hm+eL9Zdg8ihZ5JxVyKWnkIVHDw2gjG/hnznyqs+Td8I0SIfmqI/m5kK5PIdyipxy/zy08w1VLSZ2RaFTgXqGDjMqVfIbGZfnnj7Yi56wgL6YOAUouOGxsue7aVCdOupo8PePIV3XsDBM0qN5lKhZeMlu/sVP7jzAs+vrtAXXmKeln5PtlievESmfZnHZiqw3cbKPYNYHIMab2t023g1rD+sVrbjCGy70QVCCL2jl2VnElDWXuj0IZUz8qPrE0pwXLceGs3JobFuTt9PzXpSUaXuMHTUb/z20iWQBZEvj43/Mqn75djZDX1UgT1v3/JrcUhvklImTb9dbH/ezv2ha8g6gU6KXSdhS1ycm3Lp2rGOA4chO08WiVHkUM2RNlXGRsMZLRj2CKP++Q22OZq6uG3bK+/cgR4TulidJ6O4hHb5ze/nj25IGd7E97Ftwus6BanrGhhMaG82w5FET+aCFocFL+x4kuhYDDM3jNz7xJuEcOpT7XTeARP1iXdeCUMyT/b7Pef8cpwCjCgv5y+ccPV9U1yvjUjm5sEEB7nXO+fBJY5ryfx8ihqpuwZLWihPm8m8jDb6Yup2LjBsbJvL+b3Fw+Hj75sD6oLuV3iEtDfvE55QpY+/btwn7GNU5mn3xf1GqfFKQeXzky7P8VZC6vLr+5bdk7L3M7qYGooWWmDTcaHMtfufN2WveqSCbOJgrAUEd66VtJdCqtjdfx9VHmeuo6yW5UP3WhhN5kUIKcnogsw8fD/W3TEk+TH+oZSK4yPs8NbS/wFQwFx8SbRtSwAAAABJRU5ErkJggg=="/>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="78" height="78" viewBox="0 0 78 78">
+<defs><clipPath id="c"><circle cx="39.0" cy="39.0" r="36.0"/></clipPath></defs>
+<circle cx="39.0" cy="39.0" r="36.0" fill="#FFF3E0"/>
+<g clip-path="url(#c)"><svg x="7.0" y="13.0" width="64" height="56" viewBox="24 26 152 128">
+<circle cx="56" cy="50" r="20" fill="#F29A4A" stroke="#4A3222" stroke-width="4"/><circle cx="56" cy="52" r="10" fill="#FFF3E0"/>
+<circle cx="144" cy="50" r="20" fill="#F29A4A" stroke="#4A3222" stroke-width="4"/><circle cx="144" cy="52" r="10" fill="#FFF3E0"/>
+<ellipse cx="100" cy="92" rx="68" ry="56" fill="#F29A4A" stroke="#4A3222" stroke-width="4"/>
+<path d="M100 38 v14 M84 42 l4 11 M116 42 l-4 11" stroke="#4A3222" stroke-width="5" stroke-linecap="round" fill="none"/>
+<ellipse cx="100" cy="110" rx="28" ry="19" fill="#FFF3E0"/>
+<circle cx="76" cy="88" r="8" fill="#4A3222"/><circle cx="124" cy="88" r="8" fill="#4A3222"/>
+<ellipse cx="100" cy="102" rx="8" ry="6" fill="#4A3222"/>
+</svg></g>
+<circle cx="39.0" cy="39.0" r="36.0" fill="none" stroke="#4A3222" stroke-width="3"/>
 </svg>
