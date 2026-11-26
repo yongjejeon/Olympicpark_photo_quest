@@ -10,13 +10,26 @@ import GamePanel from './GamePanel.jsx'
 export default function GameModal({ label, onClose, className = '', children }) {
   const panelRef = useRef(null)
   const closeRef = useRef(onClose)
-  closeRef.current = onClose
+  useEffect(() => { closeRef.current = onClose }, [onClose])
 
   // 열릴 때 한 번만: 팝업에 포커스, Esc로 닫기, 뒤 화면 스크롤 막기. 닫히면 원래 포커스로
   useEffect(() => {
     const previous = document.activeElement
-    panelRef.current?.focus()
-    const onKey = (e) => { if (e.key === 'Escape') closeRef.current?.() }
+    const panel = panelRef.current
+    panel.focus()
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeRef.current?.()
+      if (e.key !== 'Tab') return
+      const controls = panel.querySelectorAll('button:enabled, a[href], input:enabled, select:enabled, textarea:enabled, [tabindex="0"]')
+      const first = controls[0] ?? panel
+      const last = controls[controls.length - 1] ?? panel
+      const active = document.activeElement
+      if (e.shiftKey ? active === first || active === panel : active === last) {
+        e.preventDefault()
+        const next = e.shiftKey ? last : first
+        next.focus()
+      }
+    }
     document.addEventListener('keydown', onKey)
     const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'   // 뒤 화면이 스크롤되지 않게

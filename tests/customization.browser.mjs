@@ -66,6 +66,11 @@ async function clickText(label) {
     await evaluate(`[...document.querySelectorAll('button')].find(button => button.innerText.trim() === ${JSON.stringify(label)}).click()`)
 }
 
+async function pressKey(key, modifiers = 0) {
+    await command('Input.dispatchKeyEvent', { type: 'keyDown', key, modifiers })
+    await command('Input.dispatchKeyEvent', { type: 'keyUp', key, modifiers })
+}
+
 async function shopIds() {
     return evaluate('[...document.querySelectorAll("main ul button")].map(button => button.dataset.itemId)')
 }
@@ -83,7 +88,31 @@ async function buyItem(id, price) {
     await click(selector)
     await waitText(price + '코인으로 구매')
     await clickText(price + '코인으로 구매')
+    await waitText('구매할까요?')
+    await clickText('구매하기')
     await waitFor(() => evaluate(`location.pathname === '/shop' && document.querySelector(${JSON.stringify(selector)})?.disabled`), id + ' 구매 실패')
+}
+
+// 목록으로 돌아온 뒤 화면에 그려진 잔액을 프레임 단위로 읽는다.
+async function confirmAndReadBalances(finalBalance) {
+    return evaluate(`(async () => {
+        const confirm = [...document.querySelectorAll('[role="dialog"] button')].find(button => button.textContent === '구매하기')
+        confirm.click()
+        confirm.click()
+        const balances = []
+        const deadline = performance.now() + 4000
+        while (performance.now() < deadline) {
+            await new Promise(requestAnimationFrame)
+            if (location.pathname !== '/shop') continue
+            const amount = document.querySelector('header a[href="/coins"] .tabular-nums')
+            if (!amount) continue
+            const box = amount.getBoundingClientRect()
+            if (box.top < 0 || box.bottom > innerHeight) continue
+            balances.push(Number(amount.textContent.replaceAll(',', '')))
+            if (balances.at(-1) === ${finalBalance}) break
+        }
+        return balances
+    })()`)
 }
 
 try {
@@ -273,6 +302,57 @@ try {
     await command('Page.navigate', { url: origin + '/shop/unknown-item' })
     await waitFor(() => evaluate(`performance.timeOrigin !== ${beforeUnknown} && location.pathname === "/shop" && Boolean(document.querySelector("main ul"))`), '알 수 없는 상품의 목록 복귀 실패')
     console.log('PASS: 직접 연 상세에서 중복 구매 방지·미리보기 후 착장 보존, 없는 상품의 목록 복귀')
+
+    // 남은 25코인에 75코인을 더해 100 → 70 구매를 확인한다.
+    await evaluate(`import('/src/lib/coins.js').then(m => m.earnMissionCoins({missionId:'checkout', score:75, label:'테스트'}))`)
+    await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] })
+    await command('Emulation.setDeviceMetricsOverride', { width: 360, height: 640, deviceScaleFactor: 1, mobile: true })
+    await evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
+    await click('button[data-item-id="straw-hat"]')
+    await waitText('구매하면 70코인이 남아요.')
+    const walletBefore = await evaluate('localStorage.getItem("photoquest.coins")')
+    await clickText('30코인으로 구매')
+    await waitText('구매할까요?')
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('[role="dialog"] dt, [role="dialog"] dd')].map(e => e.textContent)`),
+        ['밀짚모자', '30코인', '구매 후 남는 코인', '70코인'])
+    await pressKey('Tab', 8)
+    assert.equal(await evaluate('document.activeElement.textContent'), '구매하기')
+    await pressKey('Tab')
+    assert.equal(await evaluate('document.activeElement.textContent'), '취소')
+    await pressKey('Escape')
+    assert.equal(await evaluate('document.querySelector(\'[role="dialog"]\') === null'), true)
+    await clickText('30코인으로 구매')
+    await clickText('취소')
+    assert.equal(await evaluate('location.pathname'), '/shop/straw-hat')
+    assert.equal(await evaluate('localStorage.getItem("photoquest.coins")'), walletBefore)
+    await clickText('30코인으로 구매')
+    await evaluate(`(() => {
+        const write = Storage.prototype.setItem
+        Storage.prototype.setItem = function(key, value) {
+            if (key !== 'photoquest.coins') return write.call(this, key, value)
+            Storage.prototype.setItem = write
+            throw new Error('테스트용 저장 실패')
+        }
+    })()`)
+    await clickText('구매하기')
+    await waitText('코인을 저장하지 못했어요.')
+    assert.equal(await evaluate('localStorage.getItem("photoquest.coins")'), walletBefore)
+
+    await clickText('30코인으로 구매')
+    const balances = await confirmAndReadBalances(70)
+    assert.ok(balances.some(n => n > 70 && n < 100), '목록에서 차감 애니메이션이 보이지 않음')
+    assert.equal(balances.at(-1), 70)
+    assert.equal(await evaluate(`document.querySelector('button[data-item-id="straw-hat"]').disabled`), true)
+    assert.equal(await evaluate(`import('/src/lib/coins.js').then(m => m.getCoinHistory().filter(e => e.itemId === 'straw-hat').length)`), 1)
+
+    await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+    await clickText('공원 장식')
+    await click('button[data-item-id="flower-bed"]')
+    await clickText('20코인으로 구매')
+    const reducedBalances = await confirmAndReadBalances(50)
+    assert.deepEqual([...new Set(reducedBalances)], [50])
+    assert.equal(await evaluate(`import('/src/lib/coins.js').then(m => m.getCoins())`), 50)
+    console.log('PASS: 구매 확인·취소·저장 실패·중복 클릭, 목록에서 코인 차감 애니메이션 및 동작 줄이기')
 } finally {
     socket?.close()
     if (chrome && chrome.exitCode === null) {
