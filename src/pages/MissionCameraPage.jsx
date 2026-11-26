@@ -13,7 +13,7 @@ import { pickNextMission } from '../lib/missionSelection.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
 import { relockPortrait, unlockOrientation } from '../lib/orientation.js'
 import { captureVideoFrame, resizePhoto } from '../lib/photo.js'
-import { saveDiary } from '../lib/records.js'
+import { getDiaryMissionIds, saveDiary } from '../lib/records.js'
 import { useMissionCamera } from '../lib/useMissionCamera.js'
 
 // E. 미션 카메라 + 판정 중 (#23, docs/ui-design.md 4.5·4.6, Figma '미션 카메라 / 예시 촬영')
@@ -80,8 +80,13 @@ export default function MissionCameraPage() {
     try {
       const result = await judgeShot({ mission, file, deps: DEPS })
       setMissionResult(result)
-      // 성공하면 바로 다음 미션으로 바꿔 둔다 (다른 구역). 결과 화면은 방금 찍은 미션을 result.missionId로 보여준다
-      if (result.passed) saveCurrentMission(pickNextMission(missions, mission) ?? mission)
+      // 성공하면 바로 다음 미션으로 바꿔 둔다 (다른 구역, 아직 찾지 않은 미션). 결과 화면은 방금 찍은 미션을 result.missionId로 보여준다.
+      // 모두 찾았으면 그대로 두고, 홈·사진 미션 화면이 '모든 장소를 찾았어요'로 바꾼다
+      if (result.passed) {
+        const found = new Set(await getDiaryMissionIds().catch(() => [mission.id]))
+        found.add(mission.id)
+        saveCurrentMission(pickNextMission(missions, mission, Math.random, found) ?? mission)
+      }
       navigate('/game/result', { replace: true })
     } catch (error) {
       setJudging({ file, previewUrl, error: error?.message || '사진을 처리하지 못했어요' })

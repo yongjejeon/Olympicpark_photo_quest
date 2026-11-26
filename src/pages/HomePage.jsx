@@ -12,7 +12,7 @@ import { loadCurrentMission, saveCurrentMission } from '../lib/missionFlow.js'
 import { lockPortrait } from '../lib/orientation.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
 import { isPlayableMission, pickNextMission } from '../lib/missionSelection.js'
-import { getSuccessCount } from '../lib/records.js'
+import { useFoundMissionIds, useSkipFoundMission } from '../lib/useFoundMissions.js'
 
 // 전체 장소 수 = 게임에 쓸 수 있는 확정 미션 수 (지금 179, 2026-11-26 8장 제외, docs/ui-design.md 9장)
 const TOTAL_PLACES = missions.filter(isPlayableMission).length
@@ -57,18 +57,13 @@ function TodayMissionCard({ mission }) {
 // C. 게임 홈 (#36, docs/ui-design.md 4.3, Figma '게임 홈')
 export default function HomePage() {
   // 사진 미션(/game)과 같은 미션. 저장된 게 없으면 여기서 골라 저장 → 사진 미션에서도 같은 사진이 나온다
-  const [mission] = useState(() => loadCurrentMission(missions) ?? pickNextMission(missions))
-  const [found, setFound] = useState(0)
+  const [mission, setMission] = useState(() => loadCurrentMission(missions) ?? pickNextMission(missions))
+  // 찾은 미션(사진일기): 내 장소 수 + 이미 찾은 미션은 오늘의 미션으로 내지 않는다 (사진 단위)
+  const foundIds = useFoundMissionIds()
+  const found = foundIds?.size ?? 0   // 마이페이지와 같은 값 (getSuccessCount)
 
   useEffect(() => { saveCurrentMission(mission) }, [mission])
-
-  useEffect(() => {
-    let alive = true
-    getSuccessCount()
-      .then((count) => { if (alive) setFound(count) })
-      .catch(() => {})   // 저장소를 못 쓰면 0으로 둔다
-    return () => { alive = false }
-  }, [])
+  useSkipFoundMission(missions, mission, foundIds, setMission)
 
   return (
     <ParkScreen className="flex flex-col">

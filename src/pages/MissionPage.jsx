@@ -15,6 +15,7 @@ import { wakeJudge } from '../lib/api.js'
 import { loadCurrentMission, missionHint, saveCurrentMission } from '../lib/missionFlow.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
 import { pickNextMission } from '../lib/missionSelection.js'
+import { useFoundMissionIds, useSkipFoundMission } from '../lib/useFoundMissions.js'
 
 // D. 사진 미션 / 장소 찾기 (#23, docs/ui-design.md 4.4, Figma '사진 미션 / 장소 찾기')
 export default function MissionPage() {
@@ -25,11 +26,14 @@ export default function MissionPage() {
   // 판정 서버가 잠들어 있으면 장소를 찾는 동안 미리 깨워 둔다
   useEffect(() => { wakeJudge() }, [])
   useEffect(() => { saveCurrentMission(mission) }, [mission])
+  // 이미 찾은 미션(사진일기)은 다시 내지 않는다 (사진 단위)
+  const found = useFoundMissionIds()
+  useSkipFoundMission(missions, mission, found, setMission)
 
-  const hasNext = Boolean(pickNextMission(missions, mission))
+  const hasNext = Boolean(pickNextMission(missions, mission, Math.random, found ?? new Set()))
 
   function showOtherPhoto() {
-    const next = pickNextMission(missions, mission)
+    const next = pickNextMission(missions, mission, Math.random, found ?? new Set())
     if (!next) return
     setMission(next)
     setHintOpen(false)
@@ -38,7 +42,11 @@ export default function MissionPage() {
   if (!mission) {
     return (
       <ParkScreen>
-        <GamePanel className="text-center text-sm text-moss">지금 고를 수 있는 미션 사진이 없어요.</GamePanel>
+        <GamePanel className="space-y-3 text-center">
+          <p className="font-jua text-2xl">모든 장소를 찾았어요!</p>
+          <p className="text-sm text-moss">사진일기에서 찾은 장소를 다시 볼 수 있어요.</p>
+          <GameButton to="/diary">사진일기 보기</GameButton>
+        </GamePanel>
       </ParkScreen>
     )
   }

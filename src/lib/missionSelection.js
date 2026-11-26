@@ -21,13 +21,19 @@ export function restoreMission(missions, missionId) {
 
 /**
  * 확정된 미션 중에서 다음 사진을 고른다.
- * 이전 구역이 지정되면 해당 구역은 반드시 제외한다.
+ * - 이미 찾은 미션(사진일기에 있는 미션, found)과 지금 미션은 고르지 않는다 (사진 단위, 2026-11-26)
+ * - 이전 미션과 다른 구역에서 고른다. 다른 구역에 남은 미션이 없을 때만 같은 구역에서 고른다
+ * - 남은 미션이 없으면 (모두 찾음) null
+ * @param {Set<string>} [found]  찾은 미션 id
  */
-export function pickNextMission(missions, previousMission = null, random = Math.random) {
-    const available = missions.filter((mission) => (
+export function pickNextMission(missions, previousMission = null, random = Math.random, found = new Set()) {
+    const left = missions.filter((mission) => (
         isPlayableMission(mission)
-        && (!previousMission || mission.zone !== previousMission.zone)
+        && !found.has(mission.id)
+        && mission.id !== previousMission?.id
     ))
+    const otherZones = previousMission ? left.filter((mission) => mission.zone !== previousMission.zone) : left
+    const available = otherZones.length > 0 ? otherZones : left
 
     if (available.length === 0) return null
 
