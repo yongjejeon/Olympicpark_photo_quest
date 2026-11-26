@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { DEFAULT_PLACEMENT, chooseBackground, equipItem, normalizeCustomization, placeLandmark, saveCustomization } from '../../lib/customization.js'
 import { useOwnedItems, useSavedCustomization } from '../../lib/useCustomization.js'
-import { placementAt, useLandmarkDrag } from '../../lib/useLandmarkDrag.js'
+import { useLandmarkDrag } from '../../lib/useLandmarkDrag.js'
 import CoinChip from './CoinChip.jsx'
 import DecorationTray from './DecorationTray.jsx'
 import ExplorerChip from './ExplorerChip.jsx'
@@ -86,12 +86,7 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
             </div>
             <HomeDecorations stageRef={stageRef} items={items} character={state.character} home={home}
                 editing={editing} canMove={canMove} selectedId={preview ? preview.id : selectedId}
-                onSelect={selectItem} onPlace={changePlacement} onDragStart={drag.start} onResizeStart={drag.startResize}
-                onParkClick={(event) => {
-                    if (!canMove || !state.home[selectedId] || event.target !== event.currentTarget) return
-                    const rect = event.currentTarget.getBoundingClientRect()
-                    changePlacement(selectedId, placementAt(rect, event.clientX, event.clientY, state.home[selectedId].scale))
-                }} />
+                onSelect={selectItem} onPlace={changePlacement} onDragStart={drag.start} onResizeStart={drag.startResize} />
             <div className="relative z-10 h-[156px] shrink-0">
                 {editing ? (
                     <DecorationTray tab={tab} items={items} state={{ ...state, home }} selectedId={selectedId}

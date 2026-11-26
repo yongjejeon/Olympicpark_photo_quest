@@ -33,7 +33,7 @@ function ResizeHandles({ item, placement, stageRef, onStart, onPlace }) {
 
 // 홈과 꾸미기가 함께 쓰는 장면. 호야와 장식의 좌표계는 탭을 바꿔도 같다.
 export default function HomeDecorations({ stageRef, items, character, home, editing, canMove,
-    selectedId, onSelect, onPlace, onDragStart, onResizeStart, onParkClick }) {
+    selectedId, onSelect, onPlace, onDragStart, onResizeStart }) {
     const hoyaRef = useRef(null)
     const speechRef = useRef(null)
     const [park, setPark] = useState({ width: 0, height: 0, feetY: 0 })
@@ -52,7 +52,7 @@ export default function HomeDecorations({ stageRef, items, character, home, edit
     const overlayDepth = Math.ceil(park.height) + 1
 
     return (
-        <div ref={stageRef} role="group" aria-label="내 공원" onClick={onParkClick}
+        <div ref={stageRef} role="group" aria-label="내 공원"
             className="relative isolate min-h-[190px] flex-1 select-none overflow-clip [overflow-clip-margin:8px]">
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-[clamp(8px,1.9dvh,16px)]">
                 <p ref={speechRef} aria-hidden={editing} style={{ zIndex: overlayDepth }}

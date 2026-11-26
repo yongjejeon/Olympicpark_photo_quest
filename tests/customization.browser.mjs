@@ -302,6 +302,7 @@ try {
         !document.querySelector('${stage}').innerText.includes('탐험해볼까?') &&
         Boolean(document.querySelector('header a[href="/me"]').closest('[inert]'))`))
     const bridge = '[data-landmark="lake-bridge"]'
+    const moveBridge = 'button[aria-label="호수 다리 이동"]'
     const bench = '[data-landmark="bench"]'
     await click('button[data-item-id="lake-bridge"]')
     await waitFor(() => evaluate('Boolean(document.querySelector("[data-landmark]"))'), '탭 배치 실패')
@@ -311,10 +312,13 @@ try {
     assert.ok(Math.hypot(benchCenter.x - touchTarget.x, benchCenter.y - touchTarget.y) < 3, '터치 드롭 위치가 다름')
     // 겹친 장식도 보관함에서 다시 선택하면 잡을 수 있다.
     await click('button[data-item-id="lake-bridge"]')
+    await waitFor(() => evaluate(`document.querySelector('${moveBridge}').getAttribute('aria-pressed') === 'true'`), '겹친 호수 다리 선택 실패')
     const bridgeTarget = await point(stage, 0.75, 0.72)
     await dragBetween(await point(bridge), bridgeTarget)
-    const placed = await point(bridge)
-    assert.ok(Math.hypot(placed.x - bridgeTarget.x, placed.y - bridgeTarget.y) < 3, '배치된 장식 이동 실패')
+    await waitFor(async () => {
+        const placed = await point(bridge)
+        return Math.hypot(placed.x - bridgeTarget.x, placed.y - bridgeTarget.y) < 3
+    }, '배치된 장식 이동 실패')
     const width = () => evaluate(`document.querySelector('${bridge}').getBoundingClientRect().width`)
     const initialWidth = await width()
     assert.equal(await evaluate('document.querySelectorAll("main input[type=range]").length'), 0)
@@ -382,8 +386,8 @@ try {
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('[data-equipped]')].map(el => el.dataset.equipped)`), ['explorer-hat'])
     await clickText('공원 장식')
     await command('Emulation.setTouchEmulationEnabled', { enabled: true })
-    const tap = async (selector) => {
-        await command('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [await point(selector)] })
+    const tap = async (selector, x = 0.5, y = 0.5) => {
+        await command('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [await point(selector, x, y)] })
         await command('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     }
     await tap(trigger)
@@ -507,8 +511,20 @@ try {
         assert.equal(bounds.overflow, false, width + 'px 가로 넘침')
         assert.ok(bounds.parkEnd <= bounds.trayTop + 1 && bounds.trayEnd <= bounds.navTop, width + 'px 배치 영역 또는 보관함 가려짐')
     }
-    await click('button[aria-label="호수 다리 이동"]')
-    await evaluate('document.querySelector(\'button[aria-label="호수 다리 이동"]\').focus()')
+    await click(moveBridge)
+    const bridgePosition = await point(bridge)
+    const emptySpot = await point(stage, 0.1, 0.1)
+    assert.ok(await evaluate(`document.elementFromPoint(${emptySpot.x}, ${emptySpot.y}) === document.querySelector('${stage}')`))
+    for (const type of ['mousePressed', 'mouseReleased']) {
+        await command('Input.dispatchMouseEvent', { type, ...emptySpot, button: 'left', clickCount: 1 })
+    }
+    assert.deepEqual(await point(bridge), bridgePosition, '빈 곳을 클릭하면 선택한 장식이 움직임')
+    await command('Emulation.setTouchEmulationEnabled', { enabled: true })
+    await tap(stage, 0.1, 0.1)
+    await command('Emulation.setTouchEmulationEnabled', { enabled: false })
+    assert.deepEqual(await point(bridge), bridgePosition, '빈 곳을 터치하면 선택한 장식이 움직임')
+    assert.ok(await evaluate('document.querySelector("header details + button").disabled'), '빈 곳을 눌렀을 때 저장할 변경이 생김')
+    await evaluate(`document.querySelector('${moveBridge}').focus()`)
     await pressKey('ArrowLeft')
     const unsavedX = await evaluate(`document.querySelector('${bridge}').style.left`)
     console.log('PASS: 작은 화면과 큰 화면에서 공원·보관함·탭바가 겹치지 않음')
