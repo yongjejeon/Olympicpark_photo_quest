@@ -28,7 +28,8 @@ function GuideFrame() {
   // 구도 맞추기 테두리 (Figma 240 × 187, 흰 4px 모서리)
   const corner = 'absolute h-8 w-8 border-white'
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[42%] h-[187px] w-[240px] -translate-x-1/2 -translate-y-1/2 phone-landscape:left-[calc((100%-168px)/2)] phone-landscape:top-1/2">
+    // 카메라 화면 칸의 가운데 (칸 안에 있어서 가로·세로 모두 같은 자리)
+    <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[min(187px,60%)] w-[min(240px,77%)] -translate-x-1/2 -translate-y-1/2">
       <span className={`${corner} left-0 top-0 rounded-tl-lg border-l-4 border-t-4`} />
       <span className={`${corner} right-0 top-0 rounded-tr-lg border-r-4 border-t-4`} />
       <span className={`${corner} bottom-0 left-0 rounded-bl-lg border-b-4 border-l-4`} />
@@ -126,18 +127,23 @@ export default function MissionCameraPage() {
 
   return (
     <div className="relative min-h-dvh overflow-hidden bg-[#173e32] text-white phone-landscape:fixed phone-landscape:inset-0 phone-landscape:z-40 phone-landscape:overflow-y-auto">
-      {/* 앱 안 카메라 화면 (fallback이면 숨김). video는 처음부터 있어야 카메라를 연결할 수 있다 */}
-      <video
-        ref={camera.videoRef}
-        playsInline
-        muted
-        autoPlay
-        aria-label="카메라 화면"
-        className={`absolute inset-0 h-full w-full object-cover ${camera.status === 'live' ? '' : 'invisible'}`}
-      />
-      {camera.status === 'live' && <GuideFrame />}
+      {/* 앱 안 카메라 화면 (fallback이면 숨김). video는 처음부터 있어야 카메라를 연결할 수 있다.
+          보이는 것 = 찍히는 것: 찍기 판에 가리지 않는 칸에만 두고(세로: 위 칩 줄과 아래 판 사이, 가로: 오른쪽 판 왼쪽),
+          잘라서 꽉 채우지 않고(object-contain) 카메라 화면 전체를 보여준다. 찍으면 이 전체가 그대로 저장된다.
+          화면과 비율이 다르면 옆이나 위아래에 어두운 띠가 생긴다 */}
+      <div className="absolute inset-x-0 bottom-[222px] top-[72px] phone-landscape:bottom-0 phone-landscape:right-[168px] phone-landscape:top-0">
+        <video
+          ref={camera.videoRef}
+          playsInline
+          muted
+          autoPlay
+          aria-label="카메라 화면"
+          className={`h-full w-full object-contain ${camera.status === 'live' ? '' : 'invisible'}`}
+        />
+        {camera.status === 'live' && <GuideFrame />}
+      </div>
 
-      <div className="relative z-10 flex items-start justify-between gap-3 px-[14px] pt-[19px] phone-landscape:mr-[168px] phone-landscape:pt-3">
+      <div className="relative z-20 flex items-start justify-between gap-3 px-[14px] pt-[19px] phone-landscape:mr-[168px] phone-landscape:pt-3">
         <BackChip to="/game">미션으로</BackChip>
         {camera.status !== 'fallback' && <OriginalThumb src={originalSrc} big={bigThumb} onToggle={() => setBigThumb((v) => !v)} />}
       </div>
@@ -151,11 +157,20 @@ export default function MissionCameraPage() {
 
       {camera.status === 'fallback' ? (
         // 기본 카메라 앱 위에는 원본을 겹칠 수 없다 → 찍기 전에 원본을 크게 보여준다
-        <div className="relative z-10 px-5 pb-10 pt-6 phone-landscape:mx-auto phone-landscape:max-w-xl">
-          {camera.reason && <p className="mb-3 rounded-xl bg-white/10 px-4 py-3 text-sm leading-6">{camera.reason} 휴대폰 카메라로 찍어 주세요.</p>}
-          <img src={originalSrc} alt="원본 사진" className="w-full rounded-2xl border-2 border-line bg-mint object-contain phone-landscape:max-h-[60vh]" />
-          <p className="mt-4 text-center font-jua text-xl leading-snug">원본을 잘 보고,<br />같은 자리에서 같은 방향으로 찍어 주세요</p>
-          <GameButton onClick={() => fileInputRef.current?.click()} className="mt-5">📷 카메라 열기</GameButton>
+        // 세로: 위에서 아래로 (안내 → 원본 → 문구 → 버튼).
+        // 가로: 왼쪽에 원본을 화면 높이에 맞춰 크게, 오른쪽에 앱 안 카메라의 찍기 판과 같은 폭의 판 (문구 + 버튼). 스크롤 없이 한 화면
+        <div className="relative z-10 px-5 pb-10 pt-6 phone-landscape:absolute phone-landscape:inset-0 phone-landscape:flex phone-landscape:p-0">
+          <div className="phone-landscape:flex phone-landscape:min-w-0 phone-landscape:flex-1 phone-landscape:flex-col phone-landscape:gap-2 phone-landscape:pb-3 phone-landscape:pl-[max(16px,env(safe-area-inset-left))] phone-landscape:pr-4 phone-landscape:pt-[64px]">
+            {camera.reason && <p className="mb-3 rounded-xl bg-white/10 px-4 py-3 text-sm leading-6 phone-landscape:mb-0 phone-landscape:py-1.5 phone-landscape:text-xs phone-landscape:leading-5">{camera.reason} 휴대폰 카메라로 찍어 주세요.</p>}
+            <div className="phone-landscape:flex phone-landscape:min-h-0 phone-landscape:flex-1 phone-landscape:items-center phone-landscape:justify-center">
+              {/* 테두리가 사진에 딱 맞게 (폭을 고정하면 가로 화면에서 높이 제한 때문에 양옆이 비어 바탕색이 보였다) */}
+              <img src={originalSrc} alt="원본 사진" className="mx-auto block h-auto max-w-full rounded-2xl border-2 border-line phone-landscape:max-h-full phone-landscape:w-auto" />
+            </div>
+          </div>
+          <div className={`phone-landscape:flex phone-landscape:shrink-0 phone-landscape:flex-col phone-landscape:justify-center phone-landscape:bg-park-shade phone-landscape:px-3 phone-landscape:pr-[max(12px,env(safe-area-inset-right))] ${SIDE_PANEL}`}>
+            <p className="mt-4 text-center font-jua text-xl leading-snug phone-landscape:mt-0 phone-landscape:text-[17px]">원본을 잘 보고,<br />같은 자리에서 같은 방향으로 찍어 주세요</p>
+            <GameButton onClick={() => fileInputRef.current?.click()} className="mt-5 phone-landscape:mt-4 phone-landscape:whitespace-nowrap phone-landscape:px-2 phone-landscape:text-[16px]">📷 카메라 열기</GameButton>
+          </div>
           {phoneCameraInput}
         </div>
       ) : (
