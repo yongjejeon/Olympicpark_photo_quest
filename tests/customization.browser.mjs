@@ -75,6 +75,16 @@ async function shopIds() {
     return evaluate('[...document.querySelectorAll("main ul button")].map(button => button.dataset.itemId)')
 }
 
+async function checkDetailPreview(selector) {
+    const layout = await evaluate(`(() => {
+        const heading = document.querySelector('main h1')
+        const preview = heading.nextElementSibling
+        const gap = preview.getBoundingClientRect().top - heading.getBoundingClientRect().bottom
+        return [heading.textContent, Boolean(preview.querySelector(${JSON.stringify(selector)})), Math.round(gap)]
+    })()`)
+    assert.deepEqual(layout, ['꾸미기 상점', true, 12], '상세 제목 바로 아래에 미리보기가 보여야 합니다.')
+}
+
 async function checkShopArt() {
     await waitFor(() => evaluate(`[...document.querySelectorAll('main ul button')].every(button => {
         const images = button.firstElementChild.querySelectorAll('img')
@@ -169,7 +179,7 @@ try {
     await clickText('전체')
     await click('button[data-item-id="straw-hat"]')
     await waitText('입어보는 중')
-    assert.equal(await evaluate('document.querySelector("main h1").textContent'), '밀짚모자')
+    await checkDetailPreview('[data-equipped="straw-hat"]')
     assert.ok(await evaluate('Boolean(document.querySelector(\'nav a[href="/shop"][aria-current="page"]\'))'))
     await waitText('30코인이 더 필요해요.')
     await click('main a[href="/game"]')
@@ -188,9 +198,9 @@ try {
     const previousLoad = await evaluate('performance.timeOrigin')
     await command('Page.reload')
     await waitFor(() => evaluate(`performance.timeOrigin !== ${previousLoad}`), '상품 상세 새로고침 실패')
-    await waitText('지금 입은 옷에 같이 입혀 봤어요.')
+    await waitText('입어보는 중')
     await clickText('목록으로')
-    await waitText('꾸미기 상점')
+    await waitText('호야 꾸미기')
     assert.deepEqual(await shopIds(), ['straw-hat', 'knit-hat', 'explorer-hat'])
     assert.equal(await evaluate('document.querySelector(\'button[data-item-id="straw-hat"]\').disabled'), false)
     await clickText('전체')
@@ -206,7 +216,7 @@ try {
     await click('button[data-item-id="peace-gate"]')
     await waitText('평화의문 미니어처')
     await waitText('양쪽 날개를 펼친 평화의문 장식이에요.')
-    assert.ok(await evaluate('Boolean(document.querySelector(\'[role="img"][aria-label="평화의문 배치 미리보기"]\'))'))
+    await checkDetailPreview('[role="img"][aria-label="평화의문 배치 미리보기"]')
     await clickText('목록으로')
     await waitFor(() => evaluate('location.pathname === "/shop"'), '장식 목록 복귀 실패')
     assert.deepEqual(await shopIds(), landmarkOrder)
@@ -290,7 +300,7 @@ try {
     assert.deepEqual(await evaluate('[...document.querySelectorAll("[data-equipped]")].map(img => img.dataset.equipped)'), ['explorer-vest', 'explorer-hat', 'rose-pin'])
     assert.equal(await evaluate('document.querySelector("main section button:disabled").textContent'), '보유 중')
     await clickText('상점으로')
-    await waitText('꾸미기 상점')
+    await waitText('호야 꾸미기')
     assert.equal(await evaluate('location.pathname'), '/shop')
     assert.deepEqual(await evaluate('JSON.parse(localStorage.getItem("photoquest.customization"))'), saved)
     await command('Page.navigate', { url: origin + '/shop/lake-bridge' })
