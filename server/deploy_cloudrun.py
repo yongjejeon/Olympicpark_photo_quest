@@ -44,6 +44,7 @@ FILES = {
     "server/app.py": SERVER / "app.py",
     "server/judge_core.py": SERVER / "judge_core.py",
     "server/shared_photos.py": SERVER / "shared_photos.py",
+    "server/field_test_photos.py": SERVER / "field_test_photos.py",
     "server/requirements.txt": SERVER / "requirements.txt",
     "server/data/references.npz": SERVER / "data" / "references.npz",
     "data/missions.json": SERVER.parent / "data" / "missions.json",

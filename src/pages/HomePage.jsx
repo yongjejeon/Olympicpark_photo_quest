@@ -85,7 +85,14 @@ export default function HomePage() {
         <SpeechBubble>오늘은 어디를 탐험해볼까?</SpeechBubble>
         {/* 호야 (보이는 크기 168, docs/ui-figma.md 7장): 발을 축으로 좌우로 갸웃갸웃 (#56: 위아래로 움직이면 떠오르는 것처럼 보여서). 그림자는 그대로.
             HomeDecorations가 꾸미기에서 저장한 옷·모자를 입힌 호야와 공원 장식을 함께 그린다 (#39) */}
-        <HomeDecorations />
+        <div className="relative w-full">
+          <HomeDecorations />
+          {/* TEST: 판정 시험 사진 모으기 (docs/judge-season-test.md). 시험이 끝나면 지운다. 오른쪽 장식 칸 두 개 사이 */}
+          <Link to="/field-test"
+            className="absolute right-[2%] top-1/2 z-20 -translate-y-1/2 rounded-full border-2 border-line bg-white px-3 py-1.5 font-num text-sm font-extrabold tracking-wider shadow-game active:translate-y-[calc(-50%+3px)] active:shadow-none">
+            TEST
+          </Link>
+        </div>
       </div>
 
       <div className="relative space-y-4">
