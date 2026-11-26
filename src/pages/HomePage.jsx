@@ -37,7 +37,7 @@ function PlaceCount({ found }) {
 /** 호야 위 말풍선 (아래로 꼬리). 들어올 때 꼬리 쪽에서 톡 튀어나온다 */
 function SpeechBubble({ children }) {
   return (
-    <p className="relative origin-bottom rounded-game border-2 border-line bg-white px-4 py-2 font-jua text-[18px] leading-tight shadow-game motion-safe:animate-pop-in" style={{ animationDelay: '250ms' }}>
+    <p className="relative origin-bottom rounded-game border-2 border-line bg-white px-5 py-2.5 font-jua text-[24px] leading-tight shadow-game motion-safe:animate-pop-in" style={{ animationDelay: '250ms' }}>
       {children}
       <span
         aria-hidden="true"
@@ -99,12 +99,12 @@ export default function HomePage() {
 
       <div className="relative flex flex-1 flex-col items-center justify-center gap-4 py-4">
         <SpeechBubble>오늘은 어디를 탐험해볼까?</SpeechBubble>
-        {/* 호야 (보이는 크기 168, docs/ui-figma.md 7장): 둥실둥실 + 발밑 그림자가 같은 박자로 작아졌다 커진다.
+        {/* 호야 (보이는 크기 168, docs/ui-figma.md 7장): 발을 축으로 좌우로 갸웃갸웃 (#56: 위아래로 움직이면 떠오르는 것처럼 보여서). 그림자는 그대로.
             HomeDecorations가 착용 아이템·장식 자리를 둘레에 함께 그린다 (#39) */}
         <HomeDecorations>
           <div className="relative flex flex-col items-center">
-            <img src={hoya} alt="" aria-hidden="true" width={168} draggable={false} className="relative z-10 h-auto w-[168px] select-none motion-safe:animate-float" />
-            <span aria-hidden="true" className="-mt-3 h-3 w-[110px] rounded-[50%] bg-shade opacity-30 motion-safe:animate-float-shadow" />
+            <img src={hoya} alt="" aria-hidden="true" width={168} draggable={false} className="relative z-10 h-auto w-[168px] origin-bottom select-none motion-safe:animate-sway" />
+            <span aria-hidden="true" className="-mt-3 h-3 w-[110px] rounded-[50%] bg-shade opacity-30" />
           </div>
         </HomeDecorations>
       </div>
