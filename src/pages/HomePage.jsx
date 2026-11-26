@@ -8,6 +8,7 @@ import HomeDecorations from '../components/game/HomeDecorations.jsx'
 import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
 import PlaceCount from '../components/game/PlaceCount.jsx'
+import { TITLE_LOADING, explorerTitle } from '../lib/explorerTitle.js'
 import { loadCurrentMission, saveCurrentMission } from '../lib/missionFlow.js'
 import { lockPortrait } from '../lib/orientation.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
@@ -68,7 +69,8 @@ export default function HomePage() {
   return (
     <ParkScreen className="flex flex-col">
       <div className="relative flex items-start justify-between gap-2">
-        <ExplorerChip to="/me" />
+        {/* 칭호: 찾은 장소 수에 따라 (#88). 불러오기 전에는 비워 둔다 (낮은 칭호가 깜빡이지 않게) */}
+        <ExplorerChip to="/me" title={foundIds ? explorerTitle(found) : TITLE_LOADING} />
         <CoinChip />
       </div>
 
