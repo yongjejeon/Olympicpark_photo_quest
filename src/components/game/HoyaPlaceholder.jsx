@@ -1,6 +1,6 @@
 import hoyaDefault from '../../assets/icons/hoya.svg'
 import hoyaFace from '../../assets/icons/hoyaFace.svg'
-import hoyaBase from '../../assets/images/shop/hoya-base.png'
+import hoyaBase from '../../assets/images/shop/hoya-base.svg?no-inline'
 import hoyaHappy from '../../assets/images/hoya-happy.png'
 import hoyaShooting from '../../assets/images/hoya-photo.svg'   // 찰칵: 카메라를 얼굴 앞에 든 호야 (벡터)
 
@@ -17,7 +17,6 @@ const POSES = {
   face: { width: 34, height: 34, label: '' },            // 탐험가 칩, 탭바, 프로필, 말풍선 옆
 }
 
-// 지금 있는 그림 (Figma에서 내보냄, 해상도가 낮아 최종 그림을 받으면 바꾼다)
 const ART = {
   dressing: hoyaBase,
   default: hoyaDefault,

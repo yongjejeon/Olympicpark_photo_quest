@@ -73,8 +73,9 @@ async function shopIds() {
 async function checkShopArt() {
     await waitFor(() => evaluate(`[...document.querySelectorAll('main ul button')].every(button => {
         const images = button.firstElementChild.querySelectorAll('img')
-        return images.length > 0 && [...images].every(img => img.complete && img.naturalWidth > 0)
-    })`), '상품 그림이 열리지 않음')
+        return images.length > 0 && [...images].every(img => img.complete && img.naturalWidth > 0 &&
+            (img.currentSrc.startsWith('data:image/svg+xml') || new URL(img.currentSrc).pathname.endsWith('.svg')))
+    })`), '상품 또는 착용 호야의 벡터 그림이 열리지 않음')
 }
 
 async function buyItem(id, price) {
@@ -123,7 +124,7 @@ try {
     await click('main a[href="/shop"]')
     await waitText('꾸미기 상점')
     for (const width of [320, 375, 390, 430]) {
-        await command('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true })
+        await command('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 3, mobile: true })
         assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), width + 'px 상점 가로 오버플로')
         assert.equal(await evaluate('getComputedStyle(document.querySelector("main ul")).gridTemplateColumns.split(" ").length'), 3)
     }
@@ -183,7 +184,9 @@ try {
     await buyItem('lake-bridge', 60)
     await buyItem('bench', 20)
     assert.ok(await evaluate('Boolean(document.querySelector(\'a[aria-label="탐험 코인 25개, 내역 보기"]\'))'))
+    const shopLoad = await evaluate('performance.timeOrigin')
     await command('Page.reload')
+    await waitFor(() => evaluate(`performance.timeOrigin !== ${shopLoad}`), '상품 목록 새로고침 실패')
     await waitText('꾸미기 상점')
     await clickText('공원 장식')
     await waitFor(() => evaluate('document.querySelector(\'button[data-item-id="lake-bridge"]\')?.disabled'), '새로고침 후 보유 표시 실패')

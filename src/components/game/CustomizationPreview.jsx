@@ -7,7 +7,7 @@ const slotNames = ['왼쪽 위', '오른쪽 위', '왼쪽 아래', '오른쪽 �
 const slotPositions = ['left-[5%] top-[17%]', 'right-[5%] top-[17%]', 'left-[5%] bottom-[9%]', 'right-[5%] bottom-[9%]']
 const typeNames = { hat: '모자', clothes: '옷', accessory: '소품', landmark: '장식' }
 
-const shopArt = import.meta.glob('../../assets/images/shop/*.png', { eager: true, import: 'default', query: '?no-inline' })
+const shopArt = import.meta.glob('../../assets/images/shop/*.svg', { eager: true, import: 'default', query: '?no-inline' })
 
 function artwork(item) {
     if (item?.image === 'landmark-peace-gate.svg') return peaceGate
