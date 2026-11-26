@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict'
+import { beforeEach, test } from 'node:test'
+import { earnMissionCoins, getCoins, getCoinHistory } from '../src/lib/coins.js'
+import { getOwnedItems, purchaseItem } from '../src/lib/items.js'
+
+const store = new Map()
+Object.defineProperty(globalThis, 'localStorage', {
+  configurable: true,
+  value: {
+    getItem: (key) => store.get(key) ?? null,
+    setItem: (key, value) => store.set(key, value),
+  },
+})
+beforeEach(() => store.clear())
+
+test('가격만큼 코인이 있으면 잔액이 0이 되고 꾸미기 보유 목록에 들어간다', async () => {
+  earnMissionCoins({ missionId: 'm1', score: 30 })
+  assert.deepEqual(await purchaseItem('peace-gate'), { balance: 0 })
+  assert.equal(getCoins(), 0)
+  assert.deepEqual(getOwnedItems().map((item) => item.id), ['peace-gate'])
+  assert.equal(getCoinHistory().find((entry) => entry.type === 'spend').label, '평화의 문')
+})
+
+test('같은 상품을 두 번 동시에 사도 한 번만 차감한다', async () => {
+  earnMissionCoins({ missionId: 'm1', score: 100 })
+  const results = await Promise.allSettled([purchaseItem('bench'), purchaseItem('bench')])
+  assert.equal(results.filter((result) => result.status === 'fulfilled').length, 1)
+  assert.match(results.find((result) => result.status === 'rejected').reason.message, /이미 보유/)
+  assert.equal(getCoins(), 80)
+  assert.equal(getCoinHistory().filter((entry) => entry.type === 'spend').length, 1)
+})
+
+test('코인이 모자라거나 판매 대상이 아니면 잔액과 구매 내역을 보존한다', async () => {
+  earnMissionCoins({ missionId: 'm1', score: 10 })
+  await assert.rejects(purchaseItem('camera'), /30코인이 더 필요/)
+  for (const id of ['rose-pin', 'unknown']) {
+    await assert.rejects(purchaseItem(id), /판매 중인 아이템/)
+  }
+  assert.equal(getCoins(), 10)
+  assert.equal(getCoinHistory().length, 1)
+  assert.deepEqual(getOwnedItems(), [])
+})
