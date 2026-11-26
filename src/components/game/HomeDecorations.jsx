@@ -5,7 +5,6 @@ import { CharacterPreview, ItemArtwork } from './CustomizationPreview.jsx'
 const steps = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }
 const corners = [
     { label: '왼쪽 위', x: -1, y: -1, classes: 'right-full bottom-full translate-x-2.5 translate-y-2.5 items-end justify-end cursor-nwse-resize' },
-    { label: '오른쪽 위', x: 1, y: -1, classes: 'left-full bottom-full -translate-x-2.5 translate-y-2.5 items-end justify-start cursor-nesw-resize' },
     { label: '왼쪽 아래', x: -1, y: 1, classes: 'right-full top-full translate-x-2.5 -translate-y-2.5 items-start justify-end cursor-nesw-resize' },
     { label: '오른쪽 아래', x: 1, y: 1, classes: 'left-full top-full -translate-x-2.5 -translate-y-2.5 items-start justify-start cursor-nwse-resize' },
 ]
@@ -75,7 +74,16 @@ export default function HomeDecorations({ stageRef, items, character, home, edit
                             }}>
                             <ItemArtwork item={item} />
                         </button>
-                        {selected && <ResizeHandles item={item} placement={placement} stageRef={stageRef} onStart={onResizeStart} onPlace={onPlace} />}
+                        {selected && (
+                            <>
+                                <ResizeHandles item={item} placement={placement} stageRef={stageRef} onStart={onResizeStart} onPlace={onPlace} />
+                                <button type="button" aria-label={item.name + ' 배치 해제'} title="공원에서 치우기"
+                                    onClick={() => onPlace(id, null)}
+                                    className="group absolute bottom-full left-full flex size-11 -translate-x-3.5 translate-y-3.5 touch-manipulation cursor-pointer items-end justify-start focus-visible:outline-none">
+                                    <span aria-hidden="true" className="grid size-[22px] place-content-center rounded-full border-2 border-[#a84735] bg-cream font-num text-lg leading-none text-[#a84735] shadow-card group-focus-visible:ring-2 group-focus-visible:ring-forest">−</span>
+                                </button>
+                            </>
+                        )}
                     </div>
                 )
             })}

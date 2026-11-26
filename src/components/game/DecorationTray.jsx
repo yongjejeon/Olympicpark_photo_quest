@@ -5,13 +5,11 @@ import { ItemArtwork } from './CustomizationPreview.jsx'
 const tabs = [{ id: 'park', label: '공원 장식' }, { id: 'character', label: '호야 꾸미기' }]
 const types = { hat: '모자', clothes: '옷', accessory: '소품' }
 
-export default function DecorationTray({ tab, onTab, items, state, selectedId, onSelect, onPlace, onEquip, onDragStart }) {
+export default function DecorationTray({ tab, onTab, items, state, selectedId, onSelect, onEquip, onDragStart }) {
     const [type, setType] = useState('hat')
     const selectedButton = useRef(null)
     const park = tab === 'park'
     const list = items.filter((item) => park ? item.category === 'landmark' : item.type === type)
-    const placement = state.home[selectedId]
-    const selected = items.find((item) => item.id === selectedId)
     useEffect(() => {
         selectedButton.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     }, [selectedId])
@@ -20,13 +18,14 @@ export default function DecorationTray({ tab, onTab, items, state, selectedId, o
         <section aria-label="꾸미기 도구" className="flex h-full flex-col gap-1 rounded-[23px] border-2 border-line bg-cream px-2.5 py-1.5 shadow-panel motion-safe:animate-rise-in">
             <CategoryTabs options={tabs} value={tab} onChange={onTab} label="꾸미기 종류" />
             {list.length ? (
-                <div key={park ? 'park' : type} aria-label="보유 아이템" className="flex min-h-0 flex-1 items-stretch gap-1.5 overflow-x-auto overscroll-x-contain px-0.5 py-0.5">
+                <div key={park ? 'park' : type} role="group" aria-label="보유 아이템" aria-description={park ? '장식을 공원으로 끌어 놓으세요.' : undefined}
+                    className="flex min-h-0 flex-1 items-stretch gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {list.map((item) => {
                         const active = park ? Boolean(state.home[item.id]) : state.character[type] === item.id
                         const chosen = park ? selectedId === item.id : active
                         return (
                             <button key={item.id} type="button" data-item-id={item.id} aria-pressed={chosen} ref={park && chosen ? selectedButton : null}
-                                className={`relative flex w-[68px] shrink-0 select-none flex-col items-center rounded-[12px] border px-1 py-0.5 ${park ? 'touch-pan-x cursor-grab' : ''} ${chosen ? 'border-forest bg-mint ring-1 ring-forest' : 'border-divider bg-white'}`}
+                                className={`relative flex w-[84px] shrink-0 select-none flex-col items-center rounded-[12px] border px-1 py-0.5 ${park ? 'touch-pan-x cursor-grab' : ''} ${chosen ? 'border-forest bg-mint ring-1 ring-forest' : 'border-divider bg-white'}`}
                                 onPointerDown={park ? (e) => onDragStart(e, item.id, state.home[item.id]?.scale ?? 1, false) : undefined}
                                 onClick={() => park ? onSelect(item.id) : onEquip(type, active ? null : item.id)}>
                                 <span className="relative min-h-0 w-full flex-1"><ItemArtwork item={item} /></span>
@@ -39,16 +38,7 @@ export default function DecorationTray({ tab, onTab, items, state, selectedId, o
             ) : (
                 <p className="flex flex-1 items-center justify-center text-center text-sm font-bold text-moss">아직 보유한 아이템이 없어요</p>
             )}
-            {park && placement && selected ? (
-                <div className="flex h-7 shrink-0 items-center gap-2 border-t border-divider pt-0.5">
-                    <span className="rounded-full bg-mint px-2 font-num text-xs tabular-nums text-forest">{Math.round(placement.scale * 100)}%</span>
-                    <p className="flex-1 text-xs text-moss">모서리를 끌어 크기를 조절해요.</p>
-                    <button type="button" aria-label={selected.name + ' 배치 해제'} onClick={() => onPlace(selected.id, null)}
-                        className="min-h-8 shrink-0 rounded-full px-1 font-jua text-sm text-forest">보관</button>
-                </div>
-            ) : park ? (
-                list.length > 0 && <p className="flex h-7 shrink-0 items-center justify-center text-xs text-moss">장식을 공원으로 끌어 놓으세요.</p>
-            ) : (
+            {!park && (
                 <div role="group" aria-label="캐릭터 아이템 종류" className="flex h-8 shrink-0 items-center gap-1 border-t border-divider pt-1">
                     {Object.entries(types).map(([id, label]) => (
                         <button key={id} type="button" aria-pressed={type === id} onClick={() => setType(id)}

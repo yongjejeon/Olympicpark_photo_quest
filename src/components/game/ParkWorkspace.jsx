@@ -88,7 +88,7 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
             <div className="relative z-10 h-[156px] shrink-0">
                 {editing ? (
                     <DecorationTray tab={tab} items={items} state={{ ...state, home }} selectedId={selectedId}
-                        onSelect={selectItem} onPlace={changePlacement} onDragStart={drag.start}
+                        onSelect={selectItem} onDragStart={drag.start}
                         onTab={(next) => updateEditor({ tab: next, selectedId: null })}
                         onEquip={(type, id) => updateEditor({ draft: equipItem(state, type, id, items) })} />
                 ) : (

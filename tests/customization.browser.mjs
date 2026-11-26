@@ -336,10 +336,22 @@ try {
     assert.ok(Math.abs(await width() - initialWidth * 2.45) < 1, '키보드 크기 조절 실패')
     const finalX = await evaluate(`parseFloat(document.querySelector('${bridge}').style.left)`)
     await click('button[aria-label="공원 벤치 이동"]')
-    await click('button[aria-label="공원 벤치 배치 해제"]')
+    const removeBench = `${bench} button[aria-label="공원 벤치 배치 해제"]`
+    assert.equal(await evaluate(`document.querySelector('${removeBench}').textContent`), '−')
+    assert.equal(await evaluate(`document.querySelectorAll('${bench} [role="slider"]').length`), 3)
+    assert.ok(await evaluate(`!/%|보관/.test(document.querySelector('[aria-label="꾸미기 도구"]').innerText)`))
+    const corner = await point(bench, 1, 0)
+    assert.ok(await evaluate(`document.elementFromPoint(${corner.x}, ${corner.y})?.closest('button') === document.querySelector('${removeBench}')`))
+    await command('Emulation.setTouchEmulationEnabled', { enabled: true })
+    await command('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [corner] })
+    await command('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await command('Emulation.setTouchEmulationEnabled', { enabled: false })
+    await waitFor(() => evaluate(`!document.querySelector('${bench}')`), '오른쪽 위 빼기 버튼으로 배치 해제 실패')
+    await click('button[data-item-id="bench"]')
+    await click(removeBench)
     assert.ok(await evaluate(`!document.querySelector('${bench}')`))
     assert.equal(await evaluate('localStorage.getItem("photoquest.customization")'), null)
-    console.log('PASS: 홈 장면 유지, 손가락과 마우스로 자유 배치, 크기 조절과 보관')
+    console.log('PASS: 홈 장면 유지, 손가락·마우스 자유 배치, 모서리 크기 조절과 배치 해제·재배치')
 
     await clickText('호야 꾸미기')
     assert.ok(await evaluate(`document.querySelector('header h1').innerText === '호야 꾸미기' &&
@@ -357,6 +369,7 @@ try {
     await clickText('저장')
     await waitText('꾸미기를 저장했어요!')
     const saved = await evaluate('JSON.parse(localStorage.getItem("photoquest.customization"))')
+    assert.equal(saved.home.bench, undefined)
     assert.ok(Math.abs(saved.home['lake-bridge'].scale - 2.45) < 0.001)
     assert.ok(Math.abs(saved.home['lake-bridge'].x - finalX) < 0.01)
     assert.deepEqual(saved.character, { hat: 'explorer-hat', clothes: 'explorer-vest', accessory: 'round-glasses' })
@@ -522,6 +535,25 @@ try {
     await clickText('전체')
     assert.equal(await evaluate(`${catalog}.scrollTop`), 0, '필터 변경 후 첫 상품부터 표시')
     console.log('PASS: 긴 상점 목록 두 탭의 독립 스크롤, 마지막 상품 선택·복귀, 짧은 필터 결과')
+
+    await clickText('공원 장식')
+    await buyItem('peace-gate', 30)
+    await command('Emulation.setDeviceMetricsOverride', { width: 320, height: 568, deviceScaleFactor: 1, mobile: true })
+    await click('nav a[href="/decorate"]')
+    await waitText('내 공원 꾸미기')
+    const shelf = '[aria-label="보유 아이템"]'
+    assert.ok(await evaluate(`(() => {
+        const row = document.querySelector('${shelf}')
+        return row.scrollWidth > row.clientWidth && row.clientHeight === row.offsetHeight &&
+            getComputedStyle(row).scrollbarWidth === 'none' && row.querySelector('img').getBoundingClientRect().height >= 48
+    })()`))
+    await dragBetween(await point(shelf, 0.85), await point(shelf, 0.15), true)
+    await waitFor(() => evaluate(`(() => {
+        const row = document.querySelector('${shelf}')
+        return row.scrollLeft > 0 && row.lastElementChild.getBoundingClientRect().right <= row.getBoundingClientRect().right + 1
+    })()`), '가로 스와이프로 마지막 보유 아이템까지 볼 수 없음')
+    assert.equal(await evaluate('document.querySelectorAll("[data-landmark]").length'), 1)
+    console.log('PASS: 작은 화면의 큰 아이템 그림, 스크롤바 없이 가로 스와이프')
 } finally {
     socket?.close()
     if (chrome && chrome.exitCode === null) {
