@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import missions from '../../data/missions.json'
 import BackChip from '../components/game/BackChip.jsx'
 import GameButton from '../components/game/GameButton.jsx'
+import CameraPermissionHint from '../components/mission/CameraPermissionHint.jsx'
 import JudgingOverlay from '../components/mission/JudgingOverlay.jsx'
 import { judge } from '../lib/api.js'
 import { judgeShot } from '../lib/judgeShot.js'
@@ -140,6 +141,9 @@ export default function MissionCameraPage() {
         <BackChip to="/game">미션으로</BackChip>
         {camera.status !== 'fallback' && <OriginalThumb src={originalSrc} big={bigThumb} onToggle={() => setBigThumb((v) => !v)} />}
       </div>
+
+      {/* 아이폰: 카메라 허용을 매번 묻지 않게 하는 설정 안내 (#60). 기본 카메라 앱으로 찍을 때는 필요 없다 */}
+      {camera.status !== 'fallback' && <CameraPermissionHint />}
 
       {camera.status === 'starting' && (
         <p role="status" className="relative z-10 mt-[30vh] text-center font-jua text-lg">카메라를 켜는 중…</p>

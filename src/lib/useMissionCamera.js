@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { acquireCamera, releaseCamera, stopCamera } from './cameraStream.js'
 
 // 앱 안 실시간 카메라 (#23 E). 안 되면 'fallback' → 휴대폰 기본 카메라 앱(<input capture>)으로 대신 찍는다.
 // 안 되는 경우: 카메라 기능 없음(오래된 브라우저, 일부 앱 안 브라우저), 권한 거부, 카메라를 다른 앱이 사용 중, 화면이 안 나옴
+// 카메라는 앱 전체에서 하나를 같이 쓴다 (cameraStream.js, #60): 화면을 나가도 잠시 켜 두어 다시 찍을 때 허용 창이 또 뜨지 않게.
 const START_TIMEOUT_MS = 8000
 
 const REASONS = {
@@ -28,13 +30,17 @@ export function useMissionCamera() {
   const [status, setStatus] = useState('starting')
   const [reason, setReason] = useState('')
 
+  // 이 화면에서 카메라를 놓는다. 바로 끄지 않고 잠시 켜 둔다 (곧 다시 쓰면 허용 창 없이 이어서)
   const stop = useCallback(() => {
-    streamRef.current?.getTracks().forEach((track) => track.stop())
+    if (videoRef.current) videoRef.current.srcObject = null
+    if (streamRef.current) releaseCamera()
     streamRef.current = null
   }, [])
 
+  // 기본 카메라 앱으로 넘어갈 때는 바로 끈다 (앱 안 카메라가 켜져 있으면 일부 휴대폰은 카메라 앱이 열리지 않는다)
   const fallback = useCallback((why) => {
     stop()
+    stopCamera()
     setReason(REASONS[why] ?? '')
     setStatus('fallback')
   }, [stop])
@@ -47,13 +53,9 @@ export function useMissionCamera() {
     }
 
     const timer = setTimeout(() => { if (!cancelled) fallback('timeout') }, START_TIMEOUT_MS)
-    navigator.mediaDevices
-      .getUserMedia({
-        audio: false,
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } },
-      })
+    acquireCamera()
       .then(async (stream) => {
-        if (cancelled) { stream.getTracks().forEach((t) => t.stop()); return }
+        if (cancelled) { releaseCamera(); return }
         streamRef.current = stream
         const video = videoRef.current
         if (!video) return
