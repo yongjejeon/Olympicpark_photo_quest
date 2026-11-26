@@ -42,7 +42,7 @@ export default function ShopPage() {
   const visibleItems = items.filter((item) =>
     item.category === category &&
     (!characterTab || type === 'all' || item.type === type)
-  )
+  ).sort((a, b) => a.price - b.price)
 
   return (
     <ParkScreen className="flex flex-col gap-5">
