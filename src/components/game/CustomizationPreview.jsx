@@ -1,14 +1,13 @@
 import peaceGate from '../../assets/images/landmark-peace-gate.svg'
 import bgPark from '../../assets/images/bg-park.jpg'
 import HoyaPlaceholder from './HoyaPlaceholder.jsx'
-import Icon from './Icon.jsx'
 import { HOME_SLOTS } from '../../lib/customization.js'
 
 const slotNames = ['왼쪽 위', '오른쪽 위', '왼쪽 아래', '오른쪽 아래']
 const slotPositions = ['left-[5%] top-[17%]', 'right-[5%] top-[17%]', 'left-[5%] bottom-[9%]', 'right-[5%] bottom-[9%]']
 const typeNames = { hat: '모자', clothes: '옷', accessory: '소품', landmark: '장식' }
 
-const shopArt = import.meta.glob('../../assets/images/shop/*.png', { eager: true, import: 'default' })
+const shopArt = import.meta.glob('../../assets/images/shop/*.png', { eager: true, import: 'default', query: '?no-inline' })
 
 function artwork(item) {
     if (item?.image === 'landmark-peace-gate.svg') return peaceGate
@@ -27,7 +26,7 @@ export function ItemArtwork({ item, className = '' }) {
     }
     return (
         <span aria-hidden="true" className={`flex h-full w-full items-center justify-center rounded-xl border border-dashed border-line bg-cream/90 px-1 text-center font-jua text-xs text-moss ${className}`}>
-            {item?.id === 'camera' ? <Icon name="camera" size={32} /> : item?.name || '빈 자리'}
+            {item?.name || '빈 자리'}
         </span>
     )
 }

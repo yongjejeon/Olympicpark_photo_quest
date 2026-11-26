@@ -8,7 +8,7 @@ const makeStorage = () => {
     const data = new Map()
     return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)) }
 }
-const owned = ownedItemsFromHistory(['peace-gate', 'bench', 'straw-hat', 'explorer-vest', 'camera'].map((itemId) => ({ type: 'spend', itemId })))
+const owned = ownedItemsFromHistory(['peace-gate', 'bench', 'straw-hat', 'explorer-vest', 'round-glasses'].map((itemId) => ({ type: 'spend', itemId })))
 
 test('구매 기록 없는 사용자는 보유 아이템 없음; 같은 구매 ID를 중복 반환하지 않음', () => {
     assert.deepEqual(ownedItemsFromHistory([{ type: 'earn', itemId: 'bench' }]), [])
@@ -51,9 +51,9 @@ test('미보유 아이템, 잘못된 칸, 캐릭터 아이템을 랜드마크에
 test('모자·옷·소품은 종류별 한 개 착용하며 다른 종류/미보유 아이템을 거부', () => {
     let state = equipItem(emptyCustomization(), 'hat', 'straw-hat', owned)
     state = equipItem(state, 'clothes', 'explorer-vest', owned)
-    state = equipItem(state, 'accessory', 'camera', owned)
-    assert.deepEqual(state.character, { hat: 'straw-hat', clothes: 'explorer-vest', accessory: 'camera' })
-    assert.equal(equipItem(state, 'hat', 'camera', owned), state)
+    state = equipItem(state, 'accessory', 'round-glasses', owned)
+    assert.deepEqual(state.character, { hat: 'straw-hat', clothes: 'explorer-vest', accessory: 'round-glasses' })
+    assert.equal(equipItem(state, 'hat', 'round-glasses', owned), state)
     assert.equal(equipItem(state, 'accessory', 'winter-scarf', owned), state)
     assert.equal(equipItem(state, 'hat', null, owned).character.hat, null)
 })
@@ -83,4 +83,14 @@ test('깨진 저장 데이터/중복 배치/잘못된 착용 ID 정리', () => {
 
 test('저장 실패 시 명시적인 오류를 표시할 수 있음', () => {
     assert.throws(() => saveCustomization(emptyCustomization(), owned, { setItem() { throw new Error('blocked') } }), /꾸미기를 저장하지 못했어요/)
+})
+
+test('예전에 구매한 카메라와 놀이터는 꾸미기 보유 목록과 저장한 배치에서 제외한다', () => {
+    const items = ownedItemsFromHistory(['camera', 'playground', 'bench'].map((itemId) => ({ type: 'spend', itemId })))
+    const saved = { version: 1, home: { slot1: 'playground', slot2: 'bench' }, character: { accessory: 'camera' } }
+    assert.deepEqual(items.map((item) => item.id), ['bench'])
+    const restored = normalizeCustomization(saved, items)
+    assert.equal(restored.home.slot1, null)
+    assert.equal(restored.home.slot2, 'bench')
+    assert.equal(restored.character.accessory, null)
 })

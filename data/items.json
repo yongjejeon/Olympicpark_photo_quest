@@ -1,12 +1,18 @@
 [
   { "id": "straw-hat", "name": "밀짚모자", "category": "character", "type": "hat", "price": 30, "image": "straw-hat.png" },
+  { "id": "explorer-hat", "name": "탐험가 모자", "category": "character", "type": "hat", "price": 45, "image": "explorer-hat.png" },
+  { "id": "knit-hat", "name": "털모자", "category": "character", "type": "hat", "price": 40, "image": "knit-hat.png" },
+  { "id": "rose-pin", "name": "장미 핀", "category": "character", "type": "accessory", "price": 80, "image": "rose-pin.png" },
   { "id": "explorer-vest", "name": "탐험 조끼", "category": "character", "type": "clothes", "price": 50, "image": "explorer-vest.png" },
-  { "id": "camera", "name": "카메라", "category": "character", "type": "accessory", "price": 40, "image": null },
   { "id": "winter-scarf", "name": "겨울 목도리", "category": "character", "type": "accessory", "price": 60, "image": "winter-scarf.png" },
-  { "id": "rose-pin", "name": "장미 핀", "category": "character", "type": "accessory", "price": null, "image": null },
-  { "id": "peace-gate", "name": "평화의 문", "category": "landmark", "type": "landmark", "price": 30, "image": "landmark-peace-gate.svg" },
-  { "id": "lone-tree", "name": "나홀로 나무", "category": "landmark", "type": "landmark", "price": 50, "image": "lone-tree.png" },
-  { "id": "bench", "name": "벤치", "category": "landmark", "type": "landmark", "price": 20, "image": "bench.png" },
+  { "id": "round-glasses", "name": "동그란 안경", "category": "character", "type": "accessory", "price": 20, "image": "round-glasses.png" },
+  { "id": "peace-gate", "name": "평화의문", "category": "landmark", "type": "landmark", "price": 30, "image": "landmark-peace-gate.svg" },
+  { "id": "mongchon-fortress", "name": "몽촌토성", "category": "landmark", "type": "landmark", "price": 40, "image": "mongchon-fortress.png" },
+  { "id": "lone-tree", "name": "나홀로나무", "category": "landmark", "type": "landmark", "price": 50, "image": "lone-tree.png" },
+  { "id": "rose-arch", "name": "장미 아치", "category": "landmark", "type": "landmark", "price": 45, "image": "rose-arch.png" },
+  { "id": "bench", "name": "공원 벤치", "category": "landmark", "type": "landmark", "price": 20, "image": "bench.png" },
   { "id": "flower-bed", "name": "꽃밭", "category": "landmark", "type": "landmark", "price": 20, "image": "flower-bed.png" },
-  { "id": "playground", "name": "놀이터", "category": "landmark", "type": "landmark", "price": 60, "image": null }
+  { "id": "lake-bridge", "name": "호수 다리", "category": "landmark", "type": "landmark", "price": 60, "image": "lake-bridge.png" },
+  { "id": "flag-plaza", "name": "국기광장", "category": "landmark", "type": "landmark", "price": 35, "image": "flag-plaza.png" },
+  { "id": "taegeuk-sphere", "name": "태극 구", "category": "landmark", "type": "landmark", "price": 55, "image": "taegeuk-sphere.png" }
 ]

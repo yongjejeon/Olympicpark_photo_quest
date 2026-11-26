@@ -40,7 +40,7 @@ export default function ShopPage() {
   const ownedIds = new Set(ownedItems.map((item) => item.id))
   const characterTab = category === 'character'
   const visibleItems = items.filter((item) =>
-    item.category === category && (item.price !== null || ownedIds.has(item.id)) &&
+    item.category === category &&
     (!characterTab || type === 'all' || item.type === type)
   )
 
