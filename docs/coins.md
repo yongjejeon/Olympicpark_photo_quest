@@ -15,7 +15,7 @@
 | 보유 코인 보여주기 | `<CoinChip />` (위 오른쪽 칩, 누르면 `/coins`) 또는 `const coins = useCoins()` | 모든 화면 |
 | 성공 화면의 "받은 탐험 코인"에 보여줄 숫자 | `previewMissionCoins(missionId, score)` → 이미 받은 미션이면 0 | F 결과 화면 |
 | 미션 성공 코인 넣기 (결과 화면이 **자동으로**, 버튼 없음) | `earnMissionCoins({ missionId, score, label })` → `{ earned, balance, alreadyEarned }` | F 결과 화면 (`docs/mission-flow.md`) |
-| 구매 | `spendCoins({ amount, itemId, label })` → 모자라면 `"코인이 부족해요. n코인이 더 필요해요."` 에러 | I 상점 |
+| 상품 구매 | `await purchaseItem(id)` → 상품 가격을 차감하고 `{ balance }` 반환 | I 상점 |
 | 내역 목록 | `getCoinHistory()` (최신순) | 내역 화면, K 마이페이지 |
 
 ```jsx
@@ -27,17 +27,17 @@ earnMissionCoins({ missionId: mission.id, score: verdict.score, label: `${missio
 ```
 
 ```jsx
-import { spendCoins } from '../lib/coins.js'
+import { purchaseItem } from '../lib/items.js'
 
 try {
-  spendCoins({ amount: 30, itemId: 'peace-gate', label: '평화의문 미니어처' })
+  await purchaseItem('peace-gate')
 } catch (error) {
   setMessage(error.message)   // "코인이 부족해요. 10코인이 더 필요해요."
 }
 ```
 
 - 받기·쓰기를 하면 화면의 코인 숫자(`CoinChip`, `useCoins`)가 **저절로 바뀐다**. 따로 새로고침할 필요 없다.
-- 함수는 모두 바로 결과를 돌려준다 (`await` 필요 없음).
+- 상점은 상품 ID만 전달한다. `purchaseItem`이 중복 구매를 확인한 뒤 `spendCoins`로 구매 한 건을 기록한다. 이 내역으로 잔액과 꾸미기 보유 목록을 함께 갱신한다. [상점 구현 기록](issue-38-implementation.md)
 
 ---
 
