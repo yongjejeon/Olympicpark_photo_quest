@@ -13,13 +13,13 @@ Object.defineProperty(globalThis, 'localStorage', {
 })
 beforeEach(() => store.clear())
 
-test('처음에는 모든 상품이 미보유이고 코인만 있으면 16종을 전부 구매할 수 있다', async () => {
+test('처음에는 모든 상품이 미보유이고 코인만 있으면 19종을 전부 구매할 수 있다', async () => {
   assert.deepEqual(getOwnedItems(), [])
   const total = items.reduce((sum, item) => sum + item.price, 0)
   store.set('photoquest.coins', JSON.stringify({ version: 1, history: [{ type: 'earn', amount: total }] }))
   for (const item of items) await purchaseItem(item.id)
 
-  assert.equal(getOwnedItems().length, 16)
+  assert.equal(getOwnedItems().length, 19)
   assert.equal(getCoins(), 0)
 })
 
@@ -43,7 +43,7 @@ test('같은 상품을 두 번 동시에 사도 한 번만 차감한다', async 
 test('코인이 모자라거나 판매 대상이 아니면 잔액과 구매 내역을 보존한다', async () => {
   earnMissionCoins({ missionId: 'm1', score: 10 })
   await assert.rejects(purchaseItem('knit-hat'), /30코인이 더 필요/)
-  for (const id of ['camera', 'playground', 'unknown']) {
+  for (const id of ['camera', 'playground', 'background-summer', 'unknown']) {
     await assert.rejects(purchaseItem(id), /판매 중인 아이템/)
   }
   assert.equal(getCoins(), 10)

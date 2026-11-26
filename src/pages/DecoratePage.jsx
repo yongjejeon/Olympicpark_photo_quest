@@ -4,9 +4,10 @@ import GameButton from '../components/game/GameButton.jsx'
 import GamePanel from '../components/game/GamePanel.jsx'
 import EmptyState from '../components/game/EmptyState.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
-import { CharacterStage, ItemCard, ParkPreview } from '../components/game/CustomizationPreview.jsx'
-import { equipItem, getCustomization, normalizeCustomization, placeLandmark, saveCustomization } from '../lib/customization.js'
+import { BackgroundArtwork, CharacterStage, ItemCard, ParkPreview } from '../components/game/CustomizationPreview.jsx'
+import { chooseBackground, equipItem, getCustomization, normalizeCustomization, placeLandmark, saveCustomization } from '../lib/customization.js'
 import { useOwnedItems } from '../lib/useCustomization.js'
+import { DEFAULT_BACKGROUND } from '../lib/parkBackgrounds.js'
 
 const characterTabs = [
     { id: 'hat', label: '모자' },
@@ -41,6 +42,7 @@ export default function DecoratePage() {
     const savedState = normalizeCustomization(saved, ownedItems)
     const dirty = JSON.stringify(state) !== JSON.stringify(savedState)
     const landmarks = ownedItems.filter((item) => item.category === 'landmark')
+    const backgrounds = [DEFAULT_BACKGROUND, ...ownedItems.filter((item) => item.category === 'background')]
     const characters = ownedItems.filter((item) => item.category === 'character' && item.type === type)
     const selectedLandmark = landmarks.find((item) => item.id === selectedItem)
 
@@ -107,8 +109,34 @@ export default function DecoratePage() {
                     </section>
                 ) : (
                     <section aria-label="캐릭터 미리보기" className="space-y-3">
-                        <CharacterStage character={state.character} items={ownedItems} />
+                        <CharacterStage character={state.character} items={ownedItems} backgroundId={state.backgroundId} />
                         <Segment options={characterTabs} value={type} onChange={setType} label="캐릭터 아이템 종류" />
+                    </section>
+                )}
+                {tab === 'home' && (
+                    <section aria-labelledby="background-title" className="space-y-2">
+                        <div className="flex items-baseline justify-between gap-2">
+                            <h2 id="background-title" className="font-jua text-[21px]">공원 배경</h2>
+                            <span className="text-xs font-bold text-moss">보유 {backgrounds.length}개</span>
+                        </div>
+                        <div role="group" aria-label="공원 배경 선택" className="grid grid-cols-3 gap-2">
+                            {backgrounds.map((background) => {
+                                const active = state.backgroundId === background.id
+                                return (
+                                    <button key={background.id ?? 'default'} type="button" aria-pressed={active}
+                                        data-background-option={background.id ?? 'default'}
+                                        onClick={() => update(chooseBackground(state, background.id, ownedItems))}
+                                        className={`flex min-w-0 flex-col gap-1 rounded-game border-2 p-1.5 text-center shadow-card ${active ? 'border-forest bg-equipped ring-1 ring-forest' : 'border-line bg-white'}`}>
+                                        <span className="block aspect-[9/12] w-full overflow-hidden rounded-lg">
+                                            <BackgroundArtwork id={background.id} name={background.name} />
+                                        </span>
+                                        <span className="break-words font-jua text-sm leading-tight">{background.name}</span>
+                                        <span className="mt-auto text-[10px] font-bold text-moss">{background.id === null ? (active ? '기본 · 선택됨' : '무료 기본 배경') : active ? '선택됨' : '보유 중'}</span>
+                                    </button>
+                                )
+                            })}
+                        </div>
+                        {backgrounds.length === 1 && <p className="text-xs leading-5 text-moss">상점에서 계절별 배경을 구매해 나만의 공원을 꾸며요.</p>}
                     </section>
                 )}
                 <section aria-labelledby="owned-title" className="space-y-3">

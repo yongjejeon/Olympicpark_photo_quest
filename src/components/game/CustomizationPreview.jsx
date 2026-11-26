@@ -1,5 +1,5 @@
 import peaceGate from '../../assets/images/landmark-peace-gate.svg'
-import bgPark from '../../assets/images/bg-park.jpg'
+import { parkBackgroundStyle } from '../../lib/parkBackgrounds.js'
 import HoyaPlaceholder from './HoyaPlaceholder.jsx'
 import { HOME_SLOTS } from '../../lib/customization.js'
 
@@ -14,7 +14,15 @@ function artwork(item) {
     return shopArt[`../../assets/images/shop/${item?.image}`]
 }
 
+export function BackgroundArtwork({ id, name, className = '' }) {
+    return (
+        <span role="img" aria-label={name} data-background-art={id ?? 'default'}
+            className={`block h-full w-full rounded-lg bg-cover bg-center ${className}`} style={parkBackgroundStyle(id)} />
+    )
+}
+
 export function ItemArtwork({ item, className = '' }) {
+    if (item?.category === 'background') return <BackgroundArtwork id={item.id} name={item.name} className={className} />
     const src = artwork(item)
     if (src) {
         return (
@@ -74,10 +82,10 @@ export function LandmarkSlots({ home, items, editing = false, selectedItem = nul
 }
 
 // 꾸미기 캐릭터 탭: 상점의 '입어보는 중' 미리보기처럼 공원 배경 위에 호야 (발밑 그림자 없음)
-export function CharacterStage({ character, items }) {
+export function CharacterStage({ character, items, backgroundId = null }) {
     const empty = ![character.clothes, character.hat, character.accessory].some((id) => items.some((item) => item.id === id))
     return (
-        <div className="@container relative isolate aspect-[4/3] w-full overflow-hidden rounded-game border-2 border-line bg-cover bg-center" style={{ backgroundImage: `url(${bgPark})` }}>
+        <div className="@container relative isolate aspect-[4/3] w-full overflow-hidden rounded-game border-2 border-line bg-cover bg-center" style={parkBackgroundStyle(backgroundId)}>
             {/* 호야는 아래쪽에 두고 머리 위에 말풍선 자리를 남긴다 (입었을 때도 같은 크기·위치) */}
             <div className="absolute left-1/2 top-[63%] w-[38%] -translate-1/2">
                 <CharacterPreview character={character} items={items} compact width="100%" />
@@ -95,7 +103,7 @@ export function CharacterStage({ character, items }) {
 
 export function ParkPreview({ state, items, editing = false, selectedItem, onSlotClick, onDropItem, onRemove }) {
     return (
-        <div className="relative isolate flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-game border-2 border-line bg-cover bg-center" style={{ backgroundImage: `url(${bgPark})` }}>
+        <div className="relative isolate flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-game border-2 border-line bg-cover bg-center" data-preview-background={state.backgroundId ?? 'default'} style={parkBackgroundStyle(state.backgroundId)}>
             <CharacterPreview character={state.character} items={items} compact />
             <LandmarkSlots home={state.home} items={items} editing={editing} selectedItem={selectedItem} onSlotClick={onSlotClick} onDropItem={onDropItem} onRemove={onRemove} />
         </div>

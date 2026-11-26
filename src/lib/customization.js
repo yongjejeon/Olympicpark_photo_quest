@@ -9,6 +9,7 @@ export const CHARACTER_TYPES = ['hat', 'clothes', 'accessory']
 export function emptyCustomization() {
     return {
         version: 1,
+        backgroundId: null,
         home: { slot1: null, slot2: null, slot3: null, slot4: null },
         character: { hat: null, clothes: null, accessory: null },
     }
@@ -18,6 +19,8 @@ export function normalizeCustomization(value, ownedItems) {
     const result = emptyCustomization()
     if (!value || value.version !== 1) return result
     const byId = new Map(ownedItems.map((item) => [item.id, item]))
+    const background = byId.get(value.backgroundId)
+    if (background?.category === 'background' && background.type === 'background') result.backgroundId = background.id
     const used = new Set()
     for (const slot of HOME_SLOTS) {
         const id = value.home?.[slot]
@@ -51,6 +54,13 @@ export function saveCustomization(state, ownedItems = getOwnedItems(), storage) 
     }
     globalThis.dispatchEvent?.(new Event(EVENT))
     return next
+}
+
+// 여름은 무료 기본 배경(null). 이전 여름 상품 ID도 같은 기본 배경으로 처리한다.
+export function chooseBackground(state, id, ownedItems) {
+    if (id === 'background-summer') return { ...state, backgroundId: null }
+    if (id !== null && !ownedItems.some((item) => item.id === id && item.category === 'background' && item.type === 'background')) return state
+    return { ...state, backgroundId: id }
 }
 
 export function placeLandmark(state, slot, id, ownedItems) {
