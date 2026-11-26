@@ -12,7 +12,7 @@ import Icon from './Icon.jsx'
 function ShopPreview({ item, wearable }) {
   const { character } = useSavedCustomization()
   return (
-    <div className={`relative mx-0.5 overflow-hidden rounded-[22px] border-2 border-line bg-mint ${wearable ? 'mt-3 aspect-[334/262]' : 'mt-[31px] aspect-[334/216]'}`}>
+    <div className={`relative mx-0.5 mt-3 overflow-hidden rounded-[22px] border-2 border-line bg-mint ${wearable ? 'aspect-[334/262]' : 'aspect-[334/216]'}`}>
       <div className="absolute inset-px rounded-[19px] bg-cover bg-center" style={{ backgroundImage: `url(${bgPark})` }} />
       {wearable ? (
         <>
@@ -61,11 +61,8 @@ export default function ShopItemDetail({ item, owned, onBack, onPurchased }) {
     <>
       <GamePanel className={`flex flex-1 flex-col px-[11px] pt-[19px] ${wearable ? 'pb-[21px]' : 'pb-[29px]'}`}>
         <h1 ref={heading} tabIndex={-1} className="mx-1 flex items-center gap-[11px] font-jua text-[31px] leading-10 outline-none">
-          <Icon name="shop" />{wearable ? item.name : '꾸미기 상점'}
+          <Icon name="shop" />꾸미기 상점
         </h1>
-        <p className="mx-[5px] mt-[11px] text-sm leading-[21px] text-moss">
-          {wearable ? '지금 입은 옷에 같이 입혀 봤어요.' : '탐험 코인으로 공원에 놓을 장식을 골라요.'}
-        </p>
         <ShopPreview item={item} wearable={wearable} />
         <div className="mx-[5px]">
           {!wearable && <h2 className="mt-8 font-jua text-[25px] leading-8">{item.name} 미니어처</h2>}
