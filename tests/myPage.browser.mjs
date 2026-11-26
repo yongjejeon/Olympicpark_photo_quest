@@ -7,6 +7,11 @@ import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'vite'
+import missions from '../data/missions.json' with { type: 'json' }
+import { isPlayableMission } from '../src/lib/missionSelection.js'
+
+// 게임에 쓰는 확정 미션 수 (라벨링으로 바뀔 수 있어서 데이터에서 센다)
+const PLAYABLE = missions.filter(isPlayableMission).length
 
 const chromePath = process.env.CHROME_PATH || (process.platform === 'win32'
     ? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
@@ -111,11 +116,11 @@ try {
     assert.match(body, /2\s*곳/)
     assert.match(body, /3\s*장/)
     assert.match(body, /92\s*점/)
-    assert.match(body, /2\s*\/\s*187/)
+    assert.match(body, new RegExp(`2\\s*/\\s*${PLAYABLE}`))
     assert.match(body, /보유 탐험 코인\s*84/)
     assert.match(body, /내 장소 앨범/)
     assert.doesNotMatch(body, /호야와 함께한 공원 모험을 돌아봐요|나만의 올림픽공원 탐험 기록/)
-    console.log('PASS: 실제 IndexedDB·코인 요약 및 확정 미션 187개')
+    console.log(`PASS: 실제 IndexedDB·코인 요약 및 확정 미션 ${PLAYABLE}개`)
 
     await evaluate(`[...document.querySelectorAll('button[aria-label]')].find((button) => button.getAttribute('aria-label').includes('11월 24일') && button.getAttribute('aria-label').includes('탐험 기록 2장')).click()`)
     await waitText('촬영 2장')
