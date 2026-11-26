@@ -5,9 +5,10 @@ import BackChip from '../components/game/BackChip.jsx'
 import GameButton from '../components/game/GameButton.jsx'
 import CameraPermissionHint from '../components/mission/CameraPermissionHint.jsx'
 import JudgingOverlay from '../components/mission/JudgingOverlay.jsx'
-import { judge } from '../lib/api.js'
+import { judge, uploadSuccessRecord } from '../lib/api.js'
 import { judgeShot } from '../lib/judgeShot.js'
 import { getCurrentLocation } from '../lib/location.js'
+import { hasPhotoStorageConsent } from '../lib/photoConsent.js'
 import { loadCurrentMission, saveCurrentMission, setMissionResult } from '../lib/missionFlow.js'
 import { pickNextMission } from '../lib/missionSelection.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
@@ -22,7 +23,7 @@ import { useMissionCamera } from '../lib/useMissionCamera.js'
 
 const SIDE_PANEL = 'phone-landscape:w-[168px]'   // 가로일 때 오른쪽 찍기 판 폭
 
-const DEPS = { getCurrentLocation, resizePhoto, judge, saveDiary }
+const DEPS = { getCurrentLocation, resizePhoto, judge, saveDiary, hasPhotoStorageConsent, uploadSuccessRecord }
 
 function GuideFrame() {
   // 구도 맞추기 테두리 (Figma 240 × 187, 흰 4px 모서리)

@@ -107,6 +107,23 @@ export async function sharePhoto(missionId, photoBlob) {
   return { photoUrl }
 }
 
+/**
+ * 성공한 사진 + 찍은 위치를 서버에 보관한다 ('사진·위치 보관' 동의한 사람만, judgeShot.js가 부른다).
+ * 다른 사람에게 보이지 않는다 (판정 개선·운영 통계용, server/success_records.py).
+ * @param {{ missionId: string, score: number, location: { lat: number, lng: number, accuracy?: number | null }, capturedAt: string, photo: Blob }} record
+ */
+export async function uploadSuccessRecord({ missionId, score, location, capturedAt, photo }) {
+  const form = new FormData()
+  form.append('missionId', missionId)
+  form.append('score', String(Math.round(score)))
+  form.append('lat', String(location.lat))
+  form.append('lng', String(location.lng))
+  if (Number.isFinite(location.accuracy)) form.append('accuracy', String(location.accuracy))
+  form.append('capturedAt', capturedAt)
+  form.append('photo', photo, 'photo.jpg')
+  return requestCommunity('/records', { method: 'POST', body: form })
+}
+
 function missionPhotosPath(missionId) {
   if (!missionId) throw new Error('미션 정보가 없어요')
   return `/missions/${encodeURIComponent(missionId)}/photos`

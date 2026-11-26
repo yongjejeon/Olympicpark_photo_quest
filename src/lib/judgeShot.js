@@ -46,5 +46,10 @@ export async function judgeShot({ mission, file, deps }) {
     location,
     capturedAt,
   })
+  // '사진·위치 보관'에 동의했으면 성공 사진 + 위치를 서버에도 보관한다 (판정 개선용).
+  // 기다리지 않는다: 실패해도 결과 화면·사진일기에는 영향이 없다
+  if (deps.hasPhotoStorageConsent?.() && deps.uploadSuccessRecord) {
+    deps.uploadSuccessRecord({ missionId: mission.id, score: verdict.score, location, capturedAt, photo }).catch(() => {})
+  }
   return { ...result, diaryId }
 }

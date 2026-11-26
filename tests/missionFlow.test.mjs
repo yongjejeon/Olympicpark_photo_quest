@@ -91,6 +91,35 @@ test('성공이면 위치와 함께 사진일기에 저장하고 결과를 돌�
     assert.equal(calls.saved[0].shared, false)
 })
 
+test('사진·위치 보관에 동의했으면 성공 사진 + 위치를 서버에 보낸다', async () => {
+    const uploaded = []
+    const { deps } = fakeDeps({ hasPhotoStorageConsent: () => true, uploadSuccessRecord: async (r) => { uploaded.push(r) } })
+    await judgeShot({ mission: { id: 'm185' }, file: 'raw', deps })
+    assert.equal(uploaded.length, 1)
+    assert.equal(uploaded[0].missionId, 'm185')
+    assert.equal(uploaded[0].score, 72)
+    assert.deepEqual(uploaded[0].location, { lat: 37.52, lng: 127.12 })
+    assert.deepEqual(uploaded[0].photo, { resized: 'raw' })
+    assert.ok(uploaded[0].capturedAt)
+})
+
+test('동의하지 않았거나 실패한 사진은 서버에 보내지 않는다', async () => {
+    const uploaded = []
+    const upload = async (r) => { uploaded.push(r) }
+    await judgeShot({ mission: { id: 'm1' }, file: 'raw', deps: fakeDeps({ hasPhotoStorageConsent: () => false, uploadSuccessRecord: upload }).deps })
+    await judgeShot({ mission: { id: 'm1' }, file: 'raw', deps: fakeDeps({
+        hasPhotoStorageConsent: () => true, uploadSuccessRecord: upload, judge: async () => ({ score: 40, passed: false, hint: '방향' }),
+    }).deps })
+    assert.equal(uploaded.length, 0)
+})
+
+test('서버 보관이 실패해도 결과와 사진일기는 그대로', async () => {
+    const { deps, calls } = fakeDeps({ hasPhotoStorageConsent: () => true, uploadSuccessRecord: async () => { throw new Error('서버 꺼짐') } })
+    const r = await judgeShot({ mission: { id: 'm185' }, file: 'raw', deps })
+    assert.equal(r.passed, true)
+    assert.equal(calls.saved.length, 1)
+})
+
 test('실패면 저장하지 않고 점수와 힌트를 돌려준다', async () => {
     const { deps, calls } = fakeDeps({ judge: async () => ({ score: 45, passed: false, hint: '방향' }) })
     const r = await judgeShot({ mission: { id: 'm185' }, file: 'raw', deps })
