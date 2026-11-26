@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { requestCameraPermission } from '../lib/cameraPermission.js'
 import { savePhotoStorageConsent } from '../lib/photoConsent.js'
+import { lockPortrait } from '../lib/orientation.js'
 import {
   decideLocationGate,
   getCurrentLocation,
@@ -164,7 +165,8 @@ export default function LocationGate({ children }) {
     )
   }
 
-  if (step === 'start') return <StartScreen onStart={() => setStep('consent')} />
+  // START: 안드로이드는 여기서 전체 화면 + 세로 고정 (#58, 버튼을 누른 순간에만 요청할 수 있다)
+  if (step === 'start') return <StartScreen onStart={() => { lockPortrait(); setStep('consent') }} />
   return (
     <>
       <ConsentScreen requesting={requesting} onAgree={agree} />

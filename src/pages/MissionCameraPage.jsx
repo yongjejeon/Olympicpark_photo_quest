@@ -10,12 +10,16 @@ import { getCurrentLocation } from '../lib/location.js'
 import { loadCurrentMission, saveCurrentMission, setMissionResult } from '../lib/missionFlow.js'
 import { pickNextMission } from '../lib/missionSelection.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
+import { relockPortrait, unlockOrientation } from '../lib/orientation.js'
 import { captureVideoFrame, resizePhoto } from '../lib/photo.js'
 import { saveDiary } from '../lib/records.js'
 import { useMissionCamera } from '../lib/useMissionCamera.js'
 
 // E. 미션 카메라 + 판정 중 (#23, docs/ui-design.md 4.5·4.6, Figma '미션 카메라 / 예시 촬영')
 // 앱 안 카메라에 원본을 겹쳐 보며 찍는다. 안 되면 휴대폰 기본 카메라 앱으로 대신 찍는다 (원본을 먼저 크게 보여줌).
+// 앱에서 이 화면만 가로로 돌릴 수 있다 (#58, 원본 사진이 대부분 가로). 가로면 찍기 판이 오른쪽 옆으로 간다 (phone-landscape:).
+
+const SIDE_PANEL = 'phone-landscape:w-[168px]'   // 가로일 때 오른쪽 찍기 판 폭
 
 const DEPS = { getCurrentLocation, resizePhoto, judge, saveDiary }
 
@@ -23,7 +27,7 @@ function GuideFrame() {
   // 구도 맞추기 테두리 (Figma 240 × 187, 흰 4px 모서리)
   const corner = 'absolute h-8 w-8 border-white'
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[42%] h-[187px] w-[240px] -translate-x-1/2 -translate-y-1/2">
+    <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[42%] h-[187px] w-[240px] -translate-x-1/2 -translate-y-1/2 phone-landscape:left-[calc((100%-168px)/2)] phone-landscape:top-1/2">
       <span className={`${corner} left-0 top-0 rounded-tl-lg border-l-4 border-t-4`} />
       <span className={`${corner} right-0 top-0 rounded-tr-lg border-r-4 border-t-4`} />
       <span className={`${corner} bottom-0 left-0 rounded-bl-lg border-b-4 border-l-4`} />
@@ -58,6 +62,11 @@ export default function MissionCameraPage() {
   const busyRef = useRef(false)
 
   useEffect(() => () => { if (judging?.previewUrl) URL.revokeObjectURL(judging.previewUrl) }, [judging?.previewUrl])
+  // 이 화면에서만 세로 고정을 푼다. 나가면 다시 세로로 (#58)
+  useEffect(() => {
+    unlockOrientation()
+    return relockPortrait
+  }, [])
 
   if (!mission) return <Navigate to="/game" replace />
   const originalSrc = missionPhotoSrc(mission.photo)
@@ -115,7 +124,7 @@ export default function MissionCameraPage() {
   )
 
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-[#173e32] text-white">
+    <div className="relative min-h-dvh overflow-hidden bg-[#173e32] text-white phone-landscape:fixed phone-landscape:inset-0 phone-landscape:z-40 phone-landscape:overflow-y-auto">
       {/* 앱 안 카메라 화면 (fallback이면 숨김). video는 처음부터 있어야 카메라를 연결할 수 있다 */}
       <video
         ref={camera.videoRef}
@@ -127,7 +136,7 @@ export default function MissionCameraPage() {
       />
       {camera.status === 'live' && <GuideFrame />}
 
-      <div className="relative z-10 flex items-start justify-between gap-3 px-[14px] pt-[19px]">
+      <div className="relative z-10 flex items-start justify-between gap-3 px-[14px] pt-[19px] phone-landscape:mr-[168px] phone-landscape:pt-3">
         <BackChip to="/game">미션으로</BackChip>
         {camera.status !== 'fallback' && <OriginalThumb src={originalSrc} big={bigThumb} onToggle={() => setBigThumb((v) => !v)} />}
       </div>
@@ -138,16 +147,16 @@ export default function MissionCameraPage() {
 
       {camera.status === 'fallback' ? (
         // 기본 카메라 앱 위에는 원본을 겹칠 수 없다 → 찍기 전에 원본을 크게 보여준다
-        <div className="relative z-10 px-5 pb-10 pt-6">
+        <div className="relative z-10 px-5 pb-10 pt-6 phone-landscape:mx-auto phone-landscape:max-w-xl">
           {camera.reason && <p className="mb-3 rounded-xl bg-white/10 px-4 py-3 text-sm leading-6">{camera.reason} 휴대폰 카메라로 찍어 주세요.</p>}
-          <img src={originalSrc} alt="원본 사진" className="w-full rounded-2xl border-2 border-line bg-mint object-contain" />
+          <img src={originalSrc} alt="원본 사진" className="w-full rounded-2xl border-2 border-line bg-mint object-contain phone-landscape:max-h-[60vh]" />
           <p className="mt-4 text-center font-jua text-xl leading-snug">원본을 잘 보고,<br />같은 자리에서 같은 방향으로 찍어 주세요</p>
           <GameButton onClick={() => fileInputRef.current?.click()} className="mt-5">📷 카메라 열기</GameButton>
           {phoneCameraInput}
         </div>
       ) : (
-        <div className="absolute inset-x-0 bottom-0 z-10 flex h-[222px] flex-col items-center bg-park-shade pb-[max(12px,env(safe-area-inset-bottom))] pt-7">
-          <p className="font-jua text-[22px]">구도를 맞췄다면 찍어봐!</p>
+        <div className={`absolute inset-x-0 bottom-0 z-10 flex h-[222px] flex-col items-center bg-park-shade pb-[max(12px,env(safe-area-inset-bottom))] pt-7 phone-landscape:inset-y-0 phone-landscape:left-auto phone-landscape:right-0 phone-landscape:h-auto phone-landscape:justify-center phone-landscape:px-3 phone-landscape:pb-0 phone-landscape:pt-0 phone-landscape:pr-[max(12px,env(safe-area-inset-right))] ${SIDE_PANEL}`}>
+          <p className="font-jua text-[22px] phone-landscape:text-center phone-landscape:text-[17px] phone-landscape:leading-snug">구도를 맞췄다면 찍어봐!</p>
           <button
             type="button"
             onClick={shoot}

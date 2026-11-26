@@ -8,6 +8,10 @@
 @import "@fontsource/noto-sans-kr/700.css";
 @import "@fontsource/nunito/800.css";
 
+/* 휴대폰을 옆으로 돌린 상태 (#58): 손가락으로 누르는 기기 + 가로 + 높이 500px 이하. PC 브라우저 창은 해당 없음.
+ * 클래스: phone-landscape:… (세로로 돌려 주세요 화면, 카메라 가로 배치) */
+@custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse));
+
 /*
  * 호야의 공원 모험 디자인 값 (Figma에서 읽은 값, docs/ui-figma.md 3~5장)
  * Tailwind 클래스로 쓴다: text-ink, border-line, bg-cream, bg-cta, bg-coin, bg-mint, text-forest,
@@ -86,6 +90,13 @@
   --animate-sway: sway 2.6s ease-in-out infinite;                        /* 호야 갸웃갸웃: 발을 축으로 좌우로 기울기 (#56, 떠오르지 않게) */
   --animate-pop-in: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;   /* 말풍선 톡 */
   --animate-rise-in: rise-in 0.45s ease-out backwards;                  /* 아래에서 올라오기 */
+  /* 세로로 돌려 주세요: 누운 휴대폰이 일어서기 (#58) */
+  --animate-stand-up: stand-up 2.2s ease-in-out infinite;
+  @keyframes stand-up {
+    0%, 25% { rotate: -90deg; }
+    55%, 100% { rotate: 0deg; }
+  }
+
   @keyframes sway {
     0%, 100% { rotate: -3deg; }
     50% { rotate: 3deg; }
