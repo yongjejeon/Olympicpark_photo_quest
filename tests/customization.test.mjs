@@ -9,6 +9,7 @@ const makeStorage = () => {
     return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)) }
 }
 const owned = ownedItemsFromHistory(['peace-gate', 'bench', 'straw-hat', 'explorer-vest', 'round-glasses'].map((itemId) => ({ type: 'spend', itemId })))
+const position = { x: 22.5, y: 73, scale: 1.25 }
 
 test('구매 기록 없는 사용자는 보유 아이템 없음; 같은 구매 ID를 중복 반환하지 않음', () => {
     assert.deepEqual(ownedItemsFromHistory([{ type: 'earn', itemId: 'bench' }]), [])
@@ -24,7 +25,7 @@ test('기존 코인 구매 내역을 보유 목록으로 사용하고 추가 코
         spendCoins({ amount: 30, itemId: 'peace-gate', label: '평화의 문' })
         assert.equal(getCoins(), 70)
         assert.equal(ownedItemsFromHistory(getCoinHistory())[0].id, 'peace-gate')
-        const next = placeLandmark(emptyCustomization(), 'slot1', 'peace-gate', owned)
+        const next = placeLandmark(emptyCustomization(), 'peace-gate', position, owned)
         saveCustomization(next, owned)
         assert.equal(getCoins(), 70)
     } finally {
@@ -32,20 +33,28 @@ test('기존 코인 구매 내역을 보유 목록으로 사용하고 추가 코
     }
 })
 
-test('고정 칸에 배치하고 이동할 때 중복 배치하지 않으며 기존 아이템을 교체할 수 있음', () => {
-    let state = placeLandmark(emptyCustomization(), 'slot1', 'peace-gate', owned)
-    state = placeLandmark(state, 'slot2', 'bench', owned)
-    state = placeLandmark(state, 'slot2', 'peace-gate', owned)
-    assert.deepEqual(state.home, { slot1: null, slot2: 'peace-gate', slot3: null, slot4: null })
-    state = placeLandmark(state, 'slot2', null, owned)
-    assert.deepEqual(state, emptyCustomization())
+test('같은 장식은 이동하고 크기가 바뀌며 겹친 다른 장식은 보존한다', () => {
+    let state = placeLandmark(emptyCustomization(), 'peace-gate', position, owned)
+    state = placeLandmark(state, 'bench', position, owned)
+    const moved = { x: 66, y: 20, scale: 1.6 }
+    state = placeLandmark(state, 'peace-gate', moved, owned)
+    assert.deepEqual(state.home, { 'peace-gate': moved, bench: position })
+    assert.deepEqual(placeLandmark(state, 'peace-gate', null, owned).home, { bench: position })
 })
 
-test('미보유 아이템, 잘못된 칸, 캐릭터 아이템을 랜드마크에 배치하지 않음', () => {
+test('미보유 아이템과 잘못된 좌표를 거르고 크기와 위치를 공원 안으로 제한한다', () => {
     const state = emptyCustomization()
-    assert.equal(placeLandmark(state, 'slot5', 'peace-gate', owned), state)
-    assert.equal(placeLandmark(state, 'slot1', 'lone-tree', owned), state)
-    assert.equal(placeLandmark(state, 'slot1', 'straw-hat', owned), state)
+    assert.equal(placeLandmark(state, 'bench', { ...position, x: NaN }, owned), state)
+    assert.equal(placeLandmark(state, 'lone-tree', position, owned), state)
+    assert.equal(placeLandmark(state, 'straw-hat', position, owned), state)
+    assert.deepEqual(placeLandmark(state, 'bench', { x: -10, y: 130, scale: 4 }, owned).home.bench, { x: 0, y: 100, scale: 2 })
+})
+
+test('서로 다른 보유 장식은 네 개보다 많이 배치할 수 있다', () => {
+    const ids = ['bench', 'flower-bed', 'peace-gate', 'lone-tree', 'rose-arch']
+    const items = ownedItemsFromHistory(ids.map((itemId) => ({ type: 'spend', itemId })))
+    const state = ids.reduce((next, id) => placeLandmark(next, id, position, items), emptyCustomization())
+    assert.deepEqual(Object.keys(normalizeCustomization(state, items).home), ids)
 })
 
 test('모자·옷·소품은 종류별 한 개 착용하며 다른 종류/미보유 아이템을 거부', () => {
@@ -60,7 +69,7 @@ test('모자·옷·소품은 종류별 한 개 착용하며 다른 종류/미보
 
 test('저장과 새로고침 복원, 저장 이전에는 원본 변경 없음', () => {
     const storage = makeStorage()
-    let state = placeLandmark(emptyCustomization(), 'slot4', 'bench', owned)
+    let state = placeLandmark(emptyCustomization(), 'bench', position, owned)
     state = equipItem(state, 'hat', 'straw-hat', owned)
     assert.deepEqual(getCustomization(owned, storage), emptyCustomization())
     assert.deepEqual(saveCustomization(state, owned, storage), state)
@@ -74,9 +83,7 @@ test('깨진 저장 데이터/중복 배치/잘못된 착용 ID 정리', () => {
     assert.deepEqual(getCustomization(owned, storage), emptyCustomization())
     assert.deepEqual(normalizeCustomization({ version: 99 }, owned), emptyCustomization())
     const state = normalizeCustomization({ version: 1, home: { slot1: 'bench', slot2: 'bench', slot3: 'straw-hat' }, character: { hat: 'bench', clothes: 'explorer-vest' } }, owned)
-    assert.equal(state.home.slot1, 'bench')
-    assert.equal(state.home.slot2, null)
-    assert.equal(state.home.slot3, null)
+    assert.deepEqual(state.home, { bench: { x: 7, y: 44, scale: 1 } })
     assert.equal(state.character.hat, null)
     assert.equal(state.character.clothes, 'explorer-vest')
 })
@@ -90,7 +97,6 @@ test('예전에 구매한 카메라와 놀이터는 꾸미기 보유 목록과 �
     const saved = { version: 1, home: { slot1: 'playground', slot2: 'bench' }, character: { accessory: 'camera' } }
     assert.deepEqual(items.map((item) => item.id), ['bench'])
     const restored = normalizeCustomization(saved, items)
-    assert.equal(restored.home.slot1, null)
-    assert.equal(restored.home.slot2, 'bench')
+    assert.deepEqual(restored.home, { bench: { x: 93, y: 44, scale: 1 } })
     assert.equal(restored.character.accessory, null)
 })

@@ -71,6 +71,31 @@ async function pressKey(key, modifiers = 0) {
     await command('Input.dispatchKeyEvent', { type: 'keyUp', key, modifiers })
 }
 
+async function point(selector, x = 0.5, y = 0.5) {
+    return evaluate(`(() => {
+        const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect()
+        return { x: r.left + r.width * ${x}, y: r.top + r.height * ${y} }
+    })()`)
+}
+
+async function dragBetween(start, end, touch = false) {
+    if (touch) {
+        await command('Emulation.setTouchEmulationEnabled', { enabled: true })
+        await command('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+        for (const fraction of [0.15, 0.5, 1]) {
+            await command('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{
+                x: start.x + (end.x - start.x) * fraction, y: start.y + (end.y - start.y) * fraction,
+            }] })
+        }
+        await command('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        await command('Emulation.setTouchEmulationEnabled', { enabled: false })
+    } else {
+        await command('Input.dispatchMouseEvent', { type: 'mousePressed', ...start, button: 'left', clickCount: 1 })
+        await command('Input.dispatchMouseEvent', { type: 'mouseMoved', ...end, buttons: 1 })
+        await command('Input.dispatchMouseEvent', { type: 'mouseReleased', ...end, button: 'left', clickCount: 1 })
+    }
+}
+
 async function shopIds() {
     return evaluate('[...document.querySelectorAll("main ul button")].map(button => button.dataset.itemId)')
 }
@@ -155,7 +180,7 @@ try {
     await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
     await command('Page.navigate', { url: origin + '/decorate' })
     await waitText('아직 보유한 아이템이 없어요')
-    await waitText('상점에서 구매하기')
+    assert.ok(await evaluate('Boolean(document.querySelector(\'main a[aria-label="상점에서 구매하기"]\'))'))
     assert.ok(!(await evaluate('document.body.innerText.includes("곧 열려요!")')))
     assert.ok(await evaluate('Boolean(document.querySelector(\'a[href="/shop"]\'))'))
     assert.equal(await evaluate('localStorage.getItem("photoquest.customization")'), null)
@@ -240,29 +265,46 @@ try {
     assert.deepEqual(await shopIds(), landmarkOrder)
     assert.equal(await evaluate('localStorage.getItem("photoquest.customization")'), null)
     console.log('PASS: 상점 16종·가격순 정렬, 착용·장식 상세, 코인 부족, 구매·목록 복귀 및 새로고침')
+    await click('nav a[href="/"]')
+    await waitText('탐험 시작')
+    const stage = '[role="group"][aria-label="내 공원"]'
+    const before = await point(stage)
+    await evaluate(`window.homeHoya = document.querySelector('[aria-label="호야 착용 미리보기"]');
+        window.homeBackground = document.querySelector('main .fixed.bg-cover'); true`)
     await click('nav a[href="/decorate"]')
     await waitText('호수 다리')
+    assert.ok(await evaluate(`window.homeHoya === document.querySelector('[aria-label="호야 착용 미리보기"]') &&
+        window.homeBackground === document.querySelector('main .fixed.bg-cover')`))
+    assert.deepEqual(await point(stage), before)
+    const bridge = '[data-landmark="lake-bridge"]'
+    const bench = '[data-landmark="bench"]'
     await click('button[data-item-id="lake-bridge"]')
-    await click('button[data-slot-id="slot1"]')
-    await waitText('배치 중')
-    assert.equal(await evaluate('localStorage.getItem("photoquest.customization")'), null)
-    // 버튼의 드래그/드롭 이벤트 경로도 검증한다.
-    await evaluate(`(() => {
-        const dataTransfer = new DataTransfer()
-        const item = document.querySelector('button[data-item-id="bench"]')
-        item.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer }))
-        document.querySelector('button[data-slot-id="slot2"]').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }))
-        return true
-    })()`)
-    await waitFor(() => evaluate('document.querySelector(\'button[data-slot-id="slot2"]\').getAttribute("aria-label").includes("벤치")'), '드롭 배치 실패')
+    await waitFor(() => evaluate('Boolean(document.querySelector("[data-landmark]"))'), '탭 배치 실패')
+    await dragBetween(await point('button[data-item-id="bench"]'), await point(stage, 0.22, 0.69), true)
+    const benchCenter = await point(bench)
+    const touchTarget = await point(stage, 0.22, 0.69)
+    assert.ok(Math.hypot(benchCenter.x - touchTarget.x, benchCenter.y - touchTarget.y) < 3, '터치 드롭 위치가 다름')
+    // 겹친 장식도 보관함에서 다시 선택하면 잡을 수 있다.
     await click('button[data-item-id="lake-bridge"]')
-    await click('button[data-slot-id="slot3"]')
-    assert.ok(await evaluate('document.querySelector(\'button[data-slot-id="slot1"]\').getAttribute("aria-label").includes("비어 있음")'))
+    const bridgeTarget = await point(stage, 0.75, 0.72)
+    await dragBetween(await point(bridge), bridgeTarget)
+    const placed = await point(bridge)
+    assert.ok(Math.hypot(placed.x - bridgeTarget.x, placed.y - bridgeTarget.y) < 3, '배치된 장식 이동 실패')
+    const width = () => evaluate(`document.querySelector('${bridge}').getBoundingClientRect().width`)
+    const initialWidth = await width()
+    await evaluate('document.querySelector("#landmark-size").focus()')
+    await pressKey('End')
+    assert.ok(Math.abs(await width() - initialWidth * 2) < 1, '최대 크기 미반영')
+    await pressKey('Home')
+    assert.ok(Math.abs(await width() - initialWidth / 2) < 1, '최소 크기 미반영')
+    await pressKey('ArrowRight')
+    await click(bench)
     await click('button[aria-label="공원 벤치 배치 해제"]')
-    assert.ok(await evaluate('document.querySelector(\'button[data-slot-id="slot2"]\').getAttribute("aria-label").includes("비어 있음")'))
-    console.log('PASS: 고정 칸 탭 배치/드롭/이동/해제 및 저장 전 미반영')
+    assert.ok(await evaluate(`!document.querySelector('${bench}')`))
+    assert.equal(await evaluate('localStorage.getItem("photoquest.customization")'), null)
+    console.log('PASS: 홈 장면 유지, 손가락과 마우스로 자유 배치, 크기 조절과 보관')
 
-    await clickText('캐릭터')
+    await clickText('호야 꾸미기')
     await click('button[data-item-id="explorer-hat"]')
     await clickText('옷')
     await click('button[data-item-id="explorer-vest"]')
@@ -275,12 +317,13 @@ try {
     await clickText('저장')
     await waitText('꾸미기를 저장했어요!')
     const saved = await evaluate('JSON.parse(localStorage.getItem("photoquest.customization"))')
-    assert.equal(saved.home.slot3, 'lake-bridge')
+    assert.equal(saved.home['lake-bridge'].scale, 0.51)
+    assert.ok(saved.home['lake-bridge'].x > 60)
     assert.deepEqual(saved.character, { hat: 'explorer-hat', clothes: 'explorer-vest', accessory: 'round-glasses' })
     await command('Page.reload')
     await waitText('내 공원 꾸미기')
-    await waitFor(() => evaluate('document.querySelector(\'button[data-slot-id="slot3"]\')?.getAttribute("aria-label").includes("호수 다리")'), '새로고침 배치 복원 실패')
-    await clickText('캐릭터')
+    await waitFor(() => evaluate(`Boolean(document.querySelector('${bridge}'))`), '새로고침 배치 복원 실패')
+    await clickText('호야 꾸미기')
     await waitFor(() => evaluate('document.querySelectorAll("[data-equipped]").length === 3'), '착용 복원 실패')
     console.log('PASS: 모자/옷/소품 착용 및 해제, 저장·새로고침 복원')
 
@@ -289,16 +332,28 @@ try {
         await sleep(100)
         assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, width + 'px 캐릭터 가로 오버플로')
     }
-    await clickText('홈')
-    for (const width of [320,375,390,430]) {
-        await command('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true })
-        await sleep(100)
-        assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, width + 'px 홈 꾸미기 가로 오버플로')
+    await clickText('공원 장식')
+    for (const [width, height] of [[320,568], [375,667], [390,844], [430,932]]) {
+        await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true })
+        const bounds = await evaluate(`(() => {
+            const park = document.querySelector('${stage}').getBoundingClientRect()
+            const tray = document.querySelector('[aria-label="꾸미기 도구"]').getBoundingClientRect()
+            return { overflow: document.documentElement.scrollWidth > innerWidth, parkEnd: park.bottom,
+                trayTop: tray.top, trayEnd: tray.bottom, navTop: document.querySelector('nav').getBoundingClientRect().top }
+        })()`)
+        assert.equal(bounds.overflow, false, width + 'px 가로 넘침')
+        assert.ok(bounds.parkEnd <= bounds.trayTop + 1 && bounds.trayEnd <= bounds.navTop, width + 'px 배치 영역 또는 보관함 가려짐')
     }
-    console.log('PASS: 홈/캐릭터 320·375·390·430px 반응형')
+    await click(bridge)
+    await evaluate(`document.querySelector('${bridge}').focus()`)
+    await pressKey('ArrowLeft')
+    const unsavedX = await evaluate(`document.querySelector('${bridge}').style.left`)
+    console.log('PASS: 작은 화면과 큰 화면에서 공원·보관함·탭바가 겹치지 않음')
     await click('nav a[href="/"]')
     await waitText('탐험 시작')
-    await waitFor(() => evaluate('Boolean(document.querySelector(\'[data-landmark-slot="slot3"][data-item-id="lake-bridge"]\'))'), '게임 홈 장식 미반영')
+    await waitFor(() => evaluate(`Boolean(document.querySelector('div${bridge}'))`), '게임 홈 장식 미반영')
+    assert.notEqual(await evaluate(`document.querySelector('${bridge}').style.left`), unsavedX)
+    assert.deepEqual(await evaluate('JSON.parse(localStorage.getItem("photoquest.customization"))'), saved)
     assert.equal(await evaluate('document.querySelectorAll("[data-equipped]").length'), 3)
     assert.equal(await evaluate(`(async () => (await import('/src/lib/coins.js')).getCoins())()`), 25)
     console.log('PASS: 게임 홈에 저장한 장식·착용 반영, 꾸미기 추가 코인 차감 없음')
@@ -398,8 +453,12 @@ try {
         await command('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: start.x, y: start.y - 50 }] })
         await command('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
         await waitFor(() => evaluate(`${catalog}.scrollTop > 0`), tab + ' 터치 스크롤 실패')
-        await command('Input.dispatchMouseEvent', { type: 'mouseWheel', x: start.x, y: start.y, deltaX: 0, deltaY: start.end + 10 })
-        await waitFor(() => evaluate(`Math.abs(${catalog}.scrollTop - ${start.end}) <= 1`), tab + ' 스크롤 끝 도달 실패')
+        // 터치 관성 중에는 첫 휠 입력이 멈춤 동작으로 소비될 수 있다.
+        await waitFor(async () => {
+            if (await evaluate(`Math.abs(${catalog}.scrollTop - ${start.end}) <= 1`)) return true
+            await command('Input.dispatchMouseEvent', { type: 'mouseWheel', x: start.x, y: start.y, deltaX: 0, deltaY: start.end + 10 })
+            return false
+        }, tab + ' 스크롤 끝 도달 실패')
         const end = await evaluate(`(() => {
             const list = ${catalog}
             const button = list.lastElementChild.querySelector('button')

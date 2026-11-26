@@ -1,11 +1,5 @@
 import peaceGate from '../../assets/images/landmark-peace-gate.svg'
-import bgPark from '../../assets/images/bg-park.jpg'
 import HoyaPlaceholder from './HoyaPlaceholder.jsx'
-import { HOME_SLOTS } from '../../lib/customization.js'
-
-const slotNames = ['왼쪽 위', '오른쪽 위', '왼쪽 아래', '오른쪽 아래']
-const slotPositions = ['left-[5%] top-[17%]', 'right-[5%] top-[17%]', 'left-[5%] bottom-[9%]', 'right-[5%] bottom-[9%]']
-const typeNames = { hat: '모자', clothes: '옷', accessory: '소품', landmark: '장식' }
 
 const shopArt = import.meta.glob('../../assets/images/shop/*.svg', { eager: true, import: 'default', query: '?no-inline' })
 
@@ -47,76 +41,5 @@ export function CharacterPreview({ character, items, compact = false, width = co
             </div>
             {!compact && !equipped.length && <p className="text-[11px] font-bold text-moss">아이템을 선택해 호야를 꾸며요</p>}
         </div>
-    )
-}
-
-// 같은 고정 좌표를 미리보기와 실제 홈에서 재사용한다.
-export function LandmarkSlots({ home, items, editing = false, selectedItem = null, onSlotClick, onDropItem, onRemove }) {
-    const byId = new Map(items.map((item) => [item.id, item]))
-    return HOME_SLOTS.map((slot, index) => {
-        const item = byId.get(home[slot])
-        const position = `absolute z-10 ${slotPositions[index]} flex h-[29%] w-[27%] items-center justify-center`
-        if (!editing && !item) return null
-        if (!editing) return <div key={slot} data-landmark-slot={slot} data-item-id={item.id} className={position}><ItemArtwork item={item} /></div>
-        return (
-            <div key={slot} className={position}>
-                <button type="button" aria-label={`${slotNames[index]} 배치 칸${item ? ', ' + item.name : ', 비어 있음'}`} data-slot-id={slot}
-                    onClick={() => onSlotClick(slot)}
-                    onDragOver={(event) => event.preventDefault()}
-                    onDrop={(event) => { event.preventDefault(); onDropItem(slot, event.dataTransfer.getData('text/plain')) }}
-                    className={`h-full w-full rounded-xl border-2 border-dashed p-1 ${selectedItem ? 'border-forest bg-mint/85' : 'border-line bg-cream/75'} focus-visible:outline-2 focus-visible:outline-forest`}>
-                    {item ? <ItemArtwork item={item} /> : <span className="font-jua text-lg text-moss">+</span>}
-                </button>
-                {item && <button type="button" aria-label={item.name + ' 배치 해제'} onClick={() => onRemove(slot)} className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full border-2 border-line bg-cream font-jua text-lg shadow-card">×</button>}
-            </div>
-        )
-    })
-}
-
-// 꾸미기 캐릭터 탭: 상점의 '입어보는 중' 미리보기처럼 공원 배경 위에 호야 (발밑 그림자 없음)
-export function CharacterStage({ character, items }) {
-    const empty = ![character.clothes, character.hat, character.accessory].some((id) => items.some((item) => item.id === id))
-    return (
-        <div className="@container relative isolate aspect-[4/3] w-full overflow-hidden rounded-game border-2 border-line bg-cover bg-center" style={{ backgroundImage: `url(${bgPark})` }}>
-            {/* 호야는 아래쪽에 두고 머리 위에 말풍선 자리를 남긴다 (입었을 때도 같은 크기·위치) */}
-            <div className="absolute left-1/2 top-[63%] w-[38%] -translate-1/2">
-                <CharacterPreview character={character} items={items} compact width="100%" />
-            </div>
-            {/* 아무것도 안 입었을 때: 호야 머리 위 말풍선 (게임 홈 말풍선과 같은 모양). 머리 가운데는 그림 폭의 43.5% → 상자의 47.5% */}
-            {empty && (
-                <p className="absolute left-[47.5%] top-[6%] -translate-x-1/2 origin-bottom whitespace-nowrap rounded-game border-2 border-line bg-white px-[0.7em] py-[0.35em] font-jua text-[min(17px,5.5cqw)] leading-tight shadow-game motion-safe:animate-pop-in">
-                    뭘 입어 볼까?
-                    <span aria-hidden="true" className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-line bg-white" />
-                </p>
-            )}
-        </div>
-    )
-}
-
-export function ParkPreview({ state, items, editing = false, selectedItem, onSlotClick, onDropItem, onRemove }) {
-    return (
-        <div className="relative isolate flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-game border-2 border-line bg-cover bg-center" style={{ backgroundImage: `url(${bgPark})` }}>
-            <CharacterPreview character={state.character} items={items} compact />
-            <LandmarkSlots home={state.home} items={items} editing={editing} selectedItem={selectedItem} onSlotClick={onSlotClick} onDropItem={onDropItem} onRemove={onRemove} />
-        </div>
-    )
-}
-
-export function ItemCard({ item, active, selected, onClick, draggable = false }) {
-    return (
-        <button type="button" aria-pressed={selected || active} data-item-id={item.id}
-            draggable={draggable} onDragStart={draggable ? (event) => { event.dataTransfer.setData('text/plain', item.id); event.dataTransfer.effectAllowed = 'move' } : undefined}
-            onClick={onClick}
-            className={`relative min-w-0 rounded-game border-2 p-1.5 text-center shadow-card ${selected ? 'border-forest bg-mint ring-2 ring-forest' : active ? 'border-line bg-equipped' : 'border-line bg-white'}`}>
-            <span className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-owned p-1">
-                <ItemArtwork item={item} />
-                {active && draggable && <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0px,transparent_7px,var(--color-park-shade)_8px,transparent_9px)] opacity-20" />}
-            </span>
-            <span className="mt-1 block break-words font-jua text-[15px] leading-tight">{item.name}</span>
-            {/* 공원 장식(홈 탭) 카드는 이름만: 배치 중은 대각선 줄무늬, 선택은 테두리로 보인다. 글씨는 화면 읽기 프로그램에만 */}
-            {draggable
-                ? (active || selected) && <span className="sr-only">{active ? '배치 중' : '선택됨'}</span>
-                : <span className="mt-1 block text-[10px] font-bold text-moss">{active ? '착용 중' : selected ? '선택됨' : typeNames[item.type]}</span>}
-        </button>
     )
 }
