@@ -13,7 +13,6 @@ import { missionPhotoSrc } from '../lib/missionPhotos.js'
 import { isPlayableMission, pickNextMission } from '../lib/missionSelection.js'
 import { getSuccessCount } from '../lib/records.js'
 import { useCountUp } from '../lib/useCountUp.js'
-import hoya from '../assets/icons/hoya.svg'
 
 // 전체 장소 수 = 게임에 쓸 수 있는 확정 미션 수 (지금 187, docs/ui-design.md 9장)
 const TOTAL_PLACES = missions.filter(isPlayableMission).length
@@ -101,13 +100,8 @@ export default function HomePage() {
       <div className="relative flex flex-1 flex-col items-center justify-center gap-4 py-4">
         <SpeechBubble>오늘은 어디를 탐험해볼까?</SpeechBubble>
         {/* 호야 (보이는 크기 168, docs/ui-figma.md 7장): 발을 축으로 좌우로 갸웃갸웃 (#56: 위아래로 움직이면 떠오르는 것처럼 보여서). 그림자는 그대로.
-            HomeDecorations가 착용 아이템·장식 자리를 둘레에 함께 그린다 (#39) */}
-        <HomeDecorations>
-          <div className="relative flex flex-col items-center">
-            <img src={hoya} alt="" aria-hidden="true" width={168} draggable={false} className="relative z-10 h-auto w-[168px] origin-bottom select-none motion-safe:animate-sway" />
-            <span aria-hidden="true" className="-mt-3 h-3 w-[110px] rounded-[50%] bg-shade opacity-30" />
-          </div>
-        </HomeDecorations>
+            HomeDecorations가 꾸미기에서 저장한 옷·모자를 입힌 호야와 공원 장식을 함께 그린다 (#39) */}
+        <HomeDecorations />
       </div>
 
       <div className="relative space-y-4">
