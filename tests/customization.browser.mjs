@@ -369,12 +369,27 @@ try {
     assert.ok(await evaluate(`document.querySelector('header h1').innerText === '호야 꾸미기' &&
         !document.querySelector('${stage}').innerText.includes('볼까?') &&
         document.querySelector('[aria-label="꾸미기 종류"] button[aria-pressed="true"]').getBoundingClientRect().height >= 40`))
+    const filter = '[aria-label="꾸미기 도구"] details'
+    const trigger = filter + ' summary'
+    const options = '[aria-label="캐릭터 아이템 종류"]'
     await click('button[data-item-id="explorer-hat"]')
-    await clickText('옷')
+    await command('Emulation.setTouchEmulationEnabled', { enabled: true })
+    const tap = async (selector) => {
+        await command('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [await point(selector)] })
+        await command('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    }
+    await tap(trigger)
+    await waitFor(() => evaluate(`document.querySelector('${filter}').open`), '아이템 종류 메뉴 터치 실패')
+    assert.ok(await evaluate(`document.querySelector('${options}').getBoundingClientRect().bottom <= document.querySelector('${trigger}').getBoundingClientRect().top`))
+    await tap(options + ' button:nth-child(2)')
+    await waitFor(() => evaluate(`!document.querySelector('${filter}').open && document.querySelector('${trigger}').innerText.trim() === '옷'`), '옷 목록으로 전환 실패')
+    await command('Emulation.setTouchEmulationEnabled', { enabled: false })
     await click('button[data-item-id="explorer-vest"]')
+    await click(trigger)
     await clickText('소품')
     await click('button[data-item-id="rose-pin"]')
     assert.equal(await evaluate('document.querySelectorAll("[data-equipped]").length'), 3)
+    await click(trigger)
     await clickText('착용 해제')
     assert.equal(await evaluate('document.querySelectorAll("[data-equipped]").length'), 2)
     await click('button[data-item-id="round-glasses"]')
@@ -390,13 +405,27 @@ try {
     await waitFor(() => evaluate(`Boolean(document.querySelector('${bridge}'))`), '새로고침 배치 복원 실패')
     await clickText('호야 꾸미기')
     await waitFor(() => evaluate('document.querySelectorAll("[data-equipped]").length === 3'), '착용 복원 실패')
-    console.log('PASS: 모자/옷/소품 착용 및 해제, 저장·새로고침 복원')
+    console.log('PASS: 아이템 종류 메뉴에서 모자·옷·소품 전환 및 착용 해제, 저장·새로고침 복원')
 
     for (const width of [320,375,390,430]) {
         await command('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true })
         await sleep(100)
-        assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, width + 'px 캐릭터 가로 오버플로')
+        assert.ok(await evaluate(`(() => {
+            const tabs = document.querySelector('[aria-label="꾸미기 종류"]').getBoundingClientRect()
+            const picker = document.querySelector('${trigger}').getBoundingClientRect()
+            const art = document.querySelector('[aria-label="보유 아이템"] img').getBoundingClientRect()
+            return document.documentElement.scrollWidth <= innerWidth && picker.left >= tabs.right &&
+                picker.top >= tabs.top && picker.bottom <= tabs.bottom && art.height >= 56
+        })()`), width + 'px 아이템 그림 크기 또는 종류 버튼 배치')
     }
+    await evaluate(`document.querySelector('${trigger}').focus()`)
+    const enter = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }
+    await command('Input.dispatchKeyEvent', { type: 'keyDown', ...enter, text: '\r' })
+    await command('Input.dispatchKeyEvent', { type: 'keyUp', ...enter })
+    await waitFor(() => evaluate(`document.querySelector('${filter}').open`), '키보드로 아이템 종류 열기 실패')
+    await pressKey('Tab')
+    await pressKey('Escape')
+    assert.ok(await evaluate(`!document.querySelector('${filter}').open && document.activeElement === document.querySelector('${trigger}')`))
     await clickText('공원 장식')
     for (const [width, height] of [[320,568], [375,667], [390,844], [430,932]]) {
         await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true })
