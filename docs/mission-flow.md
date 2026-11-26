@@ -10,7 +10,7 @@
 ## 1. 화면과 파일
 
 ```
-홈 '모험 시작'
+홈 '탐험 시작'
   └─▶ /game         사진 미션      src/pages/MissionPage.jsx        (D)
         └─ 촬영하러 가기
             └─▶ /game/shoot   미션 카메라   src/pages/MissionCameraPage.jsx  (E)  ← 탭바 없음
