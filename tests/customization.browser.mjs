@@ -412,6 +412,11 @@ try {
     assert.deepEqual(await inventoryIds(), allWearables)
     const dialog = '[role="dialog"][aria-modal="true"]'
     const savedDialog = dialog + '[aria-label="꾸미기를 저장했어요!"]'
+    const backdrop = () => evaluate(`(() => {
+        const style = getComputedStyle(document.querySelector('${dialog}').parentElement)
+        return [style.backgroundColor, style.backdropFilter]
+    })()`)
+    const clearBackdrop = ['rgba(0, 0, 0, 0)', 'none']
     await evaluate(`(() => {
         const write = Storage.prototype.setItem
         Storage.prototype.setItem = function(key, value) {
@@ -422,25 +427,31 @@ try {
     })()`)
     await clickText('저장')
     await waitFor(() => evaluate(`document.querySelector('${dialog} h2')?.textContent.includes('꾸미기를 저장하지 못했어요')`), '저장 실패 안내 누락')
+    assert.deepEqual(await backdrop(), clearBackdrop)
+    await sleep(1700)
+    assert.equal(await evaluate('location.pathname'), '/decorate', '실패 후 편집 화면이 닫힘')
     assert.equal(await evaluate('localStorage.getItem("photoquest.customization")'), null)
     await click(dialog + ' button')
     assert.ok(await evaluate('document.querySelector("header button").disabled === false'))
     await clickText('저장')
-    await waitFor(() => evaluate(`document.querySelector('${savedDialog} button')?.innerText === '확인'`), '저장 완료 팝업 누락')
+    await waitFor(() => evaluate(`document.querySelector('${savedDialog} h2')?.textContent === '꾸미기를 저장했어요!'`), '저장 완료 팝업 누락')
+    assert.deepEqual(await backdrop(), clearBackdrop)
+    assert.equal(await evaluate(`document.querySelector('${savedDialog} button')`), null)
     const saved = await evaluate('JSON.parse(localStorage.getItem("photoquest.customization"))')
     assert.equal(saved.home.bench, undefined)
     assert.ok(Math.abs(saved.home['lake-bridge'].scale - 2.45) < 0.001)
     assert.ok(Math.abs(saved.home['lake-bridge'].x - finalX) < 0.01)
     assert.deepEqual(saved.character, { hat: 'explorer-hat', clothes: 'explorer-vest', accessory: 'round-glasses' })
-    await click(savedDialog + ' button')
-    assert.ok(await evaluate(`!document.querySelector('${dialog}') && location.pathname === '/decorate' &&
-        document.querySelector('${trigger}').getAttribute('aria-pressed') === 'true' && document.querySelector('header button').disabled`))
-    const editorLoad = await evaluate('performance.timeOrigin')
+    await waitFor(() => evaluate(`location.pathname === '/' && !document.querySelector('${dialog}') &&
+        Boolean(document.querySelector('nav a[href="/"][aria-current="page"]'))`), '호야 꾸미기 저장 후 홈 자동 이동 실패')
+    const firstHomeLoad = await evaluate('performance.timeOrigin')
     await command('Page.reload')
-    await waitFor(() => evaluate(`performance.timeOrigin !== ${editorLoad} && Boolean(document.querySelector('${bridge}'))`), '새로고침 배치 복원 실패')
+    await waitFor(() => evaluate(`performance.timeOrigin !== ${firstHomeLoad} && Boolean(document.querySelector('${bridge}'))`), '새로고침 배치 복원 실패')
+    await click('nav a[href="/decorate"]')
+    await waitText('호야 꾸미기')
     await clickText('호야 꾸미기')
     await waitFor(() => evaluate('document.querySelectorAll("[data-equipped]").length === 3'), '착용 복원 실패')
-    console.log('PASS: 모자·옷·소품 착용, 저장 실패 후 재시도, 완료 팝업 확인 및 새로고침 복원')
+    console.log('PASS: 모자·옷·소품 착용, 저장 실패 후 재시도, 투명 배경의 완료 팝업과 홈 자동 이동·새로고침 복원')
 
     const trayLayout = () => evaluate(`(async () => {
         const tray = document.querySelector('[aria-label="꾸미기 도구"]')
@@ -536,6 +547,9 @@ try {
     const walletBefore = await evaluate('localStorage.getItem("photoquest.coins")')
     await clickText('30코인으로 구매')
     await waitText('구매할까요?')
+    const [shopColor, shopBlur] = await backdrop()
+    assert.notEqual(shopColor, clearBackdrop[0])
+    assert.notEqual(shopBlur, clearBackdrop[1])
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('[role="dialog"] dt, [role="dialog"] dd')].map(e => e.textContent)`),
         ['밀짚모자', '30코인', '구매 후 남는 코인', '70코인'])
     await pressKey('Tab', 8)
@@ -684,10 +698,8 @@ try {
     assert.deepEqual(await artOrderAt(overlap), ['hoya', 'bench', 'flower-bed'], '뒤쪽 꽃밭을 선택하면 앞의 벤치가 가려짐')
     await clickText('저장')
     await waitFor(() => evaluate(`Boolean(document.querySelector('${savedDialog}'))`), '공원 장식 저장 완료 팝업 누락')
-    await pressKey('Escape')
-    assert.ok(await evaluate(`!document.querySelector('${dialog}')`))
-    await click('nav a[href="/"]')
     await waitText('탐험 시작')
+    assert.equal(await evaluate('location.pathname'), '/', '공원 장식 저장 후 홈 자동 이동 실패')
     const homeLoad = await evaluate('performance.timeOrigin')
     await command('Page.reload')
     await waitFor(() => evaluate(`performance.timeOrigin !== ${homeLoad} && Boolean(document.querySelector('${flower}'))`), '홈에 꽃밭 복원 실패')

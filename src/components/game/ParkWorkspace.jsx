@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { DEFAULT_PLACEMENT, equipItem, normalizeCustomization, placeLandmark, saveCustomization } from '../../lib/customization.js'
 import { useOwnedItems, useSavedCustomization } from '../../lib/useCustomization.js'
 import { placementAt, useLandmarkDrag } from '../../lib/useLandmarkDrag.js'
@@ -10,25 +10,33 @@ import GameButton from './GameButton.jsx'
 import GameModal from './GameModal.jsx'
 import HomeDecorations from './HomeDecorations.jsx'
 
-const initialEditor = { draft: null, selectedId: null, tab: 'park', message: '' }
+const SAVE_NOTICE_MS = 1500
+const initialEditor = { draft: null, selectedId: null, tab: 'park', saveResult: null }
 
 function headerRow(active) {
     return `col-start-1 row-start-1 flex items-start justify-between gap-2 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-150 ${active ? 'visible opacity-100 motion-safe:delay-100' : 'invisible pointer-events-none opacity-0 motion-safe:-translate-y-1'}`
 }
 
 export default function ParkWorkspace({ editing, placeCount, children }) {
+    const navigate = useNavigate()
     const items = useOwnedItems()
     const saved = useSavedCustomization()
     const [editor, setEditor] = useState(initialEditor)
     if (!editing && editor !== initialEditor) setEditor(initialEditor)
-    const { draft, selectedId, tab, message } = editor
+    const { draft, selectedId, tab, saveResult } = editor
     const stageRef = useRef(null)
     const state = editing && draft ? normalizeCustomization(draft, items) : saved
     const dirty = editing && JSON.stringify(state) !== JSON.stringify(saved)
     const canMove = editing && tab === 'park'
 
+    useEffect(() => {
+        if (!editing || !saveResult?.success) return
+        const timer = setTimeout(() => navigate('/', { replace: true }), SAVE_NOTICE_MS)
+        return () => clearTimeout(timer)
+    }, [editing, saveResult, navigate])
+
     function updateEditor(changes) {
-        setEditor((current) => ({ ...current, message: '', ...changes }))
+        setEditor((current) => ({ ...current, saveResult: null, ...changes }))
     }
 
     function changePlacement(id, position) {
@@ -43,14 +51,14 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
     function save() {
         try {
             saveCustomization(state, items)
-            updateEditor({ draft: null, message: '꾸미기를 저장했어요!' })
+            updateEditor({ draft: null, saveResult: { success: true, message: '꾸미기를 저장했어요!' } })
         } catch (error) {
-            updateEditor({ message: error.message })
+            updateEditor({ saveResult: { success: false, message: error.message } })
         }
     }
 
-    function closeSaveMessage() {
-        updateEditor({ message: '' })
+    function closeSaveError() {
+        updateEditor({ saveResult: null })
     }
 
     const drag = useLandmarkDrag(stageRef, canMove, changePlacement)
@@ -92,10 +100,10 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
                     <div className="absolute inset-x-0 bottom-0 space-y-4">{children}</div>
                 )}
             </div>
-            {editing && message && (
-                <GameModal label={message} onClose={closeSaveMessage} className="space-y-5 text-center">
-                    <h2 className="text-balance break-keep font-jua text-[26px] leading-8">{message}</h2>
-                    <GameButton onClick={closeSaveMessage}>확인</GameButton>
+            {editing && saveResult && (
+                <GameModal label={saveResult.message} dimBackground={false} onClose={saveResult.success ? undefined : closeSaveError} className="space-y-5 text-center">
+                    <h2 className="text-balance break-keep font-jua text-[26px] leading-8">{saveResult.message}</h2>
+                    {!saveResult.success && <GameButton onClick={closeSaveError}>확인</GameButton>}
                 </GameModal>
             )}
         </div>
