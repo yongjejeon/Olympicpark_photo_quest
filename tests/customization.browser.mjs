@@ -75,14 +75,15 @@ async function shopIds() {
     return evaluate('[...document.querySelectorAll("main ul button")].map(button => button.dataset.itemId)')
 }
 
-async function checkDetailPreview(selector) {
+async function checkDetailPreview(selector, itemName) {
     const layout = await evaluate(`(() => {
         const heading = document.querySelector('main h1')
         const preview = heading.nextElementSibling
         const gap = preview.getBoundingClientRect().top - heading.getBoundingClientRect().bottom
-        return [heading.textContent, Boolean(preview.querySelector(${JSON.stringify(selector)})), Math.round(gap)]
+        const name = preview.nextElementSibling.querySelector('h2:first-child')
+        return [heading.textContent, Boolean(preview.querySelector(${JSON.stringify(selector)})), Math.round(gap), name?.innerText]
     })()`)
-    assert.deepEqual(layout, ['꾸미기 상점', true, 12], '상세 제목 바로 아래에 미리보기가 보여야 합니다.')
+    assert.deepEqual(layout, ['꾸미기 상점', true, 12, itemName], '상세 제목, 미리보기, 상품명 순서로 보여야 합니다.')
 }
 
 async function checkShopArt() {
@@ -170,6 +171,14 @@ try {
     assert.deepEqual(await shopIds(), ['round-glasses', 'straw-hat', 'knit-hat', 'explorer-hat', 'explorer-vest', 'winter-scarf', 'rose-pin'])
     await checkShopArt()
     assert.equal(await evaluate('document.querySelectorAll("main ul button:disabled").length'), 0)
+    const wearables = await evaluate(`import('/src/lib/items.js').then(({ items }) => items.filter(item => item.category === 'character'))`)
+    for (const { id, name } of wearables) {
+        await click(`button[data-item-id="${id}"]`)
+        await waitText('입어보는 중')
+        await checkDetailPreview(`[data-equipped="${id}"]`, name)
+        await clickText('목록으로')
+        await waitText('호야 꾸미기')
+    }
     await clickText('모자')
     assert.deepEqual(await shopIds(), ['straw-hat', 'knit-hat', 'explorer-hat'])
     await clickText('옷')
@@ -179,7 +188,6 @@ try {
     await clickText('전체')
     await click('button[data-item-id="straw-hat"]')
     await waitText('입어보는 중')
-    await checkDetailPreview('[data-equipped="straw-hat"]')
     assert.ok(await evaluate('Boolean(document.querySelector(\'nav a[href="/shop"][aria-current="page"]\'))'))
     await waitText('30코인이 더 필요해요.')
     await click('main a[href="/game"]')
@@ -216,7 +224,7 @@ try {
     await click('button[data-item-id="peace-gate"]')
     await waitText('평화의문 미니어처')
     await waitText('양쪽 날개를 펼친 평화의문 장식이에요.')
-    await checkDetailPreview('[role="img"][aria-label="평화의문 배치 미리보기"]')
+    await checkDetailPreview('[role="img"][aria-label="평화의문 배치 미리보기"]', '평화의문 미니어처')
     await clickText('목록으로')
     await waitFor(() => evaluate('location.pathname === "/shop"'), '장식 목록 복귀 실패')
     assert.deepEqual(await shopIds(), landmarkOrder)
