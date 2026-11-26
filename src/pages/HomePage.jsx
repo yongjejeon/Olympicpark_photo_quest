@@ -14,10 +14,10 @@ import { missionPhotoSrc } from '../lib/missionPhotos.js'
 import { isPlayableMission, pickNextMission } from '../lib/missionSelection.js'
 import { getSuccessCount } from '../lib/records.js'
 
-// 전체 장소 수 = 게임에 쓸 수 있는 확정 미션 수 (지금 187, docs/ui-design.md 9장)
+// 전체 장소 수 = 게임에 쓸 수 있는 확정 미션 수 (지금 179, 2026-11-26 8장 제외, docs/ui-design.md 9장)
 const TOTAL_PLACES = missions.filter(isPlayableMission).length
 
-/** 내 장소 n / 187 (Figma 게임 홈 왼쪽 위 작은 카드). 숫자를 불러오면 0에서 올라가며 카드가 살짝 튄다 */
+/** 내 장소 n / 전체 (Figma 게임 홈 왼쪽 위 작은 카드). 숫자를 불러오면 0에서 올라가며 카드가 살짝 튄다 */
 /** 호야 위 말풍선 (아래로 꼬리). 들어올 때 꼬리 쪽에서 톡 튀어나온다 */
 function SpeechBubble({ children }) {
   return (

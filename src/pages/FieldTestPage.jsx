@@ -9,15 +9,46 @@ import { deleteTestPhoto, forgetPasscode, getCounts, getPasscode, savePasscode, 
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
 import { isPlayableMission } from '../lib/missionSelection.js'
 import { resizePhoto } from '../lib/photo.js'
+import { zoneCenter } from '../lib/zoneMap.js'
+import zoneMap from '../assets/images/zone-map.jpg'
 
 // TEST: 판정 기준을 다시 맞추려고 공원에서 미션마다 사진을 모으는 화면 (docs/judge-season-test.md 4장).
 // 미션 원본을 보고 찍은 뒤, 내가 보기에 통과해야 하면 '통과 가능', 아니면 '통과 불가'로 표시해 올린다. 미션마다 20장 이상.
 // 시험이 끝나면 이 화면, 홈의 TEST 버튼, src/lib/fieldTest.js, server/field_test_photos.py 를 지운다.
 
 const SEASONS = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' }
+// 구역(A~K) → 랜드마크 → 번호 순. 구역별로 걸어 다니며 끝낼 수 있게
 const PLAYABLE = missions.filter(isPlayableMission)
-  .sort((a, b) => (a.landmark || '~').localeCompare(b.landmark || '~', 'ko') || a.id.localeCompare(b.id))
+  .sort((a, b) => a.zone.localeCompare(b.zone) || (a.landmark || '힣').localeCompare(b.landmark || '힣', 'ko') || a.id.localeCompare(b.id))
+const ZONES = [...new Set(PLAYABLE.map((m) => m.zone))]
 const GOAL = 20   // 미션마다 목표 장수
+
+/** 구역의 대표 장소 (미션이 많은 랜드마크 3개) */
+function zonePlaces(zone) {
+  const n = {}
+  for (const m of PLAYABLE) if (m.zone === zone && m.landmark) n[m.landmark] = (n[m.landmark] ?? 0) + 1
+  return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name]) => name)
+}
+
+/** 구역 진행: 목표를 채운 미션 수 / 미션 수 */
+function zoneProgress(zone, counts) {
+  const list = PLAYABLE.filter((m) => m.zone === zone)
+  const done = list.filter((m) => (counts[m.id]?.pass ?? 0) + (counts[m.id]?.fail ?? 0) >= GOAL).length
+  return { done, total: list.length }
+}
+
+function ZoneMap({ zone }) {
+  const center = zoneCenter(zone)
+  return (
+    <div className="relative overflow-hidden rounded-game border-2 border-line bg-white">
+      <img src={zoneMap} alt={`올림픽공원 구역 지도${zone ? `, ${zone} 구역 표시` : ''}`} className="block h-auto w-full" />
+      {center && (
+        <span aria-hidden="true" style={{ left: `${center.x}%`, top: `${center.y}%` }}
+          className="absolute h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-bark bg-bark/15 motion-safe:animate-pulse" />
+      )}
+    </div>
+  )
+}
 
 function PasscodeForm({ error, onSubmit }) {
   const [value, setValue] = useState('')
@@ -43,30 +74,66 @@ function CountBadge({ count }) {
   )
 }
 
-function MissionList({ counts, onOpen }) {
+function MissionRow({ m, count, onOpen }) {
+  return (
+    <li>
+      <button type="button" onClick={() => onOpen(m.id)}
+        className="flex w-full items-center gap-3 rounded-game border-2 border-line bg-white p-2 text-left shadow-card active:translate-y-0.5 active:shadow-none">
+        <img src={missionPhotoSrc(m.photo)} alt="" loading="lazy" className="h-14 w-20 shrink-0 rounded-lg object-cover" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-jua text-base">{m.landmark || m.title}</span>
+          <span className="block text-xs text-moss">{m.id} · {SEASONS[m.season] ?? m.season} · {m.takenAt?.slice(0, 4)}</span>
+        </span>
+        <CountBadge count={count} />
+      </button>
+    </li>
+  )
+}
+
+function MissionList({ counts, zone, onZone, onOpen }) {
   const [query, setQuery] = useState('')
-  const shown = PLAYABLE.filter((m) => !query || `${m.id} ${m.landmark ?? ''} ${m.title} ${SEASONS[m.season] ?? ''}`.includes(query.trim()))
+  const q = query.trim()
   const total = Object.values(counts).reduce((sum, c) => sum + c.pass + c.fail, 0)
+  const zones = zone ? [zone] : ZONES
   return (
     <div className="space-y-3">
-      <p className="text-sm text-moss">지금까지 <b className="text-ink">{total}장</b> · 미션 {Object.keys(counts).length}개 · 목표 미션마다 {GOAL}장</p>
+      <p className="text-sm text-moss">지금까지 <b className="text-ink">{total}장</b> · 목표 미션마다 {GOAL}장 (✅ 초록 = 다 찍은 미션)</p>
+
+      {/* 구역 고르기: 구역마다 다 찍은 미션 수 / 미션 수 */}
+      <div role="group" aria-label="구역" className="flex flex-wrap gap-1.5">
+        <button type="button" aria-pressed={!zone} onClick={() => onZone(null)}
+          className={`min-h-9 rounded-full border-2 border-line px-3 font-jua text-sm ${!zone ? 'bg-forest text-white' : 'bg-white shadow-game'}`}>전체</button>
+        {ZONES.map((z) => {
+          const { done, total: n } = zoneProgress(z, counts)
+          return (
+            <button key={z} type="button" aria-pressed={zone === z} onClick={() => onZone(z)} aria-label={`${z} 구역, ${n}개 중 ${done}개 다 찍음`}
+              className={`min-h-9 rounded-full border-2 border-line px-2.5 font-jua text-sm ${zone === z ? 'bg-forest text-white' : done === n ? 'bg-cta shadow-game' : 'bg-white shadow-game'}`}>
+              {z} <span className="font-num text-xs font-extrabold">{done}/{n}</span>
+            </button>
+          )
+        })}
+      </div>
+      {zone && <ZoneMap zone={zone} />}
+
       <input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="미션 찾기" placeholder="장소, 미션 번호, 계절로 찾기 (예: 나홀로나무, 겨울)"
         className="h-11 w-full rounded-game border-2 border-line bg-white px-3" />
-      <ul className="space-y-2">
-        {shown.map((m) => (
-          <li key={m.id}>
-            <button type="button" onClick={() => onOpen(m.id)}
-              className="flex w-full items-center gap-3 rounded-game border-2 border-line bg-white p-2 text-left shadow-card active:translate-y-0.5 active:shadow-none">
-              <img src={missionPhotoSrc(m.photo)} alt="" loading="lazy" className="h-14 w-20 shrink-0 rounded-lg object-cover" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-jua text-base">{m.landmark || m.title}</span>
-                <span className="block text-xs text-moss">{m.id} · {SEASONS[m.season] ?? m.season} · {m.takenAt?.slice(0, 4)}</span>
-              </span>
-              <CountBadge count={counts[m.id]} />
-            </button>
-          </li>
-        ))}
-      </ul>
+
+      {zones.map((z) => {
+        const list = PLAYABLE.filter((m) => m.zone === z && (!q || `${m.id} ${m.landmark ?? ''} ${m.title} ${SEASONS[m.season] ?? ''}`.includes(q)))
+        if (!list.length) return null
+        const { done, total: n } = zoneProgress(z, counts)
+        return (
+          <section key={z} aria-label={`${z} 구역`} className="space-y-2">
+            <h2 className="flex items-baseline justify-between gap-2 border-b-2 border-line/20 pb-1 pt-2">
+              <span className="font-jua text-xl">{z} 구역 <span className="text-sm text-moss">{zonePlaces(z).join(' · ')}</span></span>
+              <span className="shrink-0 font-num text-sm font-extrabold">{done}/{n}</span>
+            </h2>
+            <ul className="space-y-2">
+              {list.map((m) => <MissionRow key={m.id} m={m} count={counts[m.id]} onOpen={onOpen} />)}
+            </ul>
+          </section>
+        )
+      })}
     </div>
   )
 }
@@ -127,7 +194,7 @@ function MissionShoot({ mission, count, onSaved, onUndone, onMove }) {
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate font-jua text-2xl">{mission.landmark || mission.title}</p>
-          <p className="text-xs text-moss">{mission.id} · {SEASONS[mission.season] ?? mission.season} · {mission.takenAt}</p>
+          <p className="text-xs text-moss">{mission.zone} 구역 · {mission.id} · {SEASONS[mission.season] ?? mission.season} · {mission.takenAt}</p>
         </div>
         <CountBadge count={count} />
       </div>
@@ -197,14 +264,18 @@ export default function FieldTestPage() {
     })
   }
 
-  function open(id) {
-    setParams(id ? { m: id } : {})
+  // 고른 구역(?z=A)은 미션을 열고 돌아와도 남는다. 이전·다음 미션은 그 구역 안에서만
+  const zone = ZONES.includes(params.get('z')) ? params.get('z') : null
+
+  function open(id, z = zone) {
+    setParams({ ...(z ? { z } : {}), ...(id ? { m: id } : {}) })
     window.scrollTo(0, 0)
   }
 
   function move(step) {
-    const i = PLAYABLE.findIndex((m) => m.id === missionId)
-    open(PLAYABLE[(i + step + PLAYABLE.length) % PLAYABLE.length].id)
+    const list = zone ? PLAYABLE.filter((m) => m.zone === zone) : PLAYABLE
+    const i = list.findIndex((m) => m.id === missionId)
+    open(list[(i + step + list.length) % list.length].id)
   }
 
   return (
@@ -222,7 +293,7 @@ export default function FieldTestPage() {
           <MissionShoot key={mission.id} mission={mission} count={counts[mission.id]}
             onSaved={(id, label) => bump(id, label, 1)} onUndone={(id, label) => bump(id, label, -1)} onMove={move} />
         ) : (
-          <MissionList counts={counts} onOpen={open} />
+          <MissionList counts={counts} zone={zone} onZone={(z) => open(null, z)} onOpen={(id) => open(id)} />
         )}
       </GamePanel>
     </ParkScreen>
