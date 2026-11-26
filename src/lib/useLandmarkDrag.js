@@ -12,6 +12,15 @@ export function landmarkStyle({ x, y, scale }) {
     }
 }
 
+// 장식 원화(110 × 78)에서 땅에 닿는 선을 실제 공원 좌표로 옮긴다.
+export function landmarkDepth({ y, scale }, park, groundY = 66) {
+    const width = park.width * BASE_WIDTH * scale / 100
+    const height = width / ASPECT_RATIO
+    const top = (park.height - height) * y / 100
+    const artScale = Math.min(width / 110, height / 78)
+    return Math.round(top + height / 2 + (groundY - 78 / 2) * artScale)
+}
+
 // x/y는 그림을 제외한 이동 가능 거리의 백분율이다. 양 끝에 놓아도 그림 전체가 공원 안에 남는다.
 export function placementAt(bounds, clientX, clientY, scale, grabX = 0.5, grabY = 0.5) {
     const width = bounds.width * BASE_WIDTH * scale / 100

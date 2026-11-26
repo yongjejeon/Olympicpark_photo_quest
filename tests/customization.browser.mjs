@@ -78,6 +78,18 @@ async function point(selector, x = 0.5, y = 0.5) {
     })()`)
 }
 
+// 투명한 편집 버튼 아래에 실제 그림이 어떤 순서로 칠해졌는지 읽는다.
+async function artOrderAt({ x, y }) {
+    return evaluate(`(() => {
+        const style = document.createElement('style')
+        style.textContent = '[aria-label="내 공원"] img { pointer-events: auto }'
+        document.head.append(style)
+        const images = document.elementsFromPoint(${x}, ${y}).filter(node => node.tagName === 'IMG')
+        style.remove()
+        return [...new Set(images.map(img => img.closest('[data-landmark]')?.dataset.landmark ?? 'hoya'))]
+    })()`)
+}
+
 async function dragBetween(start, end, touch = false) {
     if (touch) {
         await command('Emulation.setTouchEmulationEnabled', { enabled: true })
@@ -306,7 +318,7 @@ try {
     const width = () => evaluate(`document.querySelector('${bridge}').getBoundingClientRect().width`)
     const initialWidth = await width()
     assert.equal(await evaluate('document.querySelectorAll("main input[type=range]").length'), 0)
-    const handle = (label) => `${bridge} [aria-label="호수 다리 ${label} 모서리 크기 조절"]`
+    const handle = (label) => `[aria-label="호수 다리 ${label} 모서리 크기 조절"]`
     const firstGrip = await point(handle('왼쪽 위'))
     await command('Emulation.setTouchEmulationEnabled', { enabled: true })
     await command('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [firstGrip] })
@@ -336,9 +348,9 @@ try {
     assert.ok(Math.abs(await width() - initialWidth * 2.45) < 1, '키보드 크기 조절 실패')
     const finalX = await evaluate(`parseFloat(document.querySelector('${bridge}').style.left)`)
     await click('button[aria-label="공원 벤치 이동"]')
-    const removeBench = `${bench} button[aria-label="공원 벤치 배치 해제"]`
+    const removeBench = 'button[aria-label="공원 벤치 배치 해제"]'
     assert.equal(await evaluate(`document.querySelector('${removeBench}').textContent`), '−')
-    assert.equal(await evaluate(`document.querySelectorAll('${bench} [role="slider"]').length`), 3)
+    assert.equal(await evaluate(`document.querySelectorAll('${stage} [role="slider"]').length`), 3)
     assert.ok(await evaluate(`!/%|보관/.test(document.querySelector('[aria-label="꾸미기 도구"]').innerText)`))
     const corner = await point(bench, 1, 0)
     assert.ok(await evaluate(`document.elementFromPoint(${corner.x}, ${corner.y})?.closest('button') === document.querySelector('${removeBench}')`))
@@ -554,6 +566,49 @@ try {
     })()`), '가로 스와이프로 마지막 보유 아이템까지 볼 수 없음')
     assert.equal(await evaluate('document.querySelectorAll("[data-landmark]").length'), 1)
     console.log('PASS: 작은 화면의 큰 아이템 그림, 스크롤바 없이 가로 스와이프')
+
+    await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+    await click('button[data-item-id="lake-bridge"]')
+    await click('button[aria-label="호수 다리 배치 해제"]')
+    await click('button[data-item-id="flower-bed"]')
+    const flower = '[data-landmark="flower-bed"]'
+    await evaluate('document.fonts.ready.then(() => true)')
+    const hoyaFeet = await point('[aria-label="호야 착용 미리보기"]', 0.46, 1)
+    const overlap = { x: hoyaFeet.x, y: hoyaFeet.y - 10 }
+    const flowerWidth = await evaluate(`document.querySelector('${flower}').getBoundingClientRect().width`)
+    // 꽃밭 그림 가운데에서 흙 아랫선까지 원화 기준 27px. 발보다 5px 위/아래에 놓는다.
+    const centerY = hoyaFeet.y - flowerWidth * 27 / 110
+    const behind = { x: hoyaFeet.x, y: centerY - 5 }
+    const front = { x: hoyaFeet.x, y: centerY + 5 }
+    await command('Emulation.setTouchEmulationEnabled', { enabled: true })
+    const touch = (type, position) => command('Input.dispatchTouchEvent', { type, touchPoints: position ? [position] : [] })
+    await touch('touchStart', await point(flower))
+    await touch('touchMove', behind)
+    await waitFor(async () => Math.abs((await point(flower)).y - behind.y) < 1, '꽃밭이 발 뒤쪽으로 이동하지 않음')
+    assert.deepEqual(await artOrderAt(overlap), ['hoya', 'flower-bed'], '선택한 꽃밭이 호야 뒤에 놓이지 않음')
+    await touch('touchMove', front)
+    await waitFor(async () => (await artOrderAt(overlap))[0] === 'flower-bed', '드래그 중 발 앞에서 순서가 바뀌지 않음')
+    await touch('touchMove', behind)
+    await touch('touchEnd')
+    await command('Emulation.setTouchEmulationEnabled', { enabled: false })
+    const grip = await point('[aria-label="꽃밭 오른쪽 아래 모서리 크기 조절"]')
+    await dragBetween(grip, { x: grip.x + 28, y: grip.y + 21 }, true)
+    assert.deepEqual(await artOrderAt(overlap), ['flower-bed', 'hoya'], '크기를 키운 꽃밭이 발 앞에 놓이지 않음')
+    await dragBetween(await point(flower), { x: behind.x, y: behind.y - 10 })
+    await click('button[data-item-id="bench"]')
+    await dragBetween(await point(bench), { x: hoyaFeet.x, y: hoyaFeet.y - flowerWidth * 25 / 110 - 2 })
+    await click('button[data-item-id="flower-bed"]')
+    assert.deepEqual(await artOrderAt(overlap), ['hoya', 'bench', 'flower-bed'], '뒤쪽 꽃밭을 선택하면 앞의 벤치가 가려짐')
+    await clickText('저장')
+    await waitText('꾸미기를 저장했어요!')
+    await click('nav a[href="/"]')
+    await waitText('탐험 시작')
+    const homeLoad = await evaluate('performance.timeOrigin')
+    await command('Page.reload')
+    await waitFor(() => evaluate(`performance.timeOrigin !== ${homeLoad} && Boolean(document.querySelector('${flower}'))`), '홈에 꽃밭 복원 실패')
+    await evaluate('document.fonts.ready.then(() => true)')
+    assert.deepEqual(await artOrderAt(overlap), ['hoya', 'bench', 'flower-bed'], '홈에서 저장한 장식의 앞뒤가 달라짐')
+    console.log('PASS: 꽃밭의 바닥과 호야의 발 위치에 따른 드래그·크기 조절·저장 후 그리기 순서')
 } finally {
     socket?.close()
     if (chrome && chrome.exitCode === null) {
