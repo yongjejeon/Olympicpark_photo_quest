@@ -36,15 +36,40 @@ test('사진 개수가 치우쳐도 구역부터 균등하게 선택한다', () 
     assert.equal(result.zone, 'B')
 })
 
-test('다른 구역에 confirmed 미션이 없으면 null을 반환한다', () => {
+test('다른 구역에 남은 미션이 없으면 같은 구역에서 고르고, 지금 미션은 다시 고르지 않는다', () => {
     const input = [
         { id: 'm1', zone: 'A', photo: 'photos/m1.jpg', status: 'confirmed' },
         { id: 'm2', zone: 'A', photo: 'photos/m2.jpg', status: 'confirmed' },
         { id: 'm3', zone: 'B', photo: 'photos/m3.jpg', status: 'excluded' },
         { id: 'm4', zone: null, photo: 'photos/m4.jpg', status: 'confirmed' },
     ]
-    assert.equal(pickNextMission(input, input[0]), null)
+    assert.equal(pickNextMission(input, input[0]).id, 'm2')
     assert.equal(pickNextMission(input, null, () => 0).id, 'm1')
+    assert.equal(pickNextMission([input[0]], input[0]), null)
+})
+
+test('이미 찾은 미션(사진일기)은 다시 나오지 않는다', () => {
+    const found = new Set(missions.filter((m) => m.status === 'confirmed').slice(0, 150).map((m) => m.id))
+    let previous = null
+    for (let n = 0; n < 500; n += 1) {
+        const current = pickNextMission(missions, previous, () => (n % 97) / 97, found)
+        assert.ok(current)
+        assert.ok(!found.has(current.id), `${current.id}는 이미 찾은 미션`)
+        previous = current
+    }
+})
+
+test('모두 찾으면 null', () => {
+    const found = new Set(missions.map((m) => m.id))
+    assert.equal(pickNextMission(missions, null, Math.random, found), null)
+})
+
+test('한 장만 남으면 그 미션이 나온다 (같은 구역이어도)', () => {
+    const playable = missions.filter((m) => m.status === 'confirmed' && m.zone)
+    const last = playable.at(-1)
+    const previous = playable.find((m) => m.zone === last.zone && m.id !== last.id)
+    const found = new Set(playable.filter((m) => m.id !== last.id).map((m) => m.id))
+    assert.equal(pickNextMission(missions, previous, Math.random, found).id, last.id)
 })
 
 test('저장해 둔 미션 id로 같은 미션을 다시 찾는다 (탭 이동·새로고침 후 유지)', async () => {
