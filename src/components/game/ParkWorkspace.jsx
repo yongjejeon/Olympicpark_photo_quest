@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { DEFAULT_PLACEMENT, equipItem, normalizeCustomization, placeLandmark, saveCustomization } from '../../lib/customization.js'
 import { useOwnedItems, useSavedCustomization } from '../../lib/useCustomization.js'
 import { placementAt, useLandmarkDrag } from '../../lib/useLandmarkDrag.js'
@@ -10,7 +10,7 @@ import GameButton from './GameButton.jsx'
 import GameModal from './GameModal.jsx'
 import HomeDecorations from './HomeDecorations.jsx'
 
-const initialEditor = { draft: null, selectedId: null, tab: 'park', saveError: '' }
+const initialEditor = { draft: null, selectedId: null, tab: 'park', saveResult: null }
 
 function headerRow(active) {
     return `col-start-1 row-start-1 flex items-start justify-between gap-2 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-150 ${active ? 'visible opacity-100 motion-safe:delay-100' : 'invisible pointer-events-none opacity-0 motion-safe:-translate-y-1'}`
@@ -18,21 +18,18 @@ function headerRow(active) {
 
 export default function ParkWorkspace({ editing, placeCount, children }) {
     const navigate = useNavigate()
-    const location = useLocation()
     const items = useOwnedItems()
     const saved = useSavedCustomization()
     const [editor, setEditor] = useState(initialEditor)
     if (!editing && editor !== initialEditor) setEditor(initialEditor)
-    const { draft, selectedId, tab, saveError } = editor
-    const savedOnHome = !editing && location.state?.customizationSaved === true
-    const saveMessage = savedOnHome ? '꾸미기를 저장했어요!' : saveError
+    const { draft, selectedId, tab, saveResult } = editor
     const stageRef = useRef(null)
     const state = editing && draft ? normalizeCustomization(draft, items) : saved
     const dirty = editing && JSON.stringify(state) !== JSON.stringify(saved)
     const canMove = editing && tab === 'park'
 
     function updateEditor(changes) {
-        setEditor((current) => ({ ...current, saveError: '', ...changes }))
+        setEditor((current) => ({ ...current, saveResult: null, ...changes }))
     }
 
     function changePlacement(id, position) {
@@ -47,16 +44,19 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
     function save() {
         try {
             saveCustomization(state, items)
+            updateEditor({ draft: null, saveResult: { success: true, message: '꾸미기를 저장했어요!' } })
         } catch (error) {
-            updateEditor({ saveError: error.message })
-            return
+            updateEditor({ saveResult: { success: false, message: error.message } })
         }
-        navigate('/', { replace: true, state: { customizationSaved: true } })
     }
 
     function closeSaveMessage() {
-        if (savedOnHome) navigate('/', { replace: true })
-        else updateEditor({ saveError: '' })
+        updateEditor({ saveResult: null })
+    }
+
+    function confirmSave() {
+        closeSaveMessage()
+        if (saveResult.success) navigate('/', { replace: true })
     }
 
     const drag = useLandmarkDrag(stageRef, canMove, changePlacement)
@@ -98,10 +98,10 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
                     <div className="absolute inset-x-0 bottom-0 space-y-4">{children}</div>
                 )}
             </div>
-            {saveMessage && (
-                <GameModal label={saveMessage} dimBackground={false} onClose={closeSaveMessage} className="space-y-5 text-center">
-                    <h2 className="text-balance break-keep font-jua text-[26px] leading-8">{saveMessage}</h2>
-                    <GameButton onClick={closeSaveMessage}>확인</GameButton>
+            {editing && saveResult && (
+                <GameModal label={saveResult.message} dimBackground={false} onClose={closeSaveMessage} className="space-y-5 text-center">
+                    <h2 className="text-balance break-keep font-jua text-[26px] leading-8">{saveResult.message}</h2>
+                    <GameButton onClick={confirmSave}>확인</GameButton>
                 </GameModal>
             )}
         </div>
