@@ -94,7 +94,7 @@ npm run dev
 
 ## 4. 배포 (#22)
 
-### 지금 배포된 곳 (2026-11-25)
+### 지금 배포된 곳 (2026-11-25, 판정 서버는 2026-11-26 judge:v6)
 
 | | 어디 | 주소 |
 |---|---|---|
@@ -104,8 +104,24 @@ npm run dev
 - Vercel 환경변수: `VITE_JUDGE_URL` = 판정 서버 주소. 바꾸면 Vercel에서 다시 배포해야 앱에 반영된다 (빌드할 때 앱 안에 들어가는 값).
 - 서버 설정: 2 CPU, 메모리 2GB, 한 대가 동시에 4건까지, 최대 2대, 안 쓰면 0대. 허용 주소(CORS)는 정식 주소 + `olympicpark-photo-quest…vercel.app` 미리보기 주소 + 내 PC(5173, 5174).
 
+### 판정 서버가 하는 일 (2026-11-26, `judge:v6`)
+
+| 주소 | 하는 일 | 파일 | 잠금 |
+|---|---|---|---|
+| `GET /health` | 깨우기·상태 (미션 수, 기준값) | `app.py` | 없음 |
+| `POST /judge` | 사진 판정 | `app.py`, `judge_core.py` | 없음 |
+| `POST /photos`, `GET /missions/{id}/photos` | 시민 기록 공유·보기 (#13) | `shared_photos.py` | 없음 (공개 버킷 `shared-photos` + 표 `shared_photos`) |
+| `POST /records` | 성공 사진 + 위치 보관, '사진·위치 보관' 동의한 사람만 앱이 보냄 (#84) | `success_records.py` | 없음 (비공개 버킷 `success-records`, 저장만 하고 지우기·읽기 주소는 없음) |
+| `/field-test/*` | 현장 시험 사진 모으기 (TEST 화면, #79). **시험이 끝나면 지운다** | `field_test_photos.py` | 암호 `X-Test-Passcode` (비공개 버킷 `field-test`) |
+
+비밀 값 (모두 Google Secret Manager → Cloud Run 환경변수, 저장소에는 없음):
+- `supabase-secret-key` → `SUPABASE_SECRET_KEY` (+ 일반 환경변수 `SUPABASE_URL`)
+- `field-test-passcode` → `FIELD_TEST_PASSCODE` (TEST 화면 암호, 시험이 끝나면 지운다)
+
+버킷은 처음 저장할 때 서버가 비공개로 만든다 (`field-test`, `success-records`).
+
 ### 판정 서버를 다시 배포하는 법
-서버 코드(`app.py`, `judge_core.py`, `shared_photos.py`)나 기준 데이터(`references.npz`)를 바꿨을 때:
+서버 코드(`app.py`, `judge_core.py`, `shared_photos.py`, `success_records.py`, `field_test_photos.py`)나 기준 데이터(`references.npz`)를 바꿨을 때:
 ```
 # Docker Desktop 켜고, gcloud 로그인 된 상태에서 (태그는 매번 새로: v3, v4, ...)
 server\.venv\Scripts\python.exe server\deploy_cloudrun.py --tag v3
@@ -115,7 +131,8 @@ server\.venv\Scripts\python.exe server\deploy_cloudrun.py --tag v3
 - **배포는 이미지만 바꾼다.** 서비스에 저장된 설정(허용 주소, `SUPABASE_URL`, Supabase 키 연결)은 그대로 남는다.
 - 이미지는 올렸는데 마지막 배포만 실패했을 때: `--tag v3 --no-build` (다시 빌드하지 않고 배포만)
 - 허용할 앱 주소를 바꿀 때: 스크립트 위쪽의 `ALLOWED_ORIGINS`·`ALLOWED_ORIGIN_REGEX`를 고치고 `--origins`
-- 지금 서비스: 이미지 `judge:v2` (2026-11-25, #13 시민 기록 API 포함). Supabase 키는 Google Secret Manager의 `supabase-secret-key` (`docs/issue-13-implementation.md`)
+- 지금 서비스: 이미지 `judge:v6` (2026-11-26). 이력: v2 시민 기록 API(#13) → v3 시민 기록 페이지 나누기(#54) → v4 TEST 사진 모으기(#79) → v5 TEST 목록 동시에 읽기(#82) → v6 성공 기록 `/records`(#84). Supabase 키는 Google Secret Manager의 `supabase-secret-key` (`docs/issue-13-implementation.md`)
+- 새 비밀 값을 연결할 때 (예: TEST 암호): `gcloud run services update judge --update-secrets ENV이름=비밀이름:latest`. 서비스 계정(`…-compute@developer.gserviceaccount.com`)에 그 비밀의 `secretmanager.secretAccessor` 권한이 있어야 한다. 비밀 값은 대화·코드에 쓰지 말고 터미널에서 직접 넣는다
 - 윈도우 주의: `gcloud.cmd`는 명령 창을 거치며 `^`를 지워 버린다 (허용 주소의 구분자 `^@^`, 정규식의 `^`). 스크립트는 SDK 안의 파이썬으로 `gcloud.py`를 직접 실행해 이 문제를 피한다. 손으로 칠 때는 PowerShell에서 작은따옴표로 감싼다.
 
 ### 왜 Hugging Face가 아니라 Cloud Run인가
@@ -128,7 +145,7 @@ server\.venv\Scripts\python.exe server\deploy_cloudrun.py --tag v3
 
 | 주의점 | 내용 | 해결 방향 |
 |---|---|---|
-| **미션 원본 사진** ✅ 해결 (PR #25) | 원본은 `/data/photos/...`로 보였는데 **개발 서버에서만** 열렸다. `data/photos`(282장, 190MB)는 git에 없어서 배포 앱에서 사진이 깨졌다 (배포처럼 띄워 확인) | 사용 사진 187장을 긴 변 1600px 이하로 줄여 `public/photos/`에 넣음 (53MB, 17장만 크기 축소·170장은 그대로 재압축, 화질 차이 없음). 주소는 `missionPhotoSrc()`, 라벨링이 바뀌면 `scripts/build_public_photos.py` 다시 실행 |
+| **미션 원본 사진** ✅ 해결 (PR #25) | 원본은 `/data/photos/...`로 보였는데 **개발 서버에서만** 열렸다. `data/photos`(282장, 190MB)는 git에 없어서 배포 앱에서 사진이 깨졌다 (배포처럼 띄워 확인) | 사용 사진 187장(지금은 179장만 게임에 씀, #80)을 긴 변 1600px 이하로 줄여 `public/photos/`에 넣음 (53MB, 17장만 크기 축소·170장은 그대로 재압축, 화질 차이 없음). 주소는 `missionPhotoSrc()`, 라벨링이 바뀌면 `scripts/build_public_photos.py` 다시 실행 |
 | **화면 주소 새로고침** | Vercel에서 `/game` 같은 주소를 새로고침하면 404 (배포 후 확인함) | `vercel.json`에 모든 주소를 `index.html`로 보내는 설정 |
 | **CORS와 Vercel 미리보기 주소** ✅ | Vercel은 PR마다 미리보기 주소가 따로 생긴다. `ALLOWED_ORIGINS`에 정식 주소만 넣으면 미리보기에서는 판정이 안 된다 | 주소 패턴 `ALLOWED_ORIGIN_REGEX`로 허용. 다른 사이트 주소는 거절되는 것까지 확인 |
 | **Vercel 프로젝트 이름** | 허용 주소 패턴이 `olympicpark-photo-quest`로 시작하는 주소다. Vercel이 저장소 이름대로 `olympicpark_photo_quest`(밑줄)를 제안하므로 바꿔야 한다 | 이름 `olympicpark-photo-quest`로 만듦 |
