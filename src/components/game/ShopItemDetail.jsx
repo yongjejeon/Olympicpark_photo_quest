@@ -96,7 +96,7 @@ export default function ShopItemDetail({ item, owned, onBack, onPurchased }) {
               {owned ? '보유 중' : `${item.price}코인으로 구매`}
             </GameButton>
           )}
-          {wearable && <GameButton variant="white" disabled={pending} onClick={onBack}>목록으로</GameButton>}
+          <GameButton variant="white" disabled={pending} onClick={onBack}>목록으로</GameButton>
         </div>
       </GamePanel>
     </ParkScreen>
