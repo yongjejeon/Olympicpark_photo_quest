@@ -6,8 +6,9 @@ import { placementAt, useLandmarkDrag } from '../../lib/useLandmarkDrag.js'
 import CoinChip from './CoinChip.jsx'
 import DecorationTray from './DecorationTray.jsx'
 import ExplorerChip from './ExplorerChip.jsx'
+import GameButton from './GameButton.jsx'
+import GameModal from './GameModal.jsx'
 import HomeDecorations from './HomeDecorations.jsx'
-import Icon from './Icon.jsx'
 
 const initialEditor = { draft: null, selectedId: null, tab: 'park', message: '' }
 
@@ -48,34 +49,30 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
         }
     }
 
+    function closeSaveMessage() {
+        updateEditor({ message: '' })
+    }
+
     const drag = useLandmarkDrag(stageRef, canMove, changePlacement)
     const preview = canMove && drag.preview
     const home = preview ? { ...state.home, [preview.id]: preview.placement } : state.home
 
     return (
         <div className="flex flex-1 flex-col" {...(canMove ? drag.events : {})}>
+            {editing && <h1 className="sr-only">꾸미기</h1>}
             <header className="relative z-10 grid">
                 <div className={headerRow(!editing)} inert={editing} aria-hidden={editing}>
                     <ExplorerChip to="/me" />
                     <CoinChip />
                 </div>
                 <div className={headerRow(editing)} inert={!editing} aria-hidden={!editing}>
-                    <h1 className="inline-flex h-[46px] min-w-[153px] items-center gap-2 rounded-game border-2 border-line bg-cream pl-1 pr-3 font-jua text-xl leading-none shadow-game">
-                        <span className="grid size-9 place-items-center rounded-[13px] bg-mint"><Icon name="decorate" size={24} /></span>
-                        {tab === 'park' ? '내 공원 꾸미기' : '호야 꾸미기'}
-                    </h1>
                     <button onClick={save} type="button" disabled={!dirty}
-                        className="h-11 min-w-[114px] rounded-game border-2 border-line bg-cta px-5 font-jua text-xl shadow-game active:translate-y-0.5 active:shadow-none disabled:bg-cream disabled:text-moss">저장</button>
+                        className="ml-auto h-11 min-w-[114px] rounded-game border-2 border-line bg-cta px-5 font-jua text-xl shadow-game active:translate-y-0.5 active:shadow-none disabled:bg-cream disabled:text-moss">저장</button>
                 </div>
             </header>
-            <div className="relative z-10 mt-4">
-                <div inert={editing} aria-hidden={editing} className="flex items-center justify-between motion-safe:transition-[opacity,visibility] motion-safe:duration-150 aria-hidden:invisible aria-hidden:opacity-0">
-                    <div>{placeCount}</div>
-                    <Link to="/field-test" className="rounded-full border-2 border-line bg-white px-3 py-1.5 font-num text-sm font-extrabold tracking-wider shadow-game active:shadow-none">TEST</Link>
-                </div>
-                <div role="status" className="pointer-events-none absolute inset-x-0 top-0 flex justify-end">
-                    {editing && message && <span className="rounded-xl border border-line bg-cream px-3 py-1.5 text-sm font-bold text-forest shadow-card">{message}</span>}
-                </div>
+            <div inert={editing} aria-hidden={editing} className="relative z-10 mt-4 flex items-center justify-between motion-safe:transition-[opacity,visibility] motion-safe:duration-150 aria-hidden:invisible aria-hidden:opacity-0">
+                <div>{placeCount}</div>
+                <Link to="/field-test" className="rounded-full border-2 border-line bg-white px-3 py-1.5 font-num text-sm font-extrabold tracking-wider shadow-game active:shadow-none">TEST</Link>
             </div>
             <HomeDecorations stageRef={stageRef} items={items} character={state.character} home={home}
                 editing={editing} canMove={canMove} selectedId={preview ? preview.id : selectedId}
@@ -95,6 +92,12 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
                     <div className="absolute inset-x-0 bottom-0 space-y-4">{children}</div>
                 )}
             </div>
+            {editing && message && (
+                <GameModal label={message} onClose={closeSaveMessage} className="space-y-5 text-center">
+                    <h2 className="text-balance break-keep font-jua text-[26px] leading-8">{message}</h2>
+                    <GameButton onClick={closeSaveMessage}>확인</GameButton>
+                </GameModal>
+            )}
         </div>
     )
 }
