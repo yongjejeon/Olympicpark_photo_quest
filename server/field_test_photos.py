@@ -11,6 +11,7 @@
 import hmac
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, Response, UploadFile
@@ -20,6 +21,7 @@ from shared_photos import MAX_BYTES, MISSIONS, prepare_jpeg, request_supabase, s
 BUCKET = "field-test"
 LABELS = ("pass", "fail")
 PATH_RE = re.compile(r"^m\d{3}/(pass|fail)/[0-9a-f]{32}\.jpg$")
+LIST_WORKERS = 16        # 폴더 목록을 동시에 읽는 수
 
 router = APIRouter(prefix="/field-test")
 
@@ -64,14 +66,17 @@ def list_folder(client, prefix: str) -> list[dict]:
 
 
 def list_all(client) -> list[str]:
-    paths = []
-    for mission in list_folder(client, ""):
-        if mission.get("id") or mission["name"] not in MISSIONS:
-            continue
-        for label in LABELS:
-            prefix = f"{mission['name']}/{label}/"
-            paths += [prefix + f["name"] for f in list_folder(client, prefix) if f.get("id")]
-    return paths
+    """모든 사진 경로. 폴더(미션 × pass/fail)마다 목록 요청이 하나씩 필요해서 (180개 미션이면 360번, 한 번에 약 0.2초)
+    차례로 읽으면 1분이 넘는다 → 16개씩 동시에 읽는다."""
+    prefixes = [
+        f"{mission['name']}/{label}/"
+        for mission in list_folder(client, "")
+        if not mission.get("id") and mission["name"] in MISSIONS
+        for label in LABELS
+    ]
+    with ThreadPoolExecutor(max_workers=LIST_WORKERS) as pool:
+        listed = pool.map(lambda prefix: (prefix, list_folder(client, prefix)), prefixes)
+        return [prefix + f["name"] for prefix, files in listed for f in files if f.get("id")]
 
 
 @router.post("/photos")
