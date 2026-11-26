@@ -1,0 +1,84 @@
+import { useState } from 'react'
+import BackChip from '../components/game/BackChip.jsx'
+import CoinChip from '../components/game/CoinChip.jsx'
+import { ItemArtwork } from '../components/game/CustomizationPreview.jsx'
+import GamePanel from '../components/game/GamePanel.jsx'
+import Icon from '../components/game/Icon.jsx'
+import ParkScreen from '../components/game/ParkScreen.jsx'
+import { items } from '../lib/items.js'
+import { useOwnedItems } from '../lib/useCustomization.js'
+
+const categories = { character: '호야 꾸미기', landmark: '공원 장식' }
+const types = { all: '전체', hat: '모자', clothes: '옷', accessory: '소품' }
+
+function ShopCard({ item, owned }) {
+  return (
+    <div className="flex h-full w-full flex-col items-center gap-1.5 rounded-game border-2 border-line bg-white p-1.5 text-center shadow-card">
+      <span className="flex aspect-[94/84] w-full items-center justify-center overflow-hidden rounded-xl bg-mint p-1">
+        <ItemArtwork item={item} />
+      </span>
+      <span className="font-jua text-base leading-tight">{item.name}</span>
+      {owned ? (
+        <span className="mt-auto rounded-full bg-owned px-2 py-0.5 text-xs font-bold text-forest">보유 중</span>
+      ) : (
+        <span className="mt-auto inline-flex items-center gap-1 font-num font-extrabold">
+          <Icon name="coin" size={17} />{item.price}<span className="sr-only">코인</span>
+        </span>
+      )}
+    </div>
+  )
+}
+
+export default function ShopPage() {
+  const [category, setCategory] = useState('character')
+  const [type, setType] = useState('all')
+  const ownedItems = useOwnedItems()
+  const ownedIds = new Set(ownedItems.map((item) => item.id))
+  const characterTab = category === 'character'
+  const visibleItems = items.filter((item) =>
+    item.category === category && (item.price !== null || ownedIds.has(item.id)) &&
+    (!characterTab || type === 'all' || item.type === type)
+  )
+
+  return (
+    <ParkScreen className="flex flex-col gap-5">
+      <header className="flex items-center justify-between">
+        <BackChip to="/" />
+        <CoinChip />
+      </header>
+      <GamePanel className="flex flex-1 flex-col gap-4 px-3.5 py-5">
+        <h1 className="flex items-center gap-2 font-jua text-[28px]">
+          <Icon name="shop" />꾸미기 상점
+        </h1>
+        <p className="text-sm text-moss">
+          {characterTab ? '탐험 코인으로 호야의 옷을 골라요.' : '탐험 코인으로 공원에 놓을 장식을 골라요.'}
+        </p>
+        <div role="group" aria-label="상점 분류" className="flex gap-1 rounded-full border-2 border-line bg-tab p-1">
+          {Object.entries(categories).map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}
+              className={`min-h-10 flex-1 rounded-full border-2 font-jua text-lg ${category === id ? 'border-line bg-coin shadow-card' : 'border-transparent text-moss'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {characterTab && (
+          <div role="group" aria-label="호야 아이템 종류" className="flex flex-wrap gap-2">
+            {Object.entries(types).map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={type === id} onClick={() => setType(id)}
+                className={`min-h-9 rounded-full border-2 border-line px-3 font-jua text-sm ${type === id ? 'bg-forest text-white' : 'bg-white'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        <ul aria-label="상점 아이템" className="grid grid-cols-3 gap-2.5">
+          {visibleItems.map((item) => (
+            <li key={item.id} className="min-w-0">
+              <ShopCard item={item} owned={ownedIds.has(item.id)} />
+            </li>
+          ))}
+        </ul>
+      </GamePanel>
+    </ParkScreen>
+  )
+}

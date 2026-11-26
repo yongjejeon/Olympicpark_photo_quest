@@ -1,5 +1,6 @@
 import hoyaDefault from '../../assets/icons/hoya.svg'
 import hoyaFace from '../../assets/icons/hoyaFace.svg'
+import hoyaBase from '../../assets/images/shop/hoya-base.png'
 import hoyaHappy from '../../assets/images/hoya-happy.png'
 import hoyaShooting from '../../assets/images/hoya-photo.svg'   // 찰칵: 카메라를 얼굴 앞에 든 호야 (벡터)
 
@@ -7,6 +8,7 @@ import hoyaShooting from '../../assets/images/hoya-photo.svg'   // 찰칵: 카�
 // 크기는 Figma 시안에서 호야가 차지하는 크기 (docs/ui-figma.md 7장). 그림은 그 크기 안에 비율대로 맞춘다.
 // 새 포즈 그림을 받으면 ART에 한 줄 추가하면 쓰는 쪽은 고칠 필요가 없다. 같은 파일 이름으로 덮어쓰면 그림만 바뀐다.
 const POSES = {
+  dressing: { width: 120, height: 137, label: '호야' },
   default: { width: 168, height: 195, label: '호야' },   // 기본 포즈: 게임 홈, 꾸미기, 마이페이지
   happy: { width: 88, height: 99, label: '신남' },       // 미션 성공
   sad: { width: 88, height: 99, label: '아쉬움' },       // 미션 실패, 오류 — 그림 없음
@@ -17,6 +19,7 @@ const POSES = {
 
 // 지금 있는 그림 (Figma에서 내보냄, 해상도가 낮아 최종 그림을 받으면 바꾼다)
 const ART = {
+  dressing: hoyaBase,
   default: hoyaDefault,
   face: hoyaFace,
   happy: hoyaHappy,
