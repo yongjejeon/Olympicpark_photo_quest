@@ -5,6 +5,7 @@ import DiaryScreen from '../components/diary/DiaryScreen.jsx'
 import GameButton from '../components/game/GameButton.jsx'
 import Icon from '../components/game/Icon.jsx'
 import PhotoCard from '../components/game/PhotoCard.jsx'
+import PlaceCount from '../components/game/PlaceCount.jsx'
 import OriginalPhotoCredit from '../components/diary/OriginalPhotoCredit.jsx'
 import { placeName } from '../lib/missionFlow.js'
 import { missionPhotoSrc, missionsById } from '../lib/missionPhotos.js'
@@ -28,14 +29,16 @@ export default function DiaryPage() {
 
   return (
     <DiaryScreen>
-      <h1 className="flex items-center gap-1.5 font-jua text-[28px] leading-9">
-        <Icon name="journal" /> 호야의 사진일기
-      </h1>
+      {/* 제목 오른쪽에 게임 홈의 '내 장소' 칩과 같은 모양. 좁은 화면에서는 칩이 아래 줄로 내려간다 */}
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
+        <h1 className="flex items-center gap-1.5 whitespace-nowrap font-jua text-[28px] leading-9">
+          <Icon name="journal" /> 호야의 사진일기
+        </h1>
+        <h2 className="ml-auto">
+          <PlaceCount found={found} total={playableIds.size} label="내 장소 앨범" icon={false} />
+        </h2>
+      </div>
       <p className="mt-3 text-sm text-moss">내가 찾은 장소를 앨범에서 다시 만나요.</p>
-      <h2 className="mt-5 flex min-h-11 items-center justify-between rounded-[15px] border border-forest bg-mint px-3 font-jua text-[17px] text-forest">
-        내 장소 앨범
-        <span className="font-num text-lg font-extrabold tabular-nums">{found ?? '…'} / {playableIds.size}</span>
-      </h2>
 
       {error && <p role="alert" className="my-8 text-sm text-bark">{error}</p>}
       {!error && !missionIds && <p role="status" className="my-8 text-sm text-moss">앨범을 불러오는 중이에요.</p>}

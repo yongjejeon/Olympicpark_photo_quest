@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import bgPark from '../assets/images/bg-park.jpg'
 import BackChip from '../components/game/BackChip.jsx'
+import CategoryTabs from '../components/game/CategoryTabs.jsx'
 import CoinChip from '../components/game/CoinChip.jsx'
 import { ItemArtwork } from '../components/game/CustomizationPreview.jsx'
 import GamePanel from '../components/game/GamePanel.jsx'
@@ -10,14 +12,15 @@ import ShopItemDetail from '../components/game/ShopItemDetail.jsx'
 import { items } from '../lib/items.js'
 import { useOwnedItems } from '../lib/useCustomization.js'
 
-const categories = { character: '호야 꾸미기', landmark: '공원 장식' }
+const categories = [{ id: 'character', label: '호야 꾸미기' }, { id: 'landmark', label: '공원 장식' }]
 const types = { all: '전체', hat: '모자', clothes: '옷', accessory: '소품' }
 
 function ShopCard({ item, owned, onSelect }) {
   return (
     <button type="button" disabled={owned} onClick={onSelect} data-item-id={item.id}
       className="flex h-full w-full flex-col items-center gap-1.5 rounded-game border-2 border-line bg-white p-1.5 text-center shadow-card enabled:active:translate-y-0.5 enabled:active:shadow-none">
-      <span className="flex aspect-[94/84] w-full items-center justify-center overflow-hidden rounded-xl bg-mint p-1">
+      {/* 그림 뒤 바탕: 공원 배경의 잔디 부분을 크게 (상세 미리보기·꾸미기와 같은 공원) */}
+      <span className="flex aspect-[94/84] w-full items-center justify-center overflow-hidden rounded-xl bg-[length:280%] bg-[position:40%_62%] p-1" style={{ backgroundImage: `url(${bgPark})` }}>
         <ItemArtwork item={item} />
       </span>
       <span className="font-jua text-base leading-tight">{item.name}</span>
@@ -86,19 +89,12 @@ export default function ShopPage() {
           <p className="text-sm text-moss">
             {characterTab ? '탐험 코인으로 호야의 옷을 골라요.' : '탐험 코인으로 공원에 놓을 장식을 골라요.'}
           </p>
-          <div role="group" aria-label="상점 분류" className="flex gap-1 rounded-full border-2 border-line bg-tab p-1">
-            {Object.entries(categories).map(([id, label]) => (
-              <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}
-                className={`min-h-10 flex-1 rounded-full border-2 font-jua text-lg ${category === id ? 'border-line bg-coin shadow-card' : 'border-transparent text-moss'}`}>
-                {label}
-              </button>
-            ))}
-          </div>
+          <CategoryTabs options={categories} value={category} onChange={setCategory} label="상점 분류" />
           {characterTab && (
             <div role="group" aria-label="호야 아이템 종류" className="flex flex-wrap gap-2">
               {Object.entries(types).map(([id, label]) => (
                 <button key={id} type="button" aria-pressed={type === id} onClick={() => setType(id)}
-                  className={`min-h-9 rounded-full border-2 border-line px-3 font-jua text-sm ${type === id ? 'bg-forest text-white' : 'bg-white'}`}>
+                  className={`min-h-9 rounded-full border-2 border-line px-3 font-jua text-sm transition-[transform,box-shadow] duration-75 active:translate-y-[2px] active:shadow-none ${type === id ? 'translate-y-[2px] bg-forest text-white' : 'bg-white shadow-game'}`}>
                   {label}
                 </button>
               ))}

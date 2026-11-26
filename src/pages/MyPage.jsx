@@ -3,13 +3,15 @@ import { Link, useSearchParams } from 'react-router-dom'
 import BackChip from '../components/game/BackChip.jsx'
 import CoinChip from '../components/game/CoinChip.jsx'
 import GameButton from '../components/game/GameButton.jsx'
+import EmptyState from '../components/game/EmptyState.jsx'
 import GamePanel from '../components/game/GamePanel.jsx'
-import HoyaPlaceholder from '../components/game/HoyaPlaceholder.jsx'
+import { CharacterPreview } from '../components/game/CustomizationPreview.jsx'
 import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
 import { missionsById } from '../lib/missionPhotos.js'
 import { getDiary, getSuccessCount } from '../lib/records.js'
 import { useCoins } from '../lib/useCoins.js'
+import { useOwnedItems, useSavedCustomization } from '../lib/useCustomization.js'
 import {
     calendarDays,
     diaryDay,
@@ -102,10 +104,7 @@ function DailyRecords({ day, entries, loading }) {
             {loading ? (
                 <p role="status" className="rounded-game border border-line bg-white p-4 text-center text-sm text-moss">탐험 기록을 불러오는 중이에요.</p>
             ) : entries.length === 0 ? (
-                <div className="rounded-game border border-dashed border-line bg-white px-3 py-4 text-center">
-                    <p className="text-sm font-bold text-ink">이날의 탐험 기록이 없어요.</p>
-                    <p className="mt-1 text-xs leading-5 text-moss">다른 날짜를 선택하거나 사진 미션에 도전해 보세요.</p>
-                </div>
+                <EmptyState title="이날의 탐험 기록이 없어요.">다른 날짜를 선택하거나 사진 미션에 도전해 보세요.</EmptyState>
             ) : (
                 <>
                 <ul id="daily-records" className="space-y-2">
@@ -146,6 +145,8 @@ function DailyRecords({ day, entries, loading }) {
 
 export default function MyPage() {
     const coins = useCoins()
+    const ownedItems = useOwnedItems()
+    const savedLook = useSavedCustomization()
     const [searchParams] = useSearchParams()
     const requestedDay = searchParams.get('date')
     const [today] = useState(() => diaryDay(new Date()))
@@ -207,9 +208,12 @@ export default function MyPage() {
                     <h1 className="font-jua text-[30px] leading-tight">내 탐험 정보</h1>
                 </header>
 
-                <div className="flex items-center gap-4 rounded-game border-2 border-line bg-mint p-3 shadow-card">
-                    <HoyaPlaceholder pose="face" size={76} />
-                    <div className="min-w-0">
+                {/* 프로필: 옅은 갈색 바탕에 꾸미기에서 저장한 옷을 입은 호야(왼쪽) + 이름표(오른쪽) */}
+                <div className="flex items-end justify-between gap-3 overflow-hidden rounded-game border-2 border-line bg-tab px-4 pt-3 shadow-card">
+                    <div className="-mb-1 shrink-0">
+                        <CharacterPreview character={savedLook.character} items={ownedItems} compact width={78} />
+                    </div>
+                    <div className="mb-4 min-w-0 rounded-game border-2 border-line bg-cream px-4 py-2 shadow-card">
                         <p className="text-xs font-bold text-moss">초보 탐험가</p>
                         <p className="mt-1 font-jua text-[28px] leading-none">호야</p>
                     </div>

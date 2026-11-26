@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import CategoryTabs from '../components/game/CategoryTabs.jsx'
 import GameButton from '../components/game/GameButton.jsx'
 import GamePanel from '../components/game/GamePanel.jsx'
+import EmptyState from '../components/game/EmptyState.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
-import { CharacterPreview, ItemCard, ParkPreview } from '../components/game/CustomizationPreview.jsx'
+import { CharacterStage, ItemCard, ParkPreview } from '../components/game/CustomizationPreview.jsx'
 import { equipItem, getCustomization, normalizeCustomization, placeLandmark, saveCustomization } from '../lib/customization.js'
 import { useOwnedItems } from '../lib/useCustomization.js'
 
@@ -88,12 +90,12 @@ export default function DecoratePage() {
     const list = tab === 'home' ? landmarks : characters
     return (
         <ParkScreen className="space-y-4">
-            <GamePanel className="space-y-4 px-3.5 py-4">
+            <GamePanel className="flex flex-col gap-4 px-3.5 py-4">
                 <header className="flex items-center justify-between gap-3">
                     <h1 className="font-jua text-[28px] leading-tight">{tab === 'home' ? '내 공원 꾸미기' : '호야 꾸미기'}</h1>
                     <button type="button" onClick={save} className="min-h-11 shrink-0 rounded-game border-2 border-line bg-cta px-5 font-jua text-xl shadow-game active:translate-y-[3px] active:shadow-none">저장</button>
                 </header>
-                <Segment options={[{ id: 'home', label: '홈' }, { id: 'character', label: '캐릭터' }]} value={tab} onChange={changeTab} label="꾸미기 탭" />
+                <CategoryTabs options={[{ id: 'home', label: '홈' }, { id: 'character', label: '캐릭터' }]} value={tab} onChange={changeTab} label="꾸미기 탭" />
                 {tab === 'home' ? (
                     <section aria-label="내 공원 미리보기" className="space-y-2">
                         <ParkPreview state={state} items={ownedItems} editing selectedItem={selectedLandmark?.id}
@@ -105,9 +107,7 @@ export default function DecoratePage() {
                     </section>
                 ) : (
                     <section aria-label="캐릭터 미리보기" className="space-y-3">
-                        <div className="rounded-game border-2 border-line bg-mint">
-                            <CharacterPreview character={state.character} items={ownedItems} />
-                        </div>
+                        <CharacterStage character={state.character} items={ownedItems} />
                         <Segment options={characterTabs} value={type} onChange={setType} label="캐릭터 아이템 종류" />
                     </section>
                 )}
@@ -134,20 +134,18 @@ export default function DecoratePage() {
                             ))}
                         </div>
                     ) : (
-                        <div className="rounded-game border border-dashed border-line bg-white p-4 text-center">
-                            <p className="font-jua text-lg">아직 보유한 아이템이 없어요</p>
-                            <p className="mt-1 text-xs leading-5 text-moss">탐험 코인으로 장식과 호야의 아이템을 구매해요.</p>
-                        </div>
+                        <EmptyState title="아직 보유한 아이템이 없어요">탐험 코인으로 장식과 호야의 아이템을 구매해요.</EmptyState>
                     )}
                     {tab === 'character' && state.character[type] && (
                         <button type="button" onClick={() => update(equipItem(state, type, null, ownedItems))}
                             className="min-h-11 w-full rounded-game border-2 border-line bg-white font-jua text-[17px] shadow-card">착용 해제</button>
                     )}
-                    <GameButton to="/shop" variant="white">상점에서 구매하기</GameButton>
                 </section>
                 <div aria-live="polite" className="min-h-5 text-center text-xs font-bold text-forest">
                     {error ? <span role="alert" className="text-ink">{error}</span> : message || (dirty ? '아직 저장하지 않은 변경사항이 있어요.' : '')}
                 </div>
+                {/* 창의 맨 아래 */}
+                <GameButton to="/shop" variant="white" className="mt-auto">상점에서 구매하기</GameButton>
             </GamePanel>
         </ParkScreen>
     )

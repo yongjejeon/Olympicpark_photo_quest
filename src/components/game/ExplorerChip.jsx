@@ -13,7 +13,7 @@ export default function ExplorerChip({ title = '초보 탐험가', name = '호�
   ].join(' ')
   const content = (
     <>
-      <span className="flex h-[38px] w-[38px] items-center justify-center rounded-[13px] bg-mint">
+      <span className="flex h-[38px] w-[38px] items-center justify-center rounded-[13px] bg-white">
         <Icon name="hoyaFace" size={34} />
       </span>
       <span className="flex flex-col leading-none">

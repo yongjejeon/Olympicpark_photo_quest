@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import BackChip from '../components/game/BackChip.jsx'
 import CoinChip from '../components/game/CoinChip.jsx'
+import EmptyState from '../components/game/EmptyState.jsx'
 import GameButton from '../components/game/GameButton.jsx'
 import GamePanel from '../components/game/GamePanel.jsx'
 import Icon from '../components/game/Icon.jsx'
@@ -76,11 +77,7 @@ export default function CoinsPage() {
               )}
             </>
           ) : (
-            <p className="rounded-[14px] border border-dashed border-divider bg-white/70 px-4 py-5 text-center text-sm leading-6 text-moss">
-              아직 받은 코인이 없어요.
-              <br />
-              사진 미션에 성공하면 코인을 받아요.
-            </p>
+            <EmptyState title="아직 받은 코인이 없어요">사진 미션에 성공하면 코인을 받아요.</EmptyState>
           )}
         </section>
 
