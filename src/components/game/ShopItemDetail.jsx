@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import bgPark from '../../assets/images/bg-park.jpg'
+import { parkBackgroundStyle } from '../../lib/parkBackgrounds.js'
 import { items, purchaseItem } from '../../lib/items.js'
 import { useCoins } from '../../lib/useCoins.js'
 import { useSavedCustomization } from '../../lib/useCustomization.js'
@@ -10,10 +10,19 @@ import GamePanel from './GamePanel.jsx'
 import Icon from './Icon.jsx'
 
 function ShopPreview({ item, wearable }) {
-  const { character } = useSavedCustomization()
+  const { character, backgroundId } = useSavedCustomization()
+  if (item.category === 'background') {
+    return (
+      <div className="mt-3 flex justify-center rounded-[22px] border-2 border-line bg-owned p-2">
+        <div className="aspect-[9/16] w-full max-w-[180px] overflow-hidden rounded-xl border border-line">
+          <ItemArtwork item={item} />
+        </div>
+      </div>
+    )
+  }
   return (
     <div className={`relative mx-0.5 mt-3 overflow-hidden rounded-[22px] border-2 border-line bg-mint ${wearable ? 'aspect-[334/262]' : 'aspect-[334/216]'}`}>
-      <div className="absolute inset-px rounded-[19px] bg-cover bg-center" style={{ backgroundImage: `url(${bgPark})` }} />
+      <div className="absolute inset-px rounded-[19px] bg-cover bg-center" style={parkBackgroundStyle(backgroundId)} />
       {wearable ? (
         <>
           {/* 호야 발밑 그림자. 공원 장식은 그림 안에 그림자가 있어서 따로 그리지 않는다 */}
@@ -34,6 +43,7 @@ function ShopPreview({ item, wearable }) {
 
 export default function ShopItemDetail({ item, owned, onBack, onPurchased }) {
   const wearable = item.category === 'character'
+  const background = item.category === 'background'
   const remaining = useCoins() - item.price
   const heading = useRef(null)
   const [purchaseStep, setPurchaseStep] = useState('idle')
@@ -66,18 +76,18 @@ export default function ShopItemDetail({ item, owned, onBack, onPurchased }) {
         <ShopPreview item={item} wearable={wearable} />
         <div className="mx-[5px]">
           <h2 className="mt-8 font-jua text-[25px] leading-8">
-            {wearable ? item.name : `${item.name} 미니어처`}
+            {wearable || background ? item.name : `${item.name} 미니어처`}
           </h2>
           <p className={`whitespace-pre-line text-sm text-moss ${wearable ? 'mt-4 min-h-[34px] leading-[17px]' : 'mt-[18px] leading-[22px]'}`}>
             {item.description}
-            {!wearable && <><br />구매한 뒤 호야 옆에 배치할 수 있어요.</>}
+            {!wearable && <><br />{background ? '구매한 뒤 꾸미기에서 배경을 선택하고 저장할 수 있어요.' : '구매한 뒤 호야 옆에 배치할 수 있어요.'}</>}
           </p>
           <p className={`flex items-center gap-1.5 ${wearable ? 'mt-6' : 'mt-5'}`}>
             <Icon name="coin" size={29} />
             <strong className="font-num text-[23px] leading-7">{item.price}</strong>
             <span className="text-sm font-bold text-bark">탐험 코인</span>
           </p>
-          {!owned && (remaining < 0 || wearable) && (
+          {!owned && (remaining < 0 || wearable || background) && (
             <p className="mt-2 text-[12.5px] leading-4 text-moss">
               {remaining < 0 ? `코인이 부족해요. ${-remaining}코인이 더 필요해요.` : `구매하면 ${remaining}코인이 남아요.`}
             </p>

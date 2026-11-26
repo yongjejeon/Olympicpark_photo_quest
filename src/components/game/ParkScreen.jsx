@@ -1,4 +1,5 @@
-import bgPark from '../../assets/images/bg-park.jpg'
+import { useSavedCustomization } from '../../lib/useCustomization.js'
+import { parkBackgroundStyle } from '../../lib/parkBackgrounds.js'
 
 /**
  * 공원 배경이 깔린 화면 틀 (Figma '올림픽공원 / 필드', 390 × 844).
@@ -10,13 +11,15 @@ import bgPark from '../../assets/images/bg-park.jpg'
  * 배경 층은 -z-10이라 앱 틀(App.jsx)에 바탕색이 있으면 가려진다 → 앱 틀에는 바탕색을 두지 않는다.
  */
 export default function ParkScreen({ className = '', children }) {
+  const { backgroundId } = useSavedCustomization()
   return (
     <div className={`relative min-h-dvh px-[13px] [--park-bottom:104px] pb-(--park-bottom) pt-[18px] text-ink ${className}`}>
       <div
         aria-hidden="true"
         // 높이 = 화면 최대 높이(100lvh): 휴대폰 주소창이 접혀 화면이 커져도 아래에 빈틈이 없다. lvh를 모르는 브라우저는 min-h-screen
         className="pointer-events-none fixed left-1/2 top-0 -z-10 h-lvh min-h-screen w-full max-w-md -translate-x-1/2 bg-cover bg-center"
-        style={{ backgroundImage: `url(${bgPark})` }}
+        data-park-background={backgroundId ?? 'default'}
+        style={parkBackgroundStyle(backgroundId)}
       />
       {children}
     </div>
