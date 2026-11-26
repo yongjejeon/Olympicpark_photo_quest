@@ -65,7 +65,9 @@ export default function ShopItemDetail({ item, owned, onBack, onPurchased }) {
         </h1>
         <ShopPreview item={item} wearable={wearable} />
         <div className="mx-[5px]">
-          {!wearable && <h2 className="mt-8 font-jua text-[25px] leading-8">{item.name} 미니어처</h2>}
+          <h2 className="mt-8 font-jua text-[25px] leading-8">
+            {wearable ? item.name : `${item.name} 미니어처`}
+          </h2>
           <p className={`whitespace-pre-line text-sm text-moss ${wearable ? 'mt-4 min-h-[34px] leading-[17px]' : 'mt-[18px] leading-[22px]'}`}>
             {item.description}
             {!wearable && <><br />구매한 뒤 호야 옆에 배치할 수 있어요.</>}
