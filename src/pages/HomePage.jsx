@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import missions from '../../data/missions.json'
 import GameButton from '../components/game/GameButton.jsx'
 import Icon from '../components/game/Icon.jsx'
-import ParkScreen from '../components/game/ParkScreen.jsx'
 import ParkWorkspace from '../components/game/ParkWorkspace.jsx'
 import PlaceCount from '../components/game/PlaceCount.jsx'
 import { loadCurrentMission, saveCurrentMission } from '../lib/missionFlow.js'
@@ -50,21 +49,19 @@ export default function HomePage({ editing = false }) {
   useSkipFoundMission(missions, mission, foundIds, setMission)
 
   return (
-    <ParkScreen className="flex flex-col">
-      <ParkWorkspace editing={editing} placeCount={<PlaceCount found={found} total={TOTAL_PLACES} />}>
-        {mission && <TodayMissionCard mission={mission} />}
-        {/* START 버튼처럼: 올라오기 + 숨쉬기 + 빛줄기 ('동작 줄이기' 설정이면 멈춤).
-            누르면 안드로이드는 전체 화면 + 세로 고정 (#58: 다시 들어온 사람은 START를 거치지 않아서 여기서도) */}
-        <div className="motion-safe:animate-rise-in" style={{ animationDelay: '200ms' }}>
-          <GameButton to="/game" onClick={() => { lockPortrait() }} className="relative overflow-hidden motion-safe:animate-breathe">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-1/4 -skew-x-12 bg-white/40 motion-safe:animate-shine motion-reduce:hidden"
-            />
-            <span className="relative">탐험 시작</span>
-          </GameButton>
-        </div>
-      </ParkWorkspace>
-    </ParkScreen>
+    <ParkWorkspace editing={editing} placeCount={<PlaceCount found={found} total={TOTAL_PLACES} />}>
+      {mission && <TodayMissionCard mission={mission} />}
+      {/* START 버튼처럼: 올라오기 + 숨쉬기 + 빛줄기 ('동작 줄이기' 설정이면 멈춤).
+          누르면 안드로이드는 전체 화면 + 세로 고정 (#58: 다시 들어온 사람은 START를 거치지 않아서 여기서도) */}
+      <div className="motion-safe:animate-rise-in" style={{ animationDelay: '200ms' }}>
+        <GameButton to="/game" onClick={() => { lockPortrait() }} className="relative overflow-hidden motion-safe:animate-breathe">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/4 -skew-x-12 bg-white/40 motion-safe:animate-shine motion-reduce:hidden"
+          />
+          <span className="relative">탐험 시작</span>
+        </GameButton>
+      </div>
+    </ParkWorkspace>
   )
 }

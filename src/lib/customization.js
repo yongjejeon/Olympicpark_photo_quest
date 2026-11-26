@@ -25,6 +25,7 @@ function boundedPlacement(placement) {
 export function emptyCustomization() {
     return {
         version: 2,
+        backgroundId: null,
         home: {},
         character: { hat: null, clothes: null, accessory: null },
     }
@@ -34,6 +35,8 @@ export function normalizeCustomization(value, ownedItems) {
     const result = emptyCustomization()
     if (!value || ![1, 2].includes(value.version)) return result
     const byId = new Map(ownedItems.map((item) => [item.id, item]))
+    const background = byId.get(value.backgroundId)
+    if (background?.category === 'background' && background.type === 'background') result.backgroundId = background.id
     const placements = value.version === 1
         ? Object.entries(oldSlots).map(([slot, position]) => [value.home?.[slot], position])
         : Object.entries(value.home ?? {})
@@ -67,6 +70,13 @@ export function saveCustomization(state, ownedItems = getOwnedItems(), storage) 
     }
     globalThis.dispatchEvent?.(new Event(EVENT))
     return next
+}
+
+// 여름은 무료 기본 배경(null). 이전 여름 상품 ID도 같은 기본 배경으로 처리한다.
+export function chooseBackground(state, id, ownedItems) {
+    if (id === 'background-summer') return { ...state, backgroundId: null }
+    if (id !== null && !ownedItems.some((item) => item.id === id && item.category === 'background' && item.type === 'background')) return state
+    return { ...state, backgroundId: id }
 }
 
 export function placeLandmark(state, id, placement, ownedItems) {

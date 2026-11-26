@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { DEFAULT_PLACEMENT, equipItem, normalizeCustomization, placeLandmark, saveCustomization } from '../../lib/customization.js'
+import { DEFAULT_PLACEMENT, chooseBackground, equipItem, normalizeCustomization, placeLandmark, saveCustomization } from '../../lib/customization.js'
 import { useOwnedItems, useSavedCustomization } from '../../lib/useCustomization.js'
 import { placementAt, useLandmarkDrag } from '../../lib/useLandmarkDrag.js'
 import CoinChip from './CoinChip.jsx'
@@ -9,6 +9,8 @@ import ExplorerChip from './ExplorerChip.jsx'
 import GameButton from './GameButton.jsx'
 import GameModal from './GameModal.jsx'
 import HomeDecorations from './HomeDecorations.jsx'
+import ParkBackgroundPicker from './ParkBackgroundPicker.jsx'
+import ParkScreen from './ParkScreen.jsx'
 
 const initialEditor = { draft: null, selectedId: null, tab: 'park', saveResult: null }
 
@@ -64,14 +66,16 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
     const home = preview ? { ...state.home, [preview.id]: preview.placement } : state.home
 
     return (
-        <div className="flex flex-1 flex-col" {...(canMove ? drag.events : {})}>
+        <ParkScreen className="flex flex-col" previewBackgroundId={editing ? state.backgroundId : undefined} {...(canMove ? drag.events : {})}>
             {editing && <h1 className="sr-only">꾸미기</h1>}
-            <header className="relative z-10 grid">
+            <header className="relative z-20 grid">
                 <div className={headerRow(!editing)} inert={editing} aria-hidden={editing}>
                     <ExplorerChip to="/me" />
                     <CoinChip />
                 </div>
                 <div className={headerRow(editing)} inert={!editing} aria-hidden={!editing}>
+                    {editing && <ParkBackgroundPicker items={items} backgroundId={state.backgroundId}
+                        onSelect={(id) => updateEditor({ draft: chooseBackground(state, id, items) })} />}
                     <button onClick={save} type="button" disabled={!dirty}
                         className="ml-auto h-11 min-w-[114px] rounded-game border-2 border-line bg-cta px-5 font-jua text-xl shadow-game active:translate-y-0.5 active:shadow-none disabled:bg-cream disabled:text-moss">저장</button>
                 </div>
@@ -104,6 +108,6 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
                     <GameButton onClick={confirmSave}>확인</GameButton>
                 </GameModal>
             )}
-        </div>
+        </ParkScreen>
     )
 }

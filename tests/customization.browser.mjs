@@ -276,7 +276,7 @@ try {
     await waitFor(() => evaluate('document.querySelector(\'button[data-item-id="lake-bridge"]\')?.disabled'), '새로고침 후 보유 표시 실패')
     assert.deepEqual(await shopIds(), landmarkOrder)
     assert.equal(await evaluate('localStorage.getItem("photoquest.customization")'), null)
-    console.log('PASS: 상점 16종·가격순 정렬, 착용·장식 상세, 코인 부족, 구매·목록 복귀 및 새로고침')
+    console.log('PASS: 착용·장식 상품 16종의 가격순 정렬, 상세, 코인 부족, 구매·목록 복귀 및 새로고침')
     await click('nav a[href="/"]')
     await waitText('탐험 시작')
     const stage = '[role="group"][aria-label="내 공원"]'
@@ -292,11 +292,11 @@ try {
         window.homeBackground === document.querySelector('main .fixed.bg-cover')`))
     assert.deepEqual(await point(stage), before)
     await waitFor(async () => {
-        const save = await point('header button', 1, 0)
+        const save = await point('header details + button', 1, 0)
         return save.x === coinCorner.x && save.y === coinCorner.y
     }, '상단 오른쪽에 저장 버튼이 나타나지 않음')
-    const headerText = () => evaluate(`document.querySelector('header [aria-hidden="false"]').innerText.trim()`)
-    assert.equal(await headerText(), '저장')
+    const headerText = () => evaluate(`document.querySelector('header [aria-hidden="false"]').innerText.trim().split(/\\s+/).join(' ')`)
+    assert.equal(await headerText(), '공원 배경 저장')
     assert.equal(await hoyaTop(), homeHoyaTop)
     assert.ok(await evaluate(`!document.querySelector('${stage}').innerText.includes('볼까?') &&
         !document.querySelector('${stage}').innerText.includes('탐험해볼까?') &&
@@ -366,7 +366,7 @@ try {
     console.log('PASS: 홈 장면 유지, 손가락·마우스 자유 배치, 모서리 크기 조절과 배치 해제·재배치')
 
     await clickText('호야 꾸미기')
-    assert.equal(await headerText(), '저장')
+    assert.equal(await headerText(), '공원 배경 저장')
     assert.ok(await evaluate(`!document.querySelector('${stage}').innerText.includes('볼까?') &&
         document.querySelector('[aria-label="꾸미기 종류"] button[aria-pressed="true"]').getBoundingClientRect().height >= 40`))
     const trigger = '[aria-label="꾸미기 종류"] button[aria-controls]'
@@ -431,7 +431,7 @@ try {
     assert.equal(await evaluate('location.pathname'), '/decorate', '실패 후 편집 화면이 닫힘')
     assert.equal(await evaluate('localStorage.getItem("photoquest.customization")'), null)
     await click(dialog + ' button')
-    assert.ok(await evaluate(`location.pathname === '/decorate' && !document.querySelector("header button").disabled`))
+    assert.ok(await evaluate(`location.pathname === '/decorate' && !document.querySelector("header details + button").disabled`))
     await clickText('저장')
     await waitFor(() => evaluate(`document.querySelector('${savedDialog} h2')?.textContent === '꾸미기를 저장했어요!'`), '저장 완료 팝업 누락')
     assert.deepEqual(await backdrop(), clearBackdrop)

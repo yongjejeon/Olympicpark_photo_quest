@@ -1,4 +1,5 @@
 import peaceGate from '../../assets/images/landmark-peace-gate.svg'
+import { parkBackgroundStyle } from '../../lib/parkBackgrounds.js'
 import HoyaPlaceholder from './HoyaPlaceholder.jsx'
 
 const shopArt = import.meta.glob('../../assets/images/shop/*.svg', { eager: true, import: 'default', query: '?no-inline' })
@@ -8,7 +9,15 @@ function artwork(item) {
     return shopArt[`../../assets/images/shop/${item?.image}`]
 }
 
+export function BackgroundArtwork({ id, name, className = '' }) {
+    return (
+        <span role="img" aria-label={name} data-background-art={id ?? 'default'}
+            className={`block h-full w-full rounded-lg bg-cover bg-center ${className}`} style={parkBackgroundStyle(id)} />
+    )
+}
+
 export function ItemArtwork({ item, className = '' }) {
+    if (item?.category === 'background') return <BackgroundArtwork id={item.id} name={item.name} className={className} />
     const src = artwork(item)
     if (src) {
         return (

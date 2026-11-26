@@ -14,5 +14,8 @@
   { "id": "flower-bed", "name": "꽃밭", "category": "landmark", "type": "landmark", "price": 20, "image": "flower-bed.svg", "groundY": 66, "description": "알록달록한 꽃이 모여 핀 작은 꽃밭이에요." },
   { "id": "lake-bridge", "name": "호수 다리", "category": "landmark", "type": "landmark", "price": 60, "image": "lake-bridge.svg", "groundY": 74, "description": "파란 물 위로 아치형 다리가 놓여 있어요." },
   { "id": "flag-plaza", "name": "국기광장", "category": "landmark", "type": "landmark", "price": 35, "image": "flag-plaza.svg", "groundY": 71.5, "description": "세 깃대에 깃발이 나란히 펄럭여요." },
-  { "id": "taegeuk-sphere", "name": "태극 구", "category": "landmark", "type": "landmark", "price": 55, "image": "taegeuk-sphere.svg", "groundY": 65, "description": "꽃 사이에 빨강과 파랑의 태극 구가 놓여 있어요." }
+  { "id": "taegeuk-sphere", "name": "태극 구", "category": "landmark", "type": "landmark", "price": 55, "image": "taegeuk-sphere.svg", "groundY": 65, "description": "꽃 사이에 빨강과 파랑의 태극 구가 놓여 있어요." },
+  { "id": "background-spring", "name": "벚꽃이 피는 봄", "category": "background", "type": "background", "price": 100, "image": "bg-park-spring.jpg", "description": "벚꽃과 봄꽃이 피어난 공원이에요." },
+  { "id": "background-autumn", "name": "단풍으로 물든 가을", "category": "background", "type": "background", "price": 100, "image": "bg-park-autumn.jpg", "description": "노란 은행잎과 붉은 단풍이 물든 공원이에요." },
+  { "id": "background-winter", "name": "눈 내린 겨울 공원", "category": "background", "type": "background", "price": 100, "image": "bg-park-winter.jpg", "description": "소복하게 눈이 쌓인 포근한 겨울 공원이에요." }
 ]
