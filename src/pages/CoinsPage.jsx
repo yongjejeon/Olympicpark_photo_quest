@@ -3,6 +3,7 @@ import BackChip from '../components/game/BackChip.jsx'
 import CoinChip from '../components/game/CoinChip.jsx'
 import GameButton from '../components/game/GameButton.jsx'
 import GamePanel from '../components/game/GamePanel.jsx'
+import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
 import coinBig from '../assets/images/coin-big.svg'
 import { getCoinHistory, subscribeCoins } from '../lib/coins.js'
@@ -10,12 +11,15 @@ import { useCoins } from '../lib/useCoins.js'
 
 // 탐험 코인 / 내역 (H, Figma '탐험 코인 / 내역'). 코인 칩을 누르면 온다.
 
+// 내역은 처음 PREVIEW_COUNT개만 보이고, 더 있으면 '더보기'로 펼친다 (#56, 마이페이지 날짜별 기록과 같은 모양)
+const PREVIEW_COUNT = 3
+
 function HistoryRow({ entry }) {
   const earn = entry.type === 'earn'
   return (
-    <li className="flex h-14 items-center gap-2.5 rounded-[14px] border border-divider bg-white pl-2 pr-4">
-      <span aria-hidden="true" className={`h-[29px] w-[5px] shrink-0 rounded-full ${earn ? 'bg-cta' : 'bg-[#ffe1af]'}`} />
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">{entry.label}</span>
+    // 받은/쓴 구분은 숫자 색과 +/− 로 (#56: 왼쪽 색 막대는 뺐다)
+    <li className="flex h-14 items-center gap-2.5 rounded-[14px] border border-divider bg-white px-4">
+      <span className="min-w-0 flex-1 truncate text-sm font-bold">{entry.label}</span>
       <span className={`font-num text-[19px] font-extrabold ${earn ? 'text-forest' : 'text-bark'}`}>
         <span className="sr-only">{earn ? '받음' : '씀'} </span>
         {earn ? '+' : '−'}{entry.amount.toLocaleString('ko-KR')}
@@ -27,6 +31,8 @@ function HistoryRow({ entry }) {
 export default function CoinsPage() {
   const coins = useCoins()
   const [history, setHistory] = useState(getCoinHistory)
+  const [expanded, setExpanded] = useState(false)
+  const visible = expanded ? history : history.slice(0, PREVIEW_COUNT)
 
   useEffect(() => subscribeCoins(() => setHistory(getCoinHistory())), [])
 
@@ -54,9 +60,21 @@ export default function CoinsPage() {
         <section aria-labelledby="coin-history-title" className="space-y-3">
           <h2 id="coin-history-title" className="font-jua text-2xl">코인 내역</h2>
           {history.length > 0 ? (
-            <ul className="space-y-2">
-              {history.map((entry) => <HistoryRow key={entry.id} entry={entry} />)}
-            </ul>
+            <>
+              <ul id="coin-history" className="space-y-2">
+                {visible.map((entry) => <HistoryRow key={entry.id} entry={entry} />)}
+              </ul>
+              {history.length > PREVIEW_COUNT && (
+                // 글자 + 화살표. 목록 사이에서 튀지 않게 버튼 틀 없이
+                <div className="flex justify-center">
+                  <button type="button" onClick={() => setExpanded((open) => !open)} aria-expanded={expanded} aria-controls="coin-history"
+                    className="inline-flex min-h-10 items-center gap-0.5 px-3 font-jua text-[15px] text-forest active:opacity-60">
+                    {expanded ? '접기' : '더보기'}
+                    <Icon name="arrow" size={18} className={expanded ? '-rotate-90' : 'rotate-90'} />
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
             <p className="rounded-[14px] border border-dashed border-divider bg-white/70 px-4 py-5 text-center text-sm leading-6 text-moss">
               아직 받은 코인이 없어요.

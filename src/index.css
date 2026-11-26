@@ -83,17 +83,12 @@
 
   /* 게임 홈 (#51). 모두 motion-safe:로 쓴다
    * 들어올 때 한 번만 하는 효과는 backwards: 끝나면 원래 스타일로 돌아가 카드를 누를 때 눌림 효과(translate)를 막지 않는다 */
-  --animate-float: float 3s ease-in-out infinite;                        /* 호야 둥실둥실 */
-  --animate-float-shadow: float-shadow 3s ease-in-out infinite;          /* 호야 발밑 그림자 (호야와 같은 박자) */
+  --animate-sway: sway 2.6s ease-in-out infinite;                        /* 호야 갸웃갸웃: 발을 축으로 좌우로 기울기 (#56, 떠오르지 않게) */
   --animate-pop-in: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;   /* 말풍선 톡 */
   --animate-rise-in: rise-in 0.45s ease-out backwards;                  /* 아래에서 올라오기 */
-  @keyframes float {
-    0%, 100% { translate: 0 0; }
-    50% { translate: 0 -9px; }
-  }
-  @keyframes float-shadow {
-    0%, 100% { scale: 1; opacity: 0.3; }
-    50% { scale: 0.78; opacity: 0.18; }
+  @keyframes sway {
+    0%, 100% { rotate: -3deg; }
+    50% { rotate: 3deg; }
   }
   @keyframes pop-in {
     from { opacity: 0; scale: 0.6; }
