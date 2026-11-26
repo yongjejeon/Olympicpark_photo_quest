@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import BackChip from '../components/game/BackChip.jsx'
 import CoinChip from '../components/game/CoinChip.jsx'
@@ -40,8 +40,17 @@ export default function ShopPage() {
   const [category, setCategory] = useState(selected?.category ?? 'character')
   const [type, setType] = useState(location.state?.shopFilter ?? 'all')
   const [message, setMessage] = useState('')
+  const showWalletOnReturn = useRef(false)
   const ownedItems = useOwnedItems()
   const ownedIds = new Set(ownedItems.map((item) => item.id))
+
+  useEffect(() => {
+    if (selected || !showWalletOnReturn.current) return
+    showWalletOnReturn.current = false
+    // 뒤로 가기가 목록의 스크롤 위치를 복원한 다음 코인 칩을 보여 준다.
+    const frame = requestAnimationFrame(() => window.scrollTo(0, 0))
+    return () => cancelAnimationFrame(frame)
+  }, [selected])
 
   function backToList() {
     if (location.state?.fromShop) navigate(-1)
@@ -49,13 +58,6 @@ export default function ShopPage() {
   }
 
   if (itemId && !selected) return <Navigate to="/shop" replace />
-  if (selected) return (
-    <ShopItemDetail key={selected.id} item={selected} owned={ownedIds.has(selected.id)} onBack={backToList}
-      onPurchased={() => {
-        setMessage(`${selected.name} 구매 완료`)
-        backToList()
-      }} />
-  )
 
   const characterTab = category === 'character'
   const visibleItems = items.filter((item) =>
@@ -64,46 +66,55 @@ export default function ShopPage() {
   ).sort((a, b) => a.price - b.price)
 
   return (
-    <ParkScreen className="flex flex-col gap-5">
+    <ParkScreen className={`flex flex-col ${selected ? 'gap-[25px]' : 'gap-5'}`}>
       <header className="flex items-center justify-between">
-        <BackChip to="/" />
+        {selected?.category === 'character' ? <BackChip onClick={backToList}>상점으로</BackChip> : <BackChip to="/" />}
         <CoinChip />
       </header>
-      <GamePanel className="flex flex-1 flex-col gap-4 px-3.5 py-5">
-        <h1 className="flex items-center gap-2 font-jua text-[28px]">
-          <Icon name="shop" />꾸미기 상점
-        </h1>
-        <p className="text-sm text-moss">
-          {characterTab ? '탐험 코인으로 호야의 옷을 골라요.' : '탐험 코인으로 공원에 놓을 장식을 골라요.'}
-        </p>
-        <div role="group" aria-label="상점 분류" className="flex gap-1 rounded-full border-2 border-line bg-tab p-1">
-          {Object.entries(categories).map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}
-              className={`min-h-10 flex-1 rounded-full border-2 font-jua text-lg ${category === id ? 'border-line bg-coin shadow-card' : 'border-transparent text-moss'}`}>
-              {label}
-            </button>
-          ))}
-        </div>
-        {characterTab && (
-          <div role="group" aria-label="호야 아이템 종류" className="flex flex-wrap gap-2">
-            {Object.entries(types).map(([id, label]) => (
-              <button key={id} type="button" aria-pressed={type === id} onClick={() => setType(id)}
-                className={`min-h-9 rounded-full border-2 border-line px-3 font-jua text-sm ${type === id ? 'bg-forest text-white' : 'bg-white'}`}>
+      {selected ? (
+        <ShopItemDetail key={selected.id} item={selected} owned={ownedIds.has(selected.id)} onBack={backToList}
+          onPurchased={() => {
+            showWalletOnReturn.current = true
+            setMessage(`${selected.name} 구매 완료`)
+            backToList()
+          }} />
+      ) : (
+        <GamePanel className="flex flex-1 flex-col gap-4 px-3.5 py-5">
+          <h1 className="flex items-center gap-2 font-jua text-[28px]">
+            <Icon name="shop" />꾸미기 상점
+          </h1>
+          <p className="text-sm text-moss">
+            {characterTab ? '탐험 코인으로 호야의 옷을 골라요.' : '탐험 코인으로 공원에 놓을 장식을 골라요.'}
+          </p>
+          <div role="group" aria-label="상점 분류" className="flex gap-1 rounded-full border-2 border-line bg-tab p-1">
+            {Object.entries(categories).map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}
+                className={`min-h-10 flex-1 rounded-full border-2 font-jua text-lg ${category === id ? 'border-line bg-coin shadow-card' : 'border-transparent text-moss'}`}>
                 {label}
               </button>
             ))}
           </div>
-        )}
-        <ul aria-label="상점 아이템" className="grid grid-cols-3 gap-2.5">
-          {visibleItems.map((item) => (
-            <li key={item.id} className="min-w-0">
-              <ShopCard item={item} owned={ownedIds.has(item.id)}
-                onSelect={() => navigate(`/shop/${item.id}`, { state: { fromShop: true, shopFilter: type } })} />
-            </li>
-          ))}
-        </ul>
-        <p role="status" className="sr-only">{message}</p>
-      </GamePanel>
+          {characterTab && (
+            <div role="group" aria-label="호야 아이템 종류" className="flex flex-wrap gap-2">
+              {Object.entries(types).map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={type === id} onClick={() => setType(id)}
+                  className={`min-h-9 rounded-full border-2 border-line px-3 font-jua text-sm ${type === id ? 'bg-forest text-white' : 'bg-white'}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          <ul aria-label="상점 아이템" className="grid grid-cols-3 gap-2.5">
+            {visibleItems.map((item) => (
+              <li key={item.id} className="min-w-0">
+                <ShopCard item={item} owned={ownedIds.has(item.id)}
+                  onSelect={() => navigate(`/shop/${item.id}`, { state: { fromShop: true, shopFilter: type } })} />
+              </li>
+            ))}
+          </ul>
+          <p role="status" className="sr-only">{message}</p>
+        </GamePanel>
+      )}
     </ParkScreen>
   )
 }

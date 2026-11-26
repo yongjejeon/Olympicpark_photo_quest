@@ -3,13 +3,11 @@ import bgPark from '../../assets/images/bg-park.jpg'
 import { items, purchaseItem } from '../../lib/items.js'
 import { useCoins } from '../../lib/useCoins.js'
 import { useSavedCustomization } from '../../lib/useCustomization.js'
-import BackChip from './BackChip.jsx'
-import CoinChip from './CoinChip.jsx'
 import { CharacterPreview, ItemArtwork } from './CustomizationPreview.jsx'
 import GameButton from './GameButton.jsx'
+import GameModal from './GameModal.jsx'
 import GamePanel from './GamePanel.jsx'
 import Icon from './Icon.jsx'
-import ParkScreen from './ParkScreen.jsx'
 
 function ShopPreview({ item, wearable }) {
   const { character } = useSavedCustomization()
@@ -37,7 +35,8 @@ export default function ShopItemDetail({ item, owned, onBack, onPurchased }) {
   const wearable = item.category === 'character'
   const remaining = useCoins() - item.price
   const heading = useRef(null)
-  const [pending, setPending] = useState(false)
+  const [purchaseStep, setPurchaseStep] = useState('idle')
+  const pending = purchaseStep === 'buying'
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -46,22 +45,19 @@ export default function ShopItemDetail({ item, owned, onBack, onPurchased }) {
   }, [])
 
   async function buy() {
-    setPending(true)
+    if (purchaseStep !== 'confirming') return
+    setPurchaseStep('buying')
     try {
       await purchaseItem(item.id)
       if (heading.current) onPurchased()
     } catch (cause) {
       setError(cause.message)
-      setPending(false)
+      setPurchaseStep('idle')
     }
   }
 
   return (
-    <ParkScreen className="flex flex-col gap-[25px]">
-      <header className="flex items-center justify-between">
-        {wearable ? <BackChip onClick={onBack}>상점으로</BackChip> : <BackChip to="/" />}
-        <CoinChip />
-      </header>
+    <>
       <GamePanel className={`flex flex-1 flex-col px-[11px] pt-[19px] ${wearable ? 'pb-[21px]' : 'pb-[29px]'}`}>
         <h1 ref={heading} tabIndex={-1} className="mx-1 flex items-center gap-[11px] font-jua text-[31px] leading-10 outline-none">
           <Icon name="shop" />{wearable ? item.name : '꾸미기 상점'}
@@ -92,13 +88,35 @@ export default function ShopItemDetail({ item, owned, onBack, onPurchased }) {
           {!owned && remaining < 0 ? (
             <GameButton to="/game">모험으로 코인 모으기</GameButton>
           ) : (
-            <GameButton variant="yellow" disabled={owned || pending} onClick={buy}>
+            <GameButton variant="yellow" disabled={owned || pending} onClick={() => {
+              setError('')
+              setPurchaseStep('confirming')
+            }}>
               {owned ? '보유 중' : `${item.price}코인으로 구매`}
             </GameButton>
           )}
           <GameButton variant="white" disabled={pending} onClick={onBack}>목록으로</GameButton>
         </div>
       </GamePanel>
-    </ParkScreen>
+      {purchaseStep !== 'idle' && !owned && (
+        <GameModal label="구매할까요?" onClose={pending ? undefined : () => setPurchaseStep('idle')} className="space-y-4">
+          <h2 className="text-center font-jua text-[26px] leading-8">구매할까요?</h2>
+          <dl className="rounded-2xl border border-divider bg-lemon px-4 py-3">
+            <div className="flex items-center justify-between gap-3 font-jua text-xl">
+              <dt>{item.name}</dt>
+              <dd className="shrink-0">{item.price}코인</dd>
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-3 border-t border-divider pt-2 text-sm">
+              <dt className="text-moss">{remaining < 0 ? '부족한 코인' : '구매 후 남는 코인'}</dt>
+              <dd className="font-bold text-forest">{Math.abs(remaining).toLocaleString('ko-KR')}코인</dd>
+            </div>
+          </dl>
+          <div className="grid grid-cols-2 gap-3">
+            <GameButton variant="white" disabled={pending} onClick={() => setPurchaseStep('idle')}>취소</GameButton>
+            <GameButton variant="yellow" disabled={pending || remaining < 0} onClick={buy}>구매하기</GameButton>
+          </div>
+        </GameModal>
+      )}
+    </>
   )
 }
