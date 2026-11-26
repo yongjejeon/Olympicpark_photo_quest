@@ -5,15 +5,17 @@ import { ItemArtwork } from '../components/game/CustomizationPreview.jsx'
 import GamePanel from '../components/game/GamePanel.jsx'
 import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
+import ShopPurchaseDialog from '../components/game/ShopPurchaseDialog.jsx'
 import { items } from '../lib/items.js'
 import { useOwnedItems } from '../lib/useCustomization.js'
 
 const categories = { character: '호야 꾸미기', landmark: '공원 장식' }
 const types = { all: '전체', hat: '모자', clothes: '옷', accessory: '소품' }
 
-function ShopCard({ item, owned }) {
+function ShopCard({ item, owned, onSelect }) {
   return (
-    <div className="flex h-full w-full flex-col items-center gap-1.5 rounded-game border-2 border-line bg-white p-1.5 text-center shadow-card">
+    <button type="button" disabled={owned} onClick={onSelect} data-item-id={item.id}
+      className="flex h-full w-full flex-col items-center gap-1.5 rounded-game border-2 border-line bg-white p-1.5 text-center shadow-card enabled:active:translate-y-0.5 enabled:active:shadow-none">
       <span className="flex aspect-[94/84] w-full items-center justify-center overflow-hidden rounded-xl bg-mint p-1">
         <ItemArtwork item={item} />
       </span>
@@ -25,13 +27,15 @@ function ShopCard({ item, owned }) {
           <Icon name="coin" size={17} />{item.price}<span className="sr-only">코인</span>
         </span>
       )}
-    </div>
+    </button>
   )
 }
 
 export default function ShopPage() {
   const [category, setCategory] = useState('character')
   const [type, setType] = useState('all')
+  const [selected, setSelected] = useState(null)
+  const [message, setMessage] = useState('')
   const ownedItems = useOwnedItems()
   const ownedIds = new Set(ownedItems.map((item) => item.id))
   const characterTab = category === 'character'
@@ -74,11 +78,19 @@ export default function ShopPage() {
         <ul aria-label="상점 아이템" className="grid grid-cols-3 gap-2.5">
           {visibleItems.map((item) => (
             <li key={item.id} className="min-w-0">
-              <ShopCard item={item} owned={ownedIds.has(item.id)} />
+              <ShopCard item={item} owned={ownedIds.has(item.id)} onSelect={() => setSelected(item)} />
             </li>
           ))}
         </ul>
+        <p role="status" className="sr-only">{message}</p>
       </GamePanel>
+      {selected && (
+        <ShopPurchaseDialog item={selected} owned={ownedIds.has(selected.id)} onClose={() => setSelected(null)}
+          onPurchased={() => {
+            setMessage(`${selected.name} 구매 완료`)
+            setSelected(null)
+          }} />
+      )}
     </ParkScreen>
   )
 }
