@@ -40,3 +40,21 @@ test('코인이 모자라거나 판매 대상이 아니면 잔액과 구매 내�
   assert.equal(getCoinHistory().length, 1)
   assert.deepEqual(getOwnedItems(), [])
 })
+
+test('저장에 실패하면 차감하지 않고 다시 구매할 수 있다', async (t) => {
+  earnMissionCoins({ missionId: 'm1', score: 50 })
+  const write = t.mock.method(globalThis.localStorage, 'setItem', () => { throw new Error('저장 공간 부족') })
+  await assert.rejects(purchaseItem('bench'), /코인을 저장하지 못했어요/)
+  assert.equal(getCoins(), 50)
+  assert.deepEqual(getOwnedItems(), [])
+  write.mock.restore()
+  assert.deepEqual(await purchaseItem('bench'), { balance: 30 })
+})
+
+test('기존 목도리·장미 핀 구매 내역은 소품으로 복원한다', () => {
+  const history = ['winter-scarf', 'rose-pin'].map((itemId) => ({ type: 'spend', itemId, amount: 1 }))
+  store.set('photoquest.coins', JSON.stringify({ version: 1, history }))
+  assert.deepEqual(getOwnedItems().map(({ id, type }) => [id, type]), [
+    ['winter-scarf', 'accessory'], ['rose-pin', 'accessory'],
+  ])
+})
