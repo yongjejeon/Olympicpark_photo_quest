@@ -5,7 +5,7 @@ import BackChip from '../components/game/BackChip.jsx'
 import GameButton from '../components/game/GameButton.jsx'
 import GamePanel from '../components/game/GamePanel.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
-import { deleteTestPhoto, forgetPasscode, getCounts, getPasscode, savePasscode, uploadTestPhoto } from '../lib/fieldTest.js'
+import { PRIORITY, deleteTestPhoto, forgetPasscode, getCounts, getPasscode, savePasscode, uploadTestPhoto } from '../lib/fieldTest.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
 import { isPlayableMission } from '../lib/missionSelection.js'
 import { resizePhoto } from '../lib/photo.js'
@@ -13,7 +13,8 @@ import { zoneCenter } from '../lib/zoneMap.js'
 import zoneMap from '../assets/images/zone-map.jpg'
 
 // TEST: 판정 기준을 다시 맞추려고 공원에서 미션마다 사진을 모으는 화면 (docs/judge-season-test.md 4장).
-// 미션 원본을 보고 찍은 뒤, 내가 보기에 통과해야 하면 '통과 가능', 아니면 '통과 불가'로 표시해 올린다. 미션마다 20장 이상.
+// 미션 원본을 보고 찍은 뒤, 내가 보기에 통과해야 하면 '통과 가능', 아니면 '통과 불가'로 표시해 올린다. 먼저 찍을 ★ 미션 42개, 미션마다 8장
+// (맞는 각도 2 · 한두 걸음 옆 2 · 45° 돌림 1 · 반대 방향 1 · 근처 다른 자리 1 · 대충 1).
 // 시험이 끝나면 이 화면, 홈의 TEST 버튼, src/lib/fieldTest.js, server/field_test_photos.py 를 지운다.
 
 const SEASONS = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' }
@@ -21,7 +22,7 @@ const SEASONS = { spring: '봄', summer: '여름', autumn: '가을', winter: '�
 const PLAYABLE = missions.filter(isPlayableMission)
   .sort((a, b) => a.zone.localeCompare(b.zone) || (a.landmark || '힣').localeCompare(b.landmark || '힣', 'ko') || a.id.localeCompare(b.id))
 const ZONES = [...new Set(PLAYABLE.map((m) => m.zone))]
-const GOAL = 20   // 미션마다 목표 장수
+const GOAL = 8   // 미션마다 목표 장수 (docs/judge-season-test.md 6장)
 
 /** 구역의 대표 장소 (미션이 많은 랜드마크 3개) */
 function zonePlaces(zone) {
@@ -30,9 +31,9 @@ function zonePlaces(zone) {
   return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name]) => name)
 }
 
-/** 구역 진행: 목표를 채운 미션 수 / 미션 수 */
-function zoneProgress(zone, counts) {
-  const list = PLAYABLE.filter((m) => m.zone === zone)
+/** 구역 진행: 목표를 채운 미션 수 / 미션 수 (starOnly면 ★ 미션만) */
+function zoneProgress(zone, counts, starOnly) {
+  const list = PLAYABLE.filter((m) => m.zone === zone && (!starOnly || PRIORITY.has(m.id)))
   const done = list.filter((m) => (counts[m.id]?.pass ?? 0) + (counts[m.id]?.fail ?? 0) >= GOAL).length
   return { done, total: list.length }
 }
@@ -81,7 +82,7 @@ function MissionRow({ m, count, onOpen }) {
         className="flex w-full items-center gap-3 rounded-game border-2 border-line bg-white p-2 text-left shadow-card active:translate-y-0.5 active:shadow-none">
         <img src={missionPhotoSrc(m.photo)} alt="" loading="lazy" className="h-14 w-20 shrink-0 rounded-lg object-cover" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-jua text-base">{m.landmark || m.title}</span>
+          <span className="block truncate font-jua text-base">{PRIORITY.has(m.id) && <span className="text-bark">★ </span>}{m.landmark || m.title}</span>
           <span className="block text-xs text-moss">{m.id} · {SEASONS[m.season] ?? m.season} · {m.takenAt?.slice(0, 4)}</span>
         </span>
         <CountBadge count={count} />
@@ -90,21 +91,29 @@ function MissionRow({ m, count, onOpen }) {
   )
 }
 
-function MissionList({ counts, zone, onZone, onOpen }) {
+function MissionList({ counts, zone, starOnly, onZone, onStarOnly, onOpen }) {
   const [query, setQuery] = useState('')
   const q = query.trim()
   const total = Object.values(counts).reduce((sum, c) => sum + c.pass + c.fail, 0)
-  const zones = zone ? [zone] : ZONES
+  const zones = (zone ? [zone] : ZONES).filter((z) => zoneProgress(z, counts, starOnly).total > 0)
   return (
     <div className="space-y-3">
-      <p className="text-sm text-moss">지금까지 <b className="text-ink">{total}장</b> · 목표 미션마다 {GOAL}장 (✅ 초록 = 다 찍은 미션)</p>
+      <p className="text-sm text-moss">지금까지 <b className="text-ink">{total}장</b> · 목표 미션마다 {GOAL}장 (초록 = 다 찍은 미션)</p>
+      {/* ★ 먼저 찍을 미션만 / 전체 */}
+      <div role="group" aria-label="보기" className="grid grid-cols-2 gap-1 rounded-full border-2 border-line bg-tab p-1">
+        {[[true, `★ 먼저 찍을 ${PRIORITY.size}개`], [false, `전체 ${PLAYABLE.length}개`]].map(([value, label]) => (
+          <button key={label} type="button" aria-pressed={starOnly === value} onClick={() => onStarOnly(value)}
+            className={`min-h-9 rounded-full font-jua text-sm ${starOnly === value ? 'bg-coin shadow-card' : 'text-moss'}`}>{label}</button>
+        ))}
+      </div>
 
       {/* 구역 고르기: 구역마다 다 찍은 미션 수 / 미션 수 */}
       <div role="group" aria-label="구역" className="flex flex-wrap gap-1.5">
         <button type="button" aria-pressed={!zone} onClick={() => onZone(null)}
           className={`min-h-9 rounded-full border-2 border-line px-3 font-jua text-sm ${!zone ? 'bg-forest text-white' : 'bg-white shadow-game'}`}>전체</button>
         {ZONES.map((z) => {
-          const { done, total: n } = zoneProgress(z, counts)
+          const { done, total: n } = zoneProgress(z, counts, starOnly)
+          if (!n) return null
           return (
             <button key={z} type="button" aria-pressed={zone === z} onClick={() => onZone(z)} aria-label={`${z} 구역, ${n}개 중 ${done}개 다 찍음`}
               className={`min-h-9 rounded-full border-2 border-line px-2.5 font-jua text-sm ${zone === z ? 'bg-forest text-white' : done === n ? 'bg-cta shadow-game' : 'bg-white shadow-game'}`}>
@@ -119,9 +128,9 @@ function MissionList({ counts, zone, onZone, onOpen }) {
         className="h-11 w-full rounded-game border-2 border-line bg-white px-3" />
 
       {zones.map((z) => {
-        const list = PLAYABLE.filter((m) => m.zone === z && (!q || `${m.id} ${m.landmark ?? ''} ${m.title} ${SEASONS[m.season] ?? ''}`.includes(q)))
+        const list = PLAYABLE.filter((m) => m.zone === z && (!starOnly || PRIORITY.has(m.id)) && (!q || `${m.id} ${m.landmark ?? ''} ${m.title} ${SEASONS[m.season] ?? ''}`.includes(q)))
         if (!list.length) return null
-        const { done, total: n } = zoneProgress(z, counts)
+        const { done, total: n } = zoneProgress(z, counts, starOnly)
         return (
           <section key={z} aria-label={`${z} 구역`} className="space-y-2">
             <h2 className="flex items-baseline justify-between gap-2 border-b-2 border-line/20 pb-1 pt-2">
@@ -266,14 +275,15 @@ export default function FieldTestPage() {
 
   // 고른 구역(?z=A)은 미션을 열고 돌아와도 남는다. 이전·다음 미션은 그 구역 안에서만
   const zone = ZONES.includes(params.get('z')) ? params.get('z') : null
+  const starOnly = params.get('all') !== '1'   // 기본은 ★ 먼저 찍을 미션만
 
-  function open(id, z = zone) {
-    setParams({ ...(z ? { z } : {}), ...(id ? { m: id } : {}) })
+  function open(id, z = zone, star = starOnly) {
+    setParams({ ...(z ? { z } : {}), ...(star ? {} : { all: '1' }), ...(id ? { m: id } : {}) })
     window.scrollTo(0, 0)
   }
 
   function move(step) {
-    const list = zone ? PLAYABLE.filter((m) => m.zone === zone) : PLAYABLE
+    const list = PLAYABLE.filter((m) => (!zone || m.zone === zone) && (!starOnly || PRIORITY.has(m.id)))
     const i = list.findIndex((m) => m.id === missionId)
     open(list[(i + step + list.length) % list.length].id)
   }
@@ -293,7 +303,8 @@ export default function FieldTestPage() {
           <MissionShoot key={mission.id} mission={mission} count={counts[mission.id]}
             onSaved={(id, label) => bump(id, label, 1)} onUndone={(id, label) => bump(id, label, -1)} onMove={move} />
         ) : (
-          <MissionList counts={counts} zone={zone} onZone={(z) => open(null, z)} onOpen={(id) => open(id)} />
+          <MissionList counts={counts} zone={zone} starOnly={starOnly}
+            onZone={(z) => open(null, z)} onStarOnly={(star) => open(null, zone, star)} onOpen={(id) => open(id)} />
         )}
       </GamePanel>
     </ParkScreen>

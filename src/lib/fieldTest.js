@@ -1,6 +1,14 @@
 // 현장 시험 사진 모으기 (TEST 화면, server/field_test_photos.py). 시험이 끝나면 이 파일과 TEST 화면을 지운다.
 // 판정 기준을 다시 맞추려고 미션마다 사진을 찍고 '통과 가능 / 통과 불가'로 표시해 판정 서버(→ Supabase 비공개 버킷)에 올린다.
 
+// 먼저 찍을 미션 42개 (★). 데이터로 골랐다 (docs/judge-season-test.md 6장):
+// 원본 3장 이상인 장소마다 계절별 1장(겨울 눈 → 봄 → 여름, 가을은 기준), 다른 장소 원본과 가장 헷갈리는 8개, 빈 구역 채우기
+export const PRIORITY = new Set([
+  'm001', 'm003', 'm013', 'm016', 'm026', 'm027', 'm033', 'm056', 'm058', 'm059', 'm089', 'm097', 'm098', 'm099',
+  'm132', 'm135', 'm139', 'm146', 'm147', 'm150', 'm154', 'm161', 'm165', 'm170', 'm174', 'm175', 'm176', 'm179',
+  'm201', 'm203', 'm214', 'm219', 'm225', 'm226', 'm231', 'm243', 'm247', 'm261', 'm262', 'm263', 'm279', 'm282',
+])
+
 const SERVER_URL = (import.meta.env.VITE_API_URL || import.meta.env.VITE_JUDGE_URL || '').replace(/\/$/, '')
 const PASSCODE_KEY = 'photoquest.fieldTestPasscode'
 const TIMEOUT_MS = 60_000
