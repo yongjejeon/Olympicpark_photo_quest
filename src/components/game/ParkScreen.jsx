@@ -11,7 +11,7 @@ import bgPark from '../../assets/images/bg-park.jpg'
  */
 export default function ParkScreen({ className = '', children }) {
   return (
-    <div className={`relative min-h-dvh px-[13px] pb-[104px] pt-[18px] text-ink ${className}`}>
+    <div className={`relative min-h-dvh px-[13px] [--park-bottom:104px] pb-(--park-bottom) pt-[18px] text-ink ${className}`}>
       <div
         aria-hidden="true"
         // 높이 = 화면 최대 높이(100lvh): 휴대폰 주소창이 접혀 화면이 커져도 아래에 빈틈이 없다. lvh를 모르는 브라우저는 min-h-screen

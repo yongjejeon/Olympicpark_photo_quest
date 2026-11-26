@@ -1,11 +1,12 @@
 """공유에 동의한 시민 사진을 저장하고 조회하는 API."""
 
+from datetime import datetime
 from hashlib import sha256
 from io import BytesIO
 import json
 import os
 from pathlib import Path
-from uuid import NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 import httpx
@@ -14,6 +15,7 @@ from PIL import Image, ImageOps
 BUCKET = "shared-photos"
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PIXELS = 24_000_000
+PAGE_SIZE = 20
 MISSIONS_PATH = Path(__file__).resolve().parents[1] / "data" / "missions.json"
 MISSIONS = {mission["id"]: mission for mission in json.loads(MISSIONS_PATH.read_text(encoding="utf-8"))}
 
@@ -81,18 +83,35 @@ def share_photo(mission_id: str = Form(alias="missionId"), photo: UploadFile = F
 
 
 @router.get("/missions/{mission_id}/photos")
-def get_community_photos(mission_id: str):
+def get_community_photos(mission_id: str, paged: bool = False, before: datetime | None = None, before_id: UUID | None = None):
     if mission_id not in MISSIONS:
         raise HTTPException(404, "미션을 찾을 수 없어요.")
+    if (before is None) != (before_id is None):
+        raise HTTPException(422, "다음 사진을 읽을 시각과 ID가 함께 필요해요.")
 
+    params = {
+        "mission_id": f"eq.{mission_id}",
+        "select": "id,photo_url,created_at",
+        "order": "created_at.desc,id.desc",
+        "limit": PAGE_SIZE + 1 if paged else PAGE_SIZE,
+    }
+    if before is not None:
+        # 같은 시각에 올라온 사진도 마지막으로 본 행 다음에서 이어 읽는다.
+        stamp = before.isoformat()
+        params["or"] = f'(created_at.lt."{stamp}",and(created_at.eq."{stamp}",id.lt.{before_id}))'
     with supabase_client() as client:
-        photos = request_supabase(
-            client, "GET", "/rest/v1/shared_photos",
-            params={
-                "mission_id": f"eq.{mission_id}",
-                "select": "photo_url,created_at",
-                "order": "created_at.desc",
-                "limit": 20,
-            },
-        ).json()
-    return [{"photoUrl": photo["photo_url"], "createdAt": photo["created_at"]} for photo in photos]
+        response = request_supabase(
+            client, "GET", "/rest/v1/shared_photos", params=params,
+            headers={"Prefer": "count=exact"} if paged and before is None else {},
+        )
+    rows = response.json()
+    photos = [{"photoUrl": row["photo_url"], "createdAt": row["created_at"]} for row in rows[:PAGE_SIZE]]
+    if not paged:
+        return photos
+
+    next_cursor = None
+    if len(rows) > PAGE_SIZE:
+        last = rows[PAGE_SIZE - 1]
+        next_cursor = {"createdAt": last["created_at"], "id": last["id"]}
+    count = response.headers.get("content-range", "").partition("/")[2]
+    return {"photos": photos, "nextCursor": next_cursor, "total": int(count) if count.isdigit() else None}

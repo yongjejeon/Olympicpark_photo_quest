@@ -13,7 +13,7 @@ const vite = await createServer({
     server: { middlewareMode: true, ws: false },
     appType: 'custom',
 })
-const { sharePhoto, getCommunityPhotos } = await vite.ssrLoadModule('/src/lib/api.js')
+const { sharePhoto, getCommunityPhotos, getCommunityPhotoPage } = await vite.ssrLoadModule('/src/lib/api.js')
 const { saveDiary, getDiary, updateDiaryShared } = await vite.ssrLoadModule('/src/lib/records.js')
 
 after(async () => {
@@ -28,6 +28,21 @@ const makeEntry = () => ({
     shared: false,
     location: { lat: 37.51772, lng: 127.11921 },
     capturedAt: new Date().toISOString(),
+})
+
+test('시민기록은 마지막 사진의 시각과 ID를 보내고 이전 서버의 목록도 읽는다', async (t) => {
+    const cursor = { createdAt: '2026-11-25T21:00:00+09:00', id: '00000000-0000-4000-8000-000000000001' }
+    const fetchMock = t.mock.method(globalThis, 'fetch', async (url) => {
+        const query = new URL(url).searchParams
+        assert.equal(query.get('paged'), 'true')
+        if (!query.has('before')) return Response.json([{ photoUrl: '/one.jpg' }])
+        assert.equal(query.get('before'), cursor.createdAt)
+        assert.equal(query.get('before_id'), cursor.id)
+        return Response.json({ photos: [], nextCursor: null, total: null })
+    })
+    assert.deepEqual(await getCommunityPhotoPage(missionId), { photos: [{ photoUrl: '/one.jpg' }], nextCursor: null, total: 1 })
+    assert.deepEqual(await getCommunityPhotoPage(missionId, cursor), { photos: [], nextCursor: null, total: null })
+    assert.equal(fetchMock.mock.callCount(), 2)
 })
 
 test('공유를 거절하면 요청을 보내지 않고 일기를 비공개로 유지한다', async (t) => {

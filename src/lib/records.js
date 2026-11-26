@@ -77,33 +77,36 @@ export async function updateDiaryShared(id, shared) {
 }
 
 /**
- * 사진 일기 전체 (최신순).
+ * 사진 일기를 최신순으로 읽는다. 미션 ID를 주면 그 장소의 기록만 읽는다.
+ * @param {string} [missionId]
  * @returns {Promise<DiaryEntry[]>}
  */
-export async function getDiary() {
-  const entries = await withDiaryStore('readonly', (store) => store.getAll())
+export async function getDiary(missionId) {
+  const entries = await withDiaryStore('readonly', (store) => (
+    missionId === undefined ? store.getAll() : store.index('missionId').getAll(missionId)
+  ))
   return entries.sort((a, b) => new Date(b.capturedAt) - new Date(a.capturedAt))
 }
 
-/**
- * 성공 횟수 = 일기에 있는 서로 다른 missionId 개수 (같은 미션은 1번만 인정).
- * 홈·사진일기·마이페이지의 "내 장소 n / 187"에서 n으로 쓴다 (docs/ui-design.md). 스탬프는 없앰 (#9).
- * @returns {Promise<number>}
- */
-export async function getSuccessCount() {
-  let count = 0
+/** 앨범 목록은 사진 파일을 불러오지 않고 발견한 미션 ID만 한 번씩 읽는다. */
+export async function getDiaryMissionIds() {
+  const missionIds = []
   await withDiaryStore('readonly', (store) => {
-    // 장소 수만 필요하므로 사진을 불러오지 않고 서로 다른 미션 키만 센다.
     const request = store.index('missionId').openKeyCursor(null, 'nextunique')
     request.onsuccess = () => {
       const cursor = request.result
       if (cursor) {
-        count += 1
+        missionIds.push(cursor.key)
         cursor.continue()
       }
     }
   })
-  return count
+  return missionIds
+}
+
+/** 홈과 사진 일기에서 쓰는 서로 다른 성공 미션 수. */
+export async function getSuccessCount() {
+  return (await getDiaryMissionIds()).length
 }
 
 /**
