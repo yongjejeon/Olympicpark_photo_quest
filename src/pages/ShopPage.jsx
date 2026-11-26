@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import BackChip from '../components/game/BackChip.jsx'
 import CoinChip from '../components/game/CoinChip.jsx'
 import { ItemArtwork } from '../components/game/CustomizationPreview.jsx'
 import GamePanel from '../components/game/GamePanel.jsx'
 import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
-import ShopPurchaseDialog from '../components/game/ShopPurchaseDialog.jsx'
+import ShopItemDetail from '../components/game/ShopItemDetail.jsx'
 import { items } from '../lib/items.js'
 import { useOwnedItems } from '../lib/useCustomization.js'
 
@@ -32,12 +33,30 @@ function ShopCard({ item, owned, onSelect }) {
 }
 
 export default function ShopPage() {
-  const [category, setCategory] = useState('character')
-  const [type, setType] = useState('all')
-  const [selected, setSelected] = useState(null)
+  const { itemId } = useParams()
+  const selected = items.find((item) => item.id === itemId)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [category, setCategory] = useState(selected?.category ?? 'character')
+  const [type, setType] = useState(location.state?.shopFilter ?? 'all')
   const [message, setMessage] = useState('')
   const ownedItems = useOwnedItems()
   const ownedIds = new Set(ownedItems.map((item) => item.id))
+
+  function backToList() {
+    if (location.state?.fromShop) navigate(-1)
+    else navigate('/shop', { replace: true })
+  }
+
+  if (itemId && !selected) return <Navigate to="/shop" replace />
+  if (selected) return (
+    <ShopItemDetail key={selected.id} item={selected} owned={ownedIds.has(selected.id)} onBack={backToList}
+      onPurchased={() => {
+        setMessage(`${selected.name} 구매 완료`)
+        backToList()
+      }} />
+  )
+
   const characterTab = category === 'character'
   const visibleItems = items.filter((item) =>
     item.category === category &&
@@ -78,19 +97,13 @@ export default function ShopPage() {
         <ul aria-label="상점 아이템" className="grid grid-cols-3 gap-2.5">
           {visibleItems.map((item) => (
             <li key={item.id} className="min-w-0">
-              <ShopCard item={item} owned={ownedIds.has(item.id)} onSelect={() => setSelected(item)} />
+              <ShopCard item={item} owned={ownedIds.has(item.id)}
+                onSelect={() => navigate(`/shop/${item.id}`, { state: { fromShop: true, shopFilter: type } })} />
             </li>
           ))}
         </ul>
         <p role="status" className="sr-only">{message}</p>
       </GamePanel>
-      {selected && (
-        <ShopPurchaseDialog item={selected} owned={ownedIds.has(selected.id)} onClose={() => setSelected(null)}
-          onPurchased={() => {
-            setMessage(`${selected.name} 구매 완료`)
-            setSelected(null)
-          }} />
-      )}
     </ParkScreen>
   )
 }

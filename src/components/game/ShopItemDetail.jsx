@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState } from 'react'
+import bgPark from '../../assets/images/bg-park.jpg'
+import { items, purchaseItem } from '../../lib/items.js'
+import { useCoins } from '../../lib/useCoins.js'
+import { useSavedCustomization } from '../../lib/useCustomization.js'
+import BackChip from './BackChip.jsx'
+import CoinChip from './CoinChip.jsx'
+import { CharacterPreview, ItemArtwork } from './CustomizationPreview.jsx'
+import GameButton from './GameButton.jsx'
+import GamePanel from './GamePanel.jsx'
+import Icon from './Icon.jsx'
+import ParkScreen from './ParkScreen.jsx'
+
+function ShopPreview({ item, wearable }) {
+  const { character } = useSavedCustomization()
+  return (
+    <div className={`relative mx-0.5 overflow-hidden rounded-[22px] border-2 border-line bg-mint ${wearable ? 'mt-3 aspect-[334/262]' : 'mt-[31px] aspect-[334/216]'}`}>
+      <div className="absolute inset-px rounded-[19px] bg-cover bg-center" style={{ backgroundImage: `url(${bgPark})` }} />
+      <span aria-hidden="true" className={`absolute left-1/2 h-[6%] -translate-x-1/2 rounded-[50%] bg-park-shade/25 ${wearable ? 'top-[82%] w-1/3' : 'top-[75%] w-[44%]'}`} />
+      {wearable ? (
+        <>
+          <div className="absolute left-1/2 top-[49%] w-1/2 -translate-1/2">
+            <CharacterPreview character={{ ...character, [item.type]: item.id }} items={items} compact width="100%" />
+          </div>
+          <span className="absolute left-3 top-3 rounded-xl border border-line bg-lemon px-2.5 py-0.5 text-xs font-bold text-ink">입어보는 중</span>
+        </>
+      ) : (
+        <div role="img" aria-label={`${item.name} 배치 미리보기`} className="absolute left-1/2 top-[55%] aspect-[110/78] w-1/3 -translate-1/2">
+          <ItemArtwork item={item} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function ShopItemDetail({ item, owned, onBack, onPurchased }) {
+  const wearable = item.category === 'character'
+  const remaining = useCoins() - item.price
+  const heading = useRef(null)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    heading.current?.focus({ preventScroll: true })
+  }, [])
+
+  async function buy() {
+    setPending(true)
+    try {
+      await purchaseItem(item.id)
+      if (heading.current) onPurchased()
+    } catch (cause) {
+      setError(cause.message)
+      setPending(false)
+    }
+  }
+
+  return (
+    <ParkScreen className="flex flex-col gap-[25px]">
+      <header className="flex items-center justify-between">
+        {wearable ? <BackChip onClick={onBack}>상점으로</BackChip> : <BackChip to="/" />}
+        <CoinChip />
+      </header>
+      <GamePanel className={`flex flex-1 flex-col px-[11px] pt-[19px] ${wearable ? 'pb-[21px]' : 'pb-[29px]'}`}>
+        <h1 ref={heading} tabIndex={-1} className="mx-1 flex items-center gap-[11px] font-jua text-[31px] leading-10 outline-none">
+          <Icon name="shop" />{wearable ? item.name : '꾸미기 상점'}
+        </h1>
+        <p className="mx-[5px] mt-[11px] text-sm leading-[21px] text-moss">
+          {wearable ? '지금 입은 옷에 같이 입혀 봤어요.' : '탐험 코인으로 공원에 놓을 장식을 골라요.'}
+        </p>
+        <ShopPreview item={item} wearable={wearable} />
+        <div className="mx-[5px]">
+          {!wearable && <h2 className="mt-8 font-jua text-[25px] leading-8">{item.name} 미니어처</h2>}
+          <p className={`whitespace-pre-line text-sm text-moss ${wearable ? 'mt-4 min-h-[34px] leading-[17px]' : 'mt-[18px] leading-[22px]'}`}>
+            {item.description}
+            {!wearable && <><br />구매한 뒤 호야 옆에 배치할 수 있어요.</>}
+          </p>
+          <p className={`flex items-center gap-1.5 ${wearable ? 'mt-6' : 'mt-5'}`}>
+            <Icon name="coin" size={29} />
+            <strong className="font-num text-[23px] leading-7">{item.price}</strong>
+            <span className="text-sm font-bold text-bark">탐험 코인</span>
+          </p>
+          {!owned && (remaining < 0 || wearable) && (
+            <p className="mt-2 text-[12.5px] leading-4 text-moss">
+              {remaining < 0 ? `코인이 부족해요. ${-remaining}코인이 더 필요해요.` : `구매하면 ${remaining}코인이 남아요.`}
+            </p>
+          )}
+          {error && <p role="alert" className="mt-2 text-sm font-bold text-bark">{error}</p>}
+        </div>
+        <div className="mt-auto space-y-[14px] pt-[19px]">
+          {!owned && remaining < 0 ? (
+            <GameButton to="/game">모험으로 코인 모으기</GameButton>
+          ) : (
+            <GameButton variant="yellow" disabled={owned || pending} onClick={buy}>
+              {owned ? '보유 중' : `${item.price}코인으로 구매`}
+            </GameButton>
+          )}
+          {wearable && <GameButton variant="white" disabled={pending} onClick={onBack}>목록으로</GameButton>}
+        </div>
+      </GamePanel>
+    </ParkScreen>
+  )
+}

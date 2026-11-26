@@ -31,12 +31,12 @@ export function ItemArtwork({ item, className = '' }) {
     )
 }
 
-export function CharacterPreview({ character, items, compact = false }) {
+export function CharacterPreview({ character, items, compact = false, width = compact ? 104 : 160 }) {
     const equipped = [character.clothes, character.hat, character.accessory]
         .map((id) => items.find((item) => item.id === id)).filter(Boolean)
     return (
         <div className={`flex flex-col items-center justify-center ${compact ? '' : 'gap-2 py-3'}`} aria-label="호야 착용 미리보기">
-            <div className={`relative aspect-[120/137] ${compact ? 'w-[104px]' : 'w-40'}`}>
+            <div className="relative aspect-[120/137] max-w-full" style={{ width }}>
                 <HoyaPlaceholder pose={equipped.length ? 'dressing' : 'default'} className="size-full!" />
                 {equipped.map((item) => artwork(item) ? (
                     <img key={item.id} data-equipped={item.id} src={artwork(item)} alt={item.name} draggable={false} className="absolute inset-0 size-full object-contain" />
