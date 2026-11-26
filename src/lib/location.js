@@ -84,7 +84,8 @@ export function getCurrentLocation() {
           reject(new Error('현재 위치를 확인할 수 없어요'))
           return
         }
-        resolve({ lat, lng })
+        // accuracy: 위치 오차 반경(m). 성공 기록에 같이 보관해 나중에 위치를 얼마나 믿을지 본다
+        resolve({ lat, lng, accuracy: Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null })
       },
       reject,
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },

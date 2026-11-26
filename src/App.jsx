@@ -15,6 +15,7 @@ import FieldTestPage from './pages/FieldTestPage.jsx'   // TEST: 판정 시험 �
 import LocationGate from './components/LocationGate.jsx'
 import GameTabBar from './components/game/GameTabBar.jsx'
 import RotateNotice from './components/RotateNotice.jsx'
+import PhotoConsentRecheck from './components/PhotoConsentRecheck.jsx'
 
 export default function App() {
   return (
@@ -47,6 +48,8 @@ export default function App() {
             </Routes>
           </main>
           <GameTabBar />
+          {/* 예전 사진 보관 동의(위치는 휴대폰에만)를 새 문구(사진 + 위치)로 한 번 다시 묻는다 */}
+          <PhotoConsentRecheck />
         </div>
       </LocationGate>
     </>
