@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from judge_core import C_MIN, LAYOUT_MIN, NEAR_DUP, Embedder, decide, layout_similarity_many, load_image  # noqa: E402
+from judge_core import LAYOUT_MIN, NEAR_DUP, Embedder, decide, layout_similarity_many, load_image  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FIELD = Path(__file__).parent / "field"
@@ -99,7 +99,7 @@ def main():
             for rg in gref:
                 run(p, shot, names.index(f"{rg}_ref"), rg == g and not fails(p))
 
-    print(f"\n기준: 배치 ≥ {LAYOUT_MIN}, 닮음 c ≥ {C_MIN}, 상대 비교 (50점 이상 = 성공)\n")
+    print(f"\n기준: 배치 ≥ {LAYOUT_MIN} 하나만 (50점 이상 = 성공)\n")
     print(f"  {'사진':26} {'낸 미션':14} {'기대':4} {'유사도':>6} {'배치':>6} {'점수':>4}  결과     힌트")
     for r in rows:
         mark = f"{'통과' if r['passed'] else '실패'} {'✅' if r['correct'] else '❌'}"
