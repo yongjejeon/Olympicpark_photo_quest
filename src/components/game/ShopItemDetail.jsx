@@ -14,9 +14,10 @@ function ShopPreview({ item, wearable }) {
   return (
     <div className={`relative mx-0.5 overflow-hidden rounded-[22px] border-2 border-line bg-mint ${wearable ? 'mt-3 aspect-[334/262]' : 'mt-[31px] aspect-[334/216]'}`}>
       <div className="absolute inset-px rounded-[19px] bg-cover bg-center" style={{ backgroundImage: `url(${bgPark})` }} />
-      <span aria-hidden="true" className={`absolute left-1/2 h-[6%] -translate-x-1/2 rounded-[50%] bg-park-shade/25 ${wearable ? 'top-[82%] w-1/3' : 'top-[75%] w-[44%]'}`} />
       {wearable ? (
         <>
+          {/* 호야 발밑 그림자. 공원 장식은 그림 안에 그림자가 있어서 따로 그리지 않는다 */}
+          <span aria-hidden="true" className="absolute left-1/2 top-[82%] h-[6%] w-1/3 -translate-x-1/2 rounded-[50%] bg-park-shade/25" />
           <div className="absolute left-1/2 top-[49%] w-1/2 -translate-1/2">
             <CharacterPreview character={{ ...character, [item.type]: item.id }} items={items} compact width="100%" />
           </div>

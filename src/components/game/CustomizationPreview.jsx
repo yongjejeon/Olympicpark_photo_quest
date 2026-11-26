@@ -37,7 +37,8 @@ export function CharacterPreview({ character, items, compact = false, width = co
     return (
         <div className={`flex flex-col items-center justify-center ${compact ? '' : 'gap-2 py-3'}`} aria-label="호야 착용 미리보기">
             <div className="relative aspect-[120/137] max-w-full" style={{ width }}>
-                <HoyaPlaceholder pose={equipped.length ? 'dressing' : 'default'} className="size-full!" />
+                {/* 안 입었을 때도 같은 그림 (기본 호야 그림은 여백이 커서 입는 순간 호야가 커져 보였다) */}
+                <HoyaPlaceholder pose="dressing" className="size-full!" />
                 {equipped.map((item) => artwork(item) ? (
                     <img key={item.id} data-equipped={item.id} src={artwork(item)} alt={item.name} draggable={false} className="absolute inset-0 size-full object-contain" />
                 ) : (
@@ -72,6 +73,26 @@ export function LandmarkSlots({ home, items, editing = false, selectedItem = nul
     })
 }
 
+// 꾸미기 캐릭터 탭: 상점의 '입어보는 중' 미리보기처럼 공원 배경 위에 호야 (발밑 그림자 없음)
+export function CharacterStage({ character, items }) {
+    const empty = ![character.clothes, character.hat, character.accessory].some((id) => items.some((item) => item.id === id))
+    return (
+        <div className="@container relative isolate aspect-[4/3] w-full overflow-hidden rounded-game border-2 border-line bg-cover bg-center" style={{ backgroundImage: `url(${bgPark})` }}>
+            {/* 호야는 아래쪽에 두고 머리 위에 말풍선 자리를 남긴다 (입었을 때도 같은 크기·위치) */}
+            <div className="absolute left-1/2 top-[63%] w-[38%] -translate-1/2">
+                <CharacterPreview character={character} items={items} compact width="100%" />
+            </div>
+            {/* 아무것도 안 입었을 때: 호야 머리 위 말풍선 (게임 홈 말풍선과 같은 모양). 머리 가운데는 그림 폭의 43.5% → 상자의 47.5% */}
+            {empty && (
+                <p className="absolute left-[47.5%] top-[6%] -translate-x-1/2 origin-bottom whitespace-nowrap rounded-game border-2 border-line bg-white px-[0.7em] py-[0.35em] font-jua text-[min(17px,5.5cqw)] leading-tight shadow-game motion-safe:animate-pop-in">
+                    뭘 입어 볼까?
+                    <span aria-hidden="true" className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-line bg-white" />
+                </p>
+            )}
+        </div>
+    )
+}
+
 export function ParkPreview({ state, items, editing = false, selectedItem, onSlotClick, onDropItem, onRemove }) {
     return (
         <div className="relative isolate flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-game border-2 border-line bg-cover bg-center" style={{ backgroundImage: `url(${bgPark})` }}>
@@ -92,7 +113,10 @@ export function ItemCard({ item, active, selected, onClick, draggable = false })
                 {active && draggable && <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(135deg,transparent_0px,transparent_7px,var(--color-park-shade)_8px,transparent_9px)] opacity-20" />}
             </span>
             <span className="mt-1 block break-words font-jua text-[15px] leading-tight">{item.name}</span>
-            <span className="mt-1 block text-[10px] font-bold text-moss">{active ? (draggable ? '배치 중' : '착용 중') : selected ? '선택됨' : typeNames[item.type]}</span>
+            {/* 공원 장식(홈 탭) 카드는 이름만: 배치 중은 대각선 줄무늬, 선택은 테두리로 보인다. 글씨는 화면 읽기 프로그램에만 */}
+            {draggable
+                ? (active || selected) && <span className="sr-only">{active ? '배치 중' : '선택됨'}</span>
+                : <span className="mt-1 block text-[10px] font-bold text-moss">{active ? '착용 중' : selected ? '선택됨' : typeNames[item.type]}</span>}
         </button>
     )
 }

@@ -7,33 +7,17 @@ import GameButton from '../components/game/GameButton.jsx'
 import HomeDecorations from '../components/game/HomeDecorations.jsx'
 import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
+import PlaceCount from '../components/game/PlaceCount.jsx'
 import { loadCurrentMission, saveCurrentMission } from '../lib/missionFlow.js'
 import { lockPortrait } from '../lib/orientation.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
 import { isPlayableMission, pickNextMission } from '../lib/missionSelection.js'
 import { getSuccessCount } from '../lib/records.js'
-import { useCountUp } from '../lib/useCountUp.js'
 
 // 전체 장소 수 = 게임에 쓸 수 있는 확정 미션 수 (지금 187, docs/ui-design.md 9장)
 const TOTAL_PLACES = missions.filter(isPlayableMission).length
 
 /** 내 장소 n / 187 (Figma 게임 홈 왼쪽 위 작은 카드). 숫자를 불러오면 0에서 올라가며 카드가 살짝 튄다 */
-function PlaceCount({ found }) {
-  const { value, bumped } = useCountUp(found)
-  return (
-    <div className={`inline-flex items-center gap-1.5 rounded-[14px] border-2 border-line bg-cream py-1.5 pl-2 pr-3 shadow-game transition-transform duration-200 ${bumped ? 'scale-105' : ''}`}>
-      <Icon name="journal" size={20} />
-      <div className="leading-none">
-        <p className="font-body text-[10px] font-bold tracking-[-0.02em] text-moss">내 장소</p>
-        <p className="mt-0.5 font-num text-[19px] font-extrabold tabular-nums">
-          {value} / {TOTAL_PLACES}
-          <span className="sr-only">곳 찾음</span>
-        </p>
-      </div>
-    </div>
-  )
-}
-
 /** 호야 위 말풍선 (아래로 꼬리). 들어올 때 꼬리 쪽에서 톡 튀어나온다 */
 function SpeechBubble({ children }) {
   return (
@@ -94,7 +78,7 @@ export default function HomePage() {
       </div>
 
       <div className="relative mt-4 flex flex-col items-start">
-        <PlaceCount found={found} />
+        <PlaceCount found={found} total={TOTAL_PLACES} />
       </div>
 
       <div className="relative flex flex-1 flex-col items-center justify-center gap-4 py-4">
