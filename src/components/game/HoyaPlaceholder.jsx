@@ -1,7 +1,7 @@
 import hoyaDefault from '../../assets/icons/hoya.svg'
 import hoyaFace from '../../assets/icons/hoyaFace.svg'
 import hoyaHappy from '../../assets/images/hoya-happy.png'
-import hoyaShooting from '../../assets/images/hoya-shooting.png'
+import hoyaShooting from '../../assets/images/hoya-photo.svg'   // 찰칵: 카메라를 얼굴 앞에 든 호야 (벡터)
 
 // 마스코트 호야. 그 포즈의 그림이 있으면 그림, 없으면 점선 자리 표시 (2026-11-25: "호야 그림이 있으면 넣는다").
 // 크기는 Figma 시안에서 호야가 차지하는 크기 (docs/ui-figma.md 7장). 그림은 그 크기 안에 비율대로 맞춘다.
