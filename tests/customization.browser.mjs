@@ -317,7 +317,9 @@ try {
     await evaluate(`import('/src/lib/coins.js').then(m => m.earnMissionCoins({missionId:'checkout', score:75, label:'테스트'}))`)
     await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] })
     await command('Emulation.setDeviceMetricsOverride', { width: 360, height: 640, deviceScaleFactor: 1, mobile: true })
-    await evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
+    const catalog = 'document.querySelector("main ul")'
+    await evaluate(`${catalog}.scrollTop = ${catalog}.scrollHeight`)
+    assert.ok(await evaluate(`${catalog}.scrollTop > 0`))
     await click('button[data-item-id="straw-hat"]')
     await waitText('구매하면 70코인이 남아요.')
     const walletBefore = await evaluate('localStorage.getItem("photoquest.coins")')
@@ -352,6 +354,7 @@ try {
     const balances = await confirmAndReadBalances(70)
     assert.ok(balances.some(n => n > 70 && n < 100), '목록에서 차감 애니메이션이 보이지 않음')
     assert.equal(balances.at(-1), 70)
+    assert.equal(await evaluate(`${catalog}.scrollTop`), 0)
     assert.equal(await evaluate(`document.querySelector('button[data-item-id="straw-hat"]').disabled`), true)
     assert.equal(await evaluate(`import('/src/lib/coins.js').then(m => m.getCoinHistory().filter(e => e.itemId === 'straw-hat').length)`), 1)
 
@@ -363,6 +366,55 @@ try {
     assert.deepEqual([...new Set(reducedBalances)], [50])
     assert.equal(await evaluate(`import('/src/lib/coins.js').then(m => m.getCoins())`), 50)
     console.log('PASS: 구매 확인·취소·저장 실패·중복 클릭, 목록에서 코인 차감 애니메이션 및 동작 줄이기')
+
+    // 이 브라우저에서만 각 탭에 30종을 더해 실제 상품 카드가 여러 화면을 채우도록 한다.
+    await clickText('호야 꾸미기')
+    await evaluate(`import('/src/lib/items.js').then(({ items }) => {
+        for (const id of ['straw-hat', 'bench']) {
+            const item = items.find(item => item.id === id)
+            for (let i = 0; i < 30; i++) items.push({ ...item, id: id + '-test-' + i, price: 100 + i })
+        }
+    })`)
+    await command('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
+    for (const tab of ['공원 장식', '호야 꾸미기']) {
+        await clickText(tab)
+        const start = await evaluate(`(() => {
+            const list = ${catalog}
+            const box = list.getBoundingClientRect()
+            return { x: box.x + box.width / 2, y: box.y + box.height / 2,
+                top: list.scrollTop, end: list.scrollHeight - list.clientHeight, height: list.clientHeight }
+        })()`)
+        assert.equal(start.top, 0, tab + ' 첫 상품부터 표시')
+        assert.ok(start.height > 0 && start.end > start.height, tab + ' 긴 목록')
+        await command('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: start.x, y: start.y + 50 }] })
+        await command('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: start.x, y: start.y - 50 }] })
+        await command('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        await waitFor(() => evaluate(`${catalog}.scrollTop > 0`), tab + ' 터치 스크롤 실패')
+        await command('Input.dispatchMouseEvent', { type: 'mouseWheel', x: start.x, y: start.y, deltaX: 0, deltaY: start.end + 10 })
+        await waitFor(() => evaluate(`Math.abs(${catalog}.scrollTop - ${start.end}) <= 1`), tab + ' 스크롤 끝 도달 실패')
+        const end = await evaluate(`(() => {
+            const list = ${catalog}
+            const button = list.lastElementChild.querySelector('button')
+            const box = button.getBoundingClientRect()
+            const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+            return { pageY: scrollY, pageHeight: document.documentElement.scrollHeight, viewport: innerHeight,
+                listBottom: list.getBoundingClientRect().bottom, navTop: document.querySelector('nav').getBoundingClientRect().top,
+                hitId: hit?.closest('button')?.dataset.itemId, lastId: button.dataset.itemId }
+        })()`)
+        assert.equal(end.pageY, 0)
+        assert.ok(end.pageHeight <= end.viewport + 1, tab + ' 페이지 높이 ' + end.pageHeight + ' / ' + end.viewport)
+        assert.ok(end.listBottom <= end.navTop, tab + ' 목록 하단 ' + end.listBottom + ' / 탭바 상단 ' + end.navTop)
+        assert.equal(end.hitId, end.lastId, tab + ' 마지막 상품 선택')
+        await click('main ul li:last-child button')
+        await waitFor(() => evaluate('location.pathname === ' + JSON.stringify('/shop/' + end.lastId)), '마지막 상품 상세 이동 실패')
+        await clickText('목록으로')
+        await waitFor(() => evaluate(`Math.abs(${catalog}?.scrollTop - ${start.end}) <= 1`), '목록 위치 복원 실패')
+    }
+    await clickText('옷')
+    assert.ok(await evaluate(`${catalog}.scrollTop === 0 && ${catalog}.scrollHeight === ${catalog}.clientHeight`), '한 줄 필터 결과')
+    await clickText('전체')
+    assert.equal(await evaluate(`${catalog}.scrollTop`), 0, '필터 변경 후 첫 상품부터 표시')
+    console.log('PASS: 긴 상점 목록 두 탭의 독립 스크롤, 마지막 상품 선택·복귀, 짧은 필터 결과')
 } finally {
     socket?.close()
     if (chrome && chrome.exitCode === null) {

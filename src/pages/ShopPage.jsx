@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import bgPark from '../assets/images/bg-park.jpg'
 import BackChip from '../components/game/BackChip.jsx'
@@ -43,17 +43,28 @@ export default function ShopPage() {
   const [category, setCategory] = useState(selected?.category ?? 'character')
   const [type, setType] = useState(location.state?.shopFilter ?? 'all')
   const [message, setMessage] = useState('')
-  const showWalletOnReturn = useRef(false)
+  const listRef = useRef(null)
+  const returnScrollTop = useRef(location.state?.shopScrollTop ?? 0)
   const ownedItems = useOwnedItems()
   const ownedIds = new Set(ownedItems.map((item) => item.id))
 
-  useEffect(() => {
-    if (selected || !showWalletOnReturn.current) return
-    showWalletOnReturn.current = false
-    // 뒤로 가기가 목록의 스크롤 위치를 복원한 다음 코인 칩을 보여 준다.
+  useLayoutEffect(() => {
+    if (!listRef.current) return
+    if (returnScrollTop.current !== null) {
+      listRef.current.scrollTop = returnScrollTop.current
+      return
+    }
+    // 구매 후에는 목록 맨 위와 코인 잔액을 함께 보여 준다.
     const frame = requestAnimationFrame(() => window.scrollTo(0, 0))
     return () => cancelAnimationFrame(frame)
   }, [selected])
+
+  function openItem(item) {
+    returnScrollTop.current = listRef.current.scrollTop
+    navigate(`/shop/${item.id}`, {
+      state: { fromShop: true, shopFilter: type, shopScrollTop: returnScrollTop.current },
+    })
+  }
 
   function backToList() {
     if (location.state?.fromShop) navigate(-1)
@@ -69,7 +80,7 @@ export default function ShopPage() {
   ).sort((a, b) => a.price - b.price)
 
   return (
-    <ParkScreen className={`flex flex-col ${selected ? 'gap-[25px]' : 'gap-5'}`}>
+    <ParkScreen className={`flex flex-col ${selected ? 'gap-[25px]' : 'h-[max(100dvh,30rem)] gap-5'}`}>
       <header className="flex items-center justify-between">
         {selected?.category === 'character' ? <BackChip onClick={backToList}>상점으로</BackChip> : <BackChip to="/" />}
         <CoinChip />
@@ -77,12 +88,12 @@ export default function ShopPage() {
       {selected ? (
         <ShopItemDetail key={selected.id} item={selected} owned={ownedIds.has(selected.id)} onBack={backToList}
           onPurchased={() => {
-            showWalletOnReturn.current = true
+            returnScrollTop.current = null
             setMessage(`${selected.name} 구매 완료`)
             backToList()
           }} />
       ) : (
-        <GamePanel className="flex flex-1 flex-col gap-4 px-3.5 py-5">
+        <GamePanel className="flex min-h-0 flex-1 flex-col gap-4 px-3.5 py-5">
           <h1 className="flex items-center gap-2 font-jua text-[28px]">
             <Icon name="shop" />꾸미기 상점
           </h1>
@@ -100,11 +111,11 @@ export default function ShopPage() {
               ))}
             </div>
           )}
-          <ul aria-label="상점 아이템" className="grid grid-cols-3 gap-2.5">
+          <ul key={`${category}-${type}`} ref={listRef} tabIndex={0} aria-label="상점 아이템"
+            className="relative -m-1 grid min-h-0 flex-1 grid-cols-3 content-start gap-2.5 overflow-y-auto overscroll-y-contain p-1 focus-visible:outline-2 focus-visible:outline-forest">
             {visibleItems.map((item) => (
               <li key={item.id} className="min-w-0">
-                <ShopCard item={item} owned={ownedIds.has(item.id)}
-                  onSelect={() => navigate(`/shop/${item.id}`, { state: { fromShop: true, shopFilter: type } })} />
+                <ShopCard item={item} owned={ownedIds.has(item.id)} onSelect={() => openItem(item)} />
               </li>
             ))}
           </ul>
