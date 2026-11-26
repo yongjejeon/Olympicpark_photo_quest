@@ -3,11 +3,17 @@ import { Link } from 'react-router-dom'
 import { DEFAULT_PLACEMENT, equipItem, normalizeCustomization, placeLandmark, saveCustomization } from '../../lib/customization.js'
 import { useOwnedItems, useSavedCustomization } from '../../lib/useCustomization.js'
 import { placementAt, useLandmarkDrag } from '../../lib/useLandmarkDrag.js'
+import CoinChip from './CoinChip.jsx'
 import DecorationTray from './DecorationTray.jsx'
+import ExplorerChip from './ExplorerChip.jsx'
 import HomeDecorations from './HomeDecorations.jsx'
 import Icon from './Icon.jsx'
 
 const initialEditor = { draft: null, selectedId: null, tab: 'park', message: '' }
+
+function headerRow(active) {
+    return `col-start-1 row-start-1 flex items-start justify-between gap-2 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-150 ${active ? 'visible opacity-100 motion-safe:delay-100' : 'invisible pointer-events-none opacity-0 motion-safe:-translate-y-1'}`
+}
 
 export default function ParkWorkspace({ editing, placeCount, children }) {
     const items = useOwnedItems()
@@ -42,30 +48,38 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
         }
     }
 
-    const drag = useLandmarkDrag(stageRef, changePlacement)
+    const drag = useLandmarkDrag(stageRef, canMove, changePlacement)
     const preview = canMove && drag.preview
     const home = preview ? { ...state.home, [preview.id]: preview.placement } : state.home
-    const speech = !editing ? '오늘은 어디를 탐험해볼까?' : message || (canMove ? '어디에 놓아 볼까?' : '뭘 입어 볼까?')
 
     return (
         <div className="flex flex-1 flex-col" {...(canMove ? drag.events : {})}>
-            <div className="relative z-10 mt-4 flex items-center justify-between">
-                <div className={editing ? 'invisible' : ''}>{placeCount}</div>
-                {!editing && <Link to="/field-test" className="rounded-full border-2 border-line bg-white px-3 py-1.5 font-num text-sm font-extrabold tracking-wider shadow-game active:shadow-none">TEST</Link>}
-                {editing && (
-                    <div className="absolute inset-0 flex items-center justify-between gap-2 motion-safe:animate-rise-in">
-                        <h1 className="inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 border-line bg-cream py-1 pl-1 pr-3 font-jua text-lg leading-none shadow-card">
-                            <span className="grid size-7 place-items-center rounded-full bg-mint"><Icon name="decorate" size={20} /></span>
-                            {canMove ? '내 공원 꾸미기' : '호야 꾸미기'}
-                        </h1>
-                        <button onClick={save} type="button" disabled={!dirty}
-                            className="min-h-10 rounded-full border-2 border-line bg-cta px-5 font-jua text-lg shadow-card active:translate-y-0.5 active:shadow-none disabled:bg-cream disabled:text-moss">저장</button>
-                    </div>
-                )}
+            <header className="relative z-10 grid">
+                <div className={headerRow(!editing)} inert={editing} aria-hidden={editing}>
+                    <ExplorerChip to="/me" />
+                    <CoinChip />
+                </div>
+                <div className={headerRow(editing)} inert={!editing} aria-hidden={!editing}>
+                    <h1 className="inline-flex h-[46px] min-w-[153px] items-center gap-2 rounded-game border-2 border-line bg-cream pl-1 pr-3 font-jua text-xl leading-none shadow-game">
+                        <span className="grid size-9 place-items-center rounded-[13px] bg-mint"><Icon name="decorate" size={24} /></span>
+                        {tab === 'park' ? '내 공원 꾸미기' : '호야 꾸미기'}
+                    </h1>
+                    <button onClick={save} type="button" disabled={!dirty}
+                        className="h-11 min-w-[114px] rounded-game border-2 border-line bg-cta px-5 font-jua text-xl shadow-game active:translate-y-0.5 active:shadow-none disabled:bg-cream disabled:text-moss">저장</button>
+                </div>
+            </header>
+            <div className="relative z-10 mt-4">
+                <div inert={editing} aria-hidden={editing} className="flex items-center justify-between motion-safe:transition-[opacity,visibility] motion-safe:duration-150 aria-hidden:invisible aria-hidden:opacity-0">
+                    <div>{placeCount}</div>
+                    <Link to="/field-test" className="rounded-full border-2 border-line bg-white px-3 py-1.5 font-num text-sm font-extrabold tracking-wider shadow-game active:shadow-none">TEST</Link>
+                </div>
+                <div role="status" className="pointer-events-none absolute inset-x-0 top-0 flex justify-end">
+                    {editing && message && <span className="rounded-xl border border-line bg-cream px-3 py-1.5 text-sm font-bold text-forest shadow-card">{message}</span>}
+                </div>
             </div>
             <HomeDecorations stageRef={stageRef} items={items} character={state.character} home={home}
-                speech={speech} editing={editing} canMove={canMove} selectedId={preview ? preview.id : selectedId}
-                onSelect={selectItem} onPlace={changePlacement} onDragStart={drag.start}
+                editing={editing} canMove={canMove} selectedId={preview ? preview.id : selectedId}
+                onSelect={selectItem} onPlace={changePlacement} onDragStart={drag.start} onResizeStart={drag.startResize}
                 onParkClick={(event) => {
                     if (!canMove || !state.home[selectedId] || event.target !== event.currentTarget) return
                     const rect = event.currentTarget.getBoundingClientRect()
@@ -73,7 +87,7 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
                 }} />
             <div className="relative z-10 h-[156px] shrink-0">
                 {editing ? (
-                    <DecorationTray tab={tab} items={items} state={state} selectedId={selectedId}
+                    <DecorationTray tab={tab} items={items} state={{ ...state, home }} selectedId={selectedId}
                         onSelect={selectItem} onPlace={changePlacement} onDragStart={drag.start}
                         onTab={(next) => updateEditor({ tab: next, selectedId: null })}
                         onEquip={(type, id) => updateEditor({ draft: equipItem(state, type, id, items) })} />

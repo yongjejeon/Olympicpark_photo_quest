@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import missions from '../../data/missions.json'
-import CoinChip from '../components/game/CoinChip.jsx'
-import ExplorerChip from '../components/game/ExplorerChip.jsx'
 import GameButton from '../components/game/GameButton.jsx'
 import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
@@ -53,11 +51,6 @@ export default function HomePage({ editing = false }) {
 
   return (
     <ParkScreen className="flex flex-col">
-      <div className="relative flex items-start justify-between gap-2">
-        <ExplorerChip to="/me" />
-        <CoinChip />
-      </div>
-
       <ParkWorkspace editing={editing} placeCount={<PlaceCount found={found} total={TOTAL_PLACES} />}>
         {mission && <TodayMissionCard mission={mission} />}
         {/* START 버튼처럼: 올라오기 + 숨쉬기 + 빛줄기 ('동작 줄이기' 설정이면 멈춤).

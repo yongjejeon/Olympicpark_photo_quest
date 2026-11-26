@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { MAX_SCALE, MIN_SCALE } from '../../lib/customization.js'
+import CategoryTabs from './CategoryTabs.jsx'
 import { ItemArtwork } from './CustomizationPreview.jsx'
-import Icon from './Icon.jsx'
 
+const tabs = [{ id: 'park', label: '공원 장식' }, { id: 'character', label: '호야 꾸미기' }]
 const types = { hat: '모자', clothes: '옷', accessory: '소품' }
 
 export default function DecorationTray({ tab, onTab, items, state, selectedId, onSelect, onPlace, onEquip, onDragStart }) {
@@ -18,20 +17,8 @@ export default function DecorationTray({ tab, onTab, items, state, selectedId, o
     }, [selectedId])
 
     return (
-        <section aria-label="꾸미기 도구" className="flex h-full flex-col gap-1.5 rounded-[23px] border-2 border-line bg-cream px-2.5 py-2 shadow-panel motion-safe:animate-rise-in">
-            <div className="flex items-center justify-between gap-1">
-                <div role="group" aria-label="꾸미기 종류" className="flex gap-0.5 rounded-full border border-line bg-tab p-0.5">
-                    {[['park', '공원 장식'], ['character', '호야 꾸미기']].map(([id, label]) => (
-                        <button key={id} type="button" aria-pressed={tab === id} onClick={() => onTab(id)}
-                            className={`min-h-8 rounded-full border px-2.5 font-jua text-[15px] leading-none ${tab === id ? 'border-line bg-coin text-ink' : 'border-transparent text-moss'}`}>
-                            {label}
-                        </button>
-                    ))}
-                </div>
-                <Link to="/shop" aria-label="상점에서 구매하기" className="flex min-h-9 shrink-0 items-center gap-1 rounded-full px-1 font-jua text-sm text-forest">
-                    <Icon name="shop" size={18} /> 상점 <span aria-hidden="true">›</span>
-                </Link>
-            </div>
+        <section aria-label="꾸미기 도구" className="flex h-full flex-col gap-1 rounded-[23px] border-2 border-line bg-cream px-2.5 py-1.5 shadow-panel motion-safe:animate-rise-in">
+            <CategoryTabs options={tabs} value={tab} onChange={onTab} label="꾸미기 종류" />
             {list.length ? (
                 <div key={park ? 'park' : type} aria-label="보유 아이템" className="flex min-h-0 flex-1 items-stretch gap-1.5 overflow-x-auto overscroll-x-contain px-0.5 py-0.5">
                     {list.map((item) => {
@@ -53,13 +40,9 @@ export default function DecorationTray({ tab, onTab, items, state, selectedId, o
                 <p className="flex flex-1 items-center justify-center text-center text-sm font-bold text-moss">아직 보유한 아이템이 없어요</p>
             )}
             {park && placement && selected ? (
-                <div className="flex h-8 shrink-0 items-center gap-2 border-t border-divider pt-1">
-                    <label htmlFor="landmark-size" className="max-w-[35%] shrink-0 truncate font-jua text-sm">{selected.name} 크기</label>
-                    <input id="landmark-size" type="range" min={MIN_SCALE * 100} max={MAX_SCALE * 100}
-                        value={Math.round(placement.scale * 100)} aria-label={selected.name + ' 크기'} aria-valuetext={Math.round(placement.scale * 100) + '%'}
-                        onChange={(e) => onPlace(selected.id, { ...placement, scale: Number(e.target.value) / 100 })}
-                        className="h-7 min-w-0 flex-1 cursor-pointer accent-forest" />
-                    <output htmlFor="landmark-size" className="w-10 text-right font-num text-xs tabular-nums">{Math.round(placement.scale * 100)}%</output>
+                <div className="flex h-7 shrink-0 items-center gap-2 border-t border-divider pt-0.5">
+                    <span className="rounded-full bg-mint px-2 font-num text-xs tabular-nums text-forest">{Math.round(placement.scale * 100)}%</span>
+                    <p className="flex-1 text-xs text-moss">모서리를 끌어 크기를 조절해요.</p>
                     <button type="button" aria-label={selected.name + ' 배치 해제'} onClick={() => onPlace(selected.id, null)}
                         className="min-h-8 shrink-0 rounded-full px-1 font-jua text-sm text-forest">보관</button>
                 </div>

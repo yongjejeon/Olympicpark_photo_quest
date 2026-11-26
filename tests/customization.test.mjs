@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { emptyCustomization, normalizeCustomization, placeLandmark, equipItem, getCustomization, saveCustomization, CUSTOMIZATION_KEY } from '../src/lib/customization.js'
 import { ownedItemsFromHistory } from '../src/lib/customizationInventory.js'
+import { resizeFromCorner, placementAt } from '../src/lib/useLandmarkDrag.js'
 import { earnMissionCoins, spendCoins, getCoins, getCoinHistory } from '../src/lib/coins.js'
 
 const makeStorage = () => {
@@ -47,7 +48,23 @@ test('미보유 아이템과 잘못된 좌표를 거르고 크기와 위치를 �
     assert.equal(placeLandmark(state, 'bench', { ...position, x: NaN }, owned), state)
     assert.equal(placeLandmark(state, 'lone-tree', position, owned), state)
     assert.equal(placeLandmark(state, 'straw-hat', position, owned), state)
-    assert.deepEqual(placeLandmark(state, 'bench', { x: -10, y: 130, scale: 4 }, owned).home.bench, { x: 0, y: 100, scale: 2 })
+    assert.deepEqual(placeLandmark(state, 'bench', { x: -10, y: 130, scale: 4 }, owned).home.bench, { x: 0, y: 100, scale: 2.5 })
+})
+
+test('네 모서리에서 반대 꼭짓점을 고정하고 공원 경계까지만 확대한다', () => {
+    const bounds = { left: 37, top: 21, width: 400, height: 300 }
+    const start = { x: 50, y: 50, scale: 1 }
+    // 기본 장식 96 × 72. 공원 중앙에 놓였을 때 화면 좌표는 (189,135) ~ (285,207)이다.
+    for (const x of [-1, 1]) {
+        for (const y of [-1, 1]) {
+            const corner = { x, y }
+            const enlarged = resizeFromCorner(bounds, start, corner, 5)
+            const expected = placementAt(bounds, x > 0 ? 189 : 285, y > 0 ? 135 : 207, 2.5, x > 0 ? 0 : 1, y > 0 ? 0 : 1)
+            assert.deepEqual(enlarged, expected)
+        }
+    }
+    const edge = { x: 100, y: 100, scale: 1 }
+    assert.deepEqual(resizeFromCorner(bounds, edge, { x: 1, y: 1 }, 2.5), edge)
 })
 
 test('서로 다른 보유 장식은 네 개보다 많이 배치할 수 있다', () => {

@@ -4,7 +4,7 @@ export const CUSTOMIZATION_KEY = 'photoquest.customization'
 const EVENT = 'photoquest:customization'
 export const CHARACTER_TYPES = ['hat', 'clothes', 'accessory']
 export const MIN_SCALE = 0.5
-export const MAX_SCALE = 2
+export const MAX_SCALE = 2.5
 export const DEFAULT_PLACEMENT = { x: 24, y: 67, scale: 1 }
 
 // 예전에 사용한 네 칸의 위치. 이제 각 장식은 이동 가능한 폭과 높이에 대한 백분율로 저장한다.
