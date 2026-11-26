@@ -8,9 +8,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 
-const chromePath = process.env.CHROME_PATH || (process.platform === 'win32'
-    ? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-    : '/usr/bin/google-chrome')
+const chromePaths = {
+    darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    win32: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+}
+const chromePath = process.env.CHROME_PATH || chromePaths[process.platform] || '/usr/bin/google-chrome'
 assert.ok(existsSync(chromePath), 'CHROME_PATH에 설치된 Chrome 실행 파일을 지정해 주세요.')
 const profile = await mkdtemp(join(tmpdir(), 'photoquest-decorate-'))
 const server = await createServer({ server: { host: '127.0.0.1', port: 0, strictPort: false } })
@@ -60,6 +62,30 @@ async function click(selector) {
     await evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()')
 }
 
+async function clickText(label) {
+    await evaluate(`[...document.querySelectorAll('button')].find(button => button.innerText.trim() === ${JSON.stringify(label)}).click()`)
+}
+
+async function shopIds() {
+    return evaluate('[...document.querySelectorAll("main ul button")].map(button => button.dataset.itemId)')
+}
+
+async function checkShopArt() {
+    await waitFor(() => evaluate(`[...document.querySelectorAll('main ul button')].every(button => {
+        const images = button.firstElementChild.querySelectorAll('img')
+        return images.length > 0 && [...images].every(img => img.complete && img.naturalWidth > 0 &&
+            (img.currentSrc.startsWith('data:image/svg+xml') || new URL(img.currentSrc).pathname.endsWith('.svg')))
+    })`), '상품 또는 착용 호야의 벡터 그림이 열리지 않음')
+}
+
+async function buyItem(id, price) {
+    const selector = `button[data-item-id="${id}"]`
+    await click(selector)
+    await waitText(price + '코인으로 구매')
+    await clickText(price + '코인으로 구매')
+    await waitFor(() => evaluate(`location.pathname === '/shop' && document.querySelector(${JSON.stringify(selector)})?.disabled`), id + ' 구매 실패')
+}
+
 try {
     await server.listen()
     const origin = 'http://127.0.0.1:' + server.httpServer.address().port
@@ -95,17 +121,81 @@ try {
     assert.equal(await evaluate('localStorage.getItem("photoquest.customization")'), null)
     console.log('PASS: 빈 보유 목록과 상점 이동 링크')
 
-    // 임시 브라우저 프로필에만 실제 코인 함수로 테스트 구매 내역을 만든다.
+    await click('main a[href="/shop"]')
+    await waitText('꾸미기 상점')
+    for (const width of [320, 375, 390, 430]) {
+        await command('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 3, mobile: true })
+        assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), width + 'px 상점 가로 오버플로')
+        assert.equal(await evaluate('getComputedStyle(document.querySelector("main ul")).gridTemplateColumns.split(" ").length'), 3)
+    }
+    assert.deepEqual(await shopIds(), ['round-glasses', 'straw-hat', 'knit-hat', 'explorer-hat', 'explorer-vest', 'winter-scarf', 'rose-pin'])
+    await checkShopArt()
+    assert.equal(await evaluate('document.querySelectorAll("main ul button:disabled").length'), 0)
+    await clickText('모자')
+    assert.deepEqual(await shopIds(), ['straw-hat', 'knit-hat', 'explorer-hat'])
+    await clickText('옷')
+    assert.deepEqual(await shopIds(), ['explorer-vest'])
+    await clickText('소품')
+    assert.deepEqual(await shopIds(), ['round-glasses', 'winter-scarf', 'rose-pin'])
+    await clickText('전체')
+    await click('button[data-item-id="straw-hat"]')
+    await waitText('입어보는 중')
+    assert.equal(await evaluate('document.querySelector("main h1").textContent'), '밀짚모자')
+    assert.ok(await evaluate('Boolean(document.querySelector(\'nav a[href="/shop"][aria-current="page"]\'))'))
+    await waitText('30코인이 더 필요해요.')
+    await click('main a[href="/game"]')
+    await waitFor(() => evaluate('location.pathname === "/game"'), '코인 모으기 이동 실패')
+    await click('nav a[href="/shop"]')
+    await waitText('꾸미기 상점')
+
+    // 테스트용 코인만 지급하고, 구매는 실제 상점 버튼으로 진행한다.
     await evaluate(`(async () => {
-        const { earnMissionCoins, spendCoins } = await import('/src/lib/coins.js')
+        const { earnMissionCoins } = await import('/src/lib/coins.js')
         for (const missionId of ['m001','m002','m003']) earnMissionCoins({ missionId, score: 100, label: '테스트' })
-        for (const [itemId, amount] of [['peace-gate',30],['bench',20],['straw-hat',30],['explorer-vest',50],['camera',40]]) {
-            spendCoins({ amount, itemId, label: itemId })
-        }
-        return true
     })()`)
-    await waitText('평화의 문')
+    await clickText('모자')
+    await click('button[data-item-id="straw-hat"]')
+    await waitText('구매하면 270코인이 남아요.')
+    const previousLoad = await evaluate('performance.timeOrigin')
+    await command('Page.reload')
+    await waitFor(() => evaluate(`performance.timeOrigin !== ${previousLoad}`), '상품 상세 새로고침 실패')
+    await waitText('지금 입은 옷에 같이 입혀 봤어요.')
+    await clickText('목록으로')
+    await waitText('꾸미기 상점')
+    assert.deepEqual(await shopIds(), ['straw-hat', 'knit-hat', 'explorer-hat'])
+    assert.equal(await evaluate('document.querySelector(\'button[data-item-id="straw-hat"]\').disabled'), false)
+    await clickText('전체')
+    await buyItem('explorer-hat', 45)
+    await buyItem('explorer-vest', 50)
+    await buyItem('rose-pin', 80)
+    await buyItem('round-glasses', 20)
+    await clickText('공원 장식')
+    const landmarkOrder = ['bench', 'flower-bed', 'peace-gate', 'flag-plaza', 'mongchon-fortress', 'rose-arch', 'lone-tree', 'taegeuk-sphere', 'lake-bridge']
+    assert.deepEqual(await shopIds(), landmarkOrder)
+    await checkShopArt()
+    assert.equal(await evaluate('document.querySelectorAll("main ul button:disabled").length'), 0)
     await click('button[data-item-id="peace-gate"]')
+    await waitText('평화의문 미니어처')
+    await waitText('양쪽 날개를 펼친 평화의문 장식이에요.')
+    assert.ok(await evaluate('Boolean(document.querySelector(\'[role="img"][aria-label="평화의문 배치 미리보기"]\'))'))
+    await clickText('목록으로')
+    await waitFor(() => evaluate('location.pathname === "/shop"'), '장식 목록 복귀 실패')
+    assert.deepEqual(await shopIds(), landmarkOrder)
+    await buyItem('lake-bridge', 60)
+    await buyItem('bench', 20)
+    assert.ok(await evaluate('Boolean(document.querySelector(\'a[aria-label="탐험 코인 25개, 내역 보기"]\'))'))
+    const shopLoad = await evaluate('performance.timeOrigin')
+    await command('Page.reload')
+    await waitFor(() => evaluate(`performance.timeOrigin !== ${shopLoad}`), '상품 목록 새로고침 실패')
+    await waitText('꾸미기 상점')
+    await clickText('공원 장식')
+    await waitFor(() => evaluate('document.querySelector(\'button[data-item-id="lake-bridge"]\')?.disabled'), '새로고침 후 보유 표시 실패')
+    assert.deepEqual(await shopIds(), landmarkOrder)
+    assert.equal(await evaluate('localStorage.getItem("photoquest.customization")'), null)
+    console.log('PASS: 상점 16종·가격순 정렬, 착용·장식 상세, 코인 부족, 구매·목록 복귀 및 새로고침')
+    await click('nav a[href="/decorate"]')
+    await waitText('호수 다리')
+    await click('button[data-item-id="lake-bridge"]')
     await click('button[data-slot-id="slot1"]')
     await waitText('배치 중')
     assert.equal(await evaluate('localStorage.getItem("photoquest.customization")'), null)
@@ -118,34 +208,31 @@ try {
         return true
     })()`)
     await waitFor(() => evaluate('document.querySelector(\'button[data-slot-id="slot2"]\').getAttribute("aria-label").includes("벤치")'), '드롭 배치 실패')
-    await click('button[data-item-id="peace-gate"]')
+    await click('button[data-item-id="lake-bridge"]')
     await click('button[data-slot-id="slot3"]')
     assert.ok(await evaluate('document.querySelector(\'button[data-slot-id="slot1"]\').getAttribute("aria-label").includes("비어 있음")'))
-    await click('button[aria-label="벤치 배치 해제"]')
+    await click('button[aria-label="공원 벤치 배치 해제"]')
     assert.ok(await evaluate('document.querySelector(\'button[data-slot-id="slot2"]\').getAttribute("aria-label").includes("비어 있음")'))
     console.log('PASS: 고정 칸 탭 배치/드롭/이동/해제 및 저장 전 미반영')
 
-    async function clickText(label) {
-        await evaluate(`[...document.querySelectorAll('button')].find(button => button.innerText.trim() === ${JSON.stringify(label)}).click()`)
-    }
     await clickText('캐릭터')
-    await click('button[data-item-id="straw-hat"]')
+    await click('button[data-item-id="explorer-hat"]')
     await clickText('옷')
     await click('button[data-item-id="explorer-vest"]')
     await clickText('소품')
-    await click('button[data-item-id="camera"]')
+    await click('button[data-item-id="rose-pin"]')
     assert.equal(await evaluate('document.querySelectorAll("[data-equipped]").length'), 3)
     await clickText('착용 해제')
     assert.equal(await evaluate('document.querySelectorAll("[data-equipped]").length'), 2)
-    await click('button[data-item-id="camera"]')
+    await click('button[data-item-id="round-glasses"]')
     await clickText('저장')
     await waitText('꾸미기를 저장했어요!')
     const saved = await evaluate('JSON.parse(localStorage.getItem("photoquest.customization"))')
-    assert.equal(saved.home.slot3, 'peace-gate')
-    assert.deepEqual(saved.character, { hat: 'straw-hat', clothes: 'explorer-vest', accessory: 'camera' })
+    assert.equal(saved.home.slot3, 'lake-bridge')
+    assert.deepEqual(saved.character, { hat: 'explorer-hat', clothes: 'explorer-vest', accessory: 'round-glasses' })
     await command('Page.reload')
     await waitText('내 공원 꾸미기')
-    await waitFor(() => evaluate('document.querySelector(\'button[data-slot-id="slot3"]\')?.getAttribute("aria-label").includes("평화의 문")'), '새로고침 배치 복원 실패')
+    await waitFor(() => evaluate('document.querySelector(\'button[data-slot-id="slot3"]\')?.getAttribute("aria-label").includes("호수 다리")'), '새로고침 배치 복원 실패')
     await clickText('캐릭터')
     await waitFor(() => evaluate('document.querySelectorAll("[data-equipped]").length === 3'), '착용 복원 실패')
     console.log('PASS: 모자/옷/소품 착용 및 해제, 저장·새로고침 복원')
@@ -163,11 +250,29 @@ try {
     }
     console.log('PASS: 홈/캐릭터 320·375·390·430px 반응형')
     await click('nav a[href="/"]')
-    await waitText('모험 시작')
-    await waitFor(() => evaluate('Boolean(document.querySelector(\'[data-landmark-slot="slot3"][data-item-id="peace-gate"]\'))'), '게임 홈 장식 미반영')
+    await waitText('탐험 시작')
+    await waitFor(() => evaluate('Boolean(document.querySelector(\'[data-landmark-slot="slot3"][data-item-id="lake-bridge"]\'))'), '게임 홈 장식 미반영')
     assert.equal(await evaluate('document.querySelectorAll("[data-equipped]").length'), 3)
-    assert.equal(await evaluate(`(async () => (await import('/src/lib/coins.js')).getCoins())()`), 130)
+    assert.equal(await evaluate(`(async () => (await import('/src/lib/coins.js')).getCoins())()`), 25)
     console.log('PASS: 게임 홈에 저장한 장식·착용 반영, 꾸미기 추가 코인 차감 없음')
+
+    await command('Page.navigate', { url: origin + '/shop/rose-pin' })
+    await waitText('입어보는 중')
+    assert.deepEqual(await evaluate('[...document.querySelectorAll("[data-equipped]")].map(img => img.dataset.equipped)'), ['explorer-vest', 'explorer-hat', 'rose-pin'])
+    assert.equal(await evaluate('document.querySelector("main section button:disabled").textContent'), '보유 중')
+    await clickText('상점으로')
+    await waitText('꾸미기 상점')
+    assert.equal(await evaluate('location.pathname'), '/shop')
+    assert.deepEqual(await evaluate('JSON.parse(localStorage.getItem("photoquest.customization"))'), saved)
+    await command('Page.navigate', { url: origin + '/shop/lake-bridge' })
+    await waitText('호수 다리 미니어처')
+    await clickText('목록으로')
+    await waitFor(() => evaluate('location.pathname === "/shop" && Boolean(document.querySelector("main ul"))'), '직접 연 장식의 목록 복귀 실패')
+    assert.deepEqual(await shopIds(), landmarkOrder)
+    const beforeUnknown = await evaluate('performance.timeOrigin')
+    await command('Page.navigate', { url: origin + '/shop/unknown-item' })
+    await waitFor(() => evaluate(`performance.timeOrigin !== ${beforeUnknown} && location.pathname === "/shop" && Boolean(document.querySelector("main ul"))`), '알 수 없는 상품의 목록 복귀 실패')
+    console.log('PASS: 직접 연 상세에서 중복 구매 방지·미리보기 후 착장 보존, 없는 상품의 목록 복귀')
 } finally {
     socket?.close()
     if (chrome && chrome.exitCode === null) {

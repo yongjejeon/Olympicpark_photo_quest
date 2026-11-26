@@ -12,10 +12,10 @@
 | 파일 | 역할 |
 | --- | --- |
 | `src/pages/DecoratePage.jsx` | 홈/캐릭터 전환, 보유 아이템, 슬롯 배치, 착용, 해제, 저장, 상점 안내 |
-| `src/components/game/CustomizationPreview.jsx` | 공원 미리보기, 공통 슬롯, 캐릭터 자리 표시, 아이템 카드 |
+| `src/components/game/CustomizationPreview.jsx` | 공원 미리보기, 공통 슬롯, 캐릭터 착용 미리보기, 아이템 카드 |
 | `src/components/game/HomeDecorations.jsx` | 저장된 장식을 실제 게임 홈에 표시 |
 | `src/lib/customization.js` | 상태 형식, 유효성 검증, 배치/착용 및 localStorage 저장 |
-| `src/lib/customizationInventory.js` | 상점 미완료 기간 보유 아이템을 읽는 임시 어댑터 |
+| `src/lib/customizationInventory.js` | #38 상점의 보유 목록 조회·구독 함수를 꾸미기에 제공 |
 | `src/lib/useCustomization.js` | 보유 목록/저장 상태 갱신 구독 훅 |
 | `src/pages/HomePage.jsx` | 기존 임시 홈에 HomeDecorations 연결 |
 | `src/App.jsx` | /decorate 경로를 실제 화면에 연결 |
@@ -31,12 +31,14 @@
 - 캐릭터: 모자/옷/소품마다 한 개씩 착용. 같은 아이템을 다시 누르거나 착용 해제로 해제한다.
 - 미리보기는 초안이다. 저장하기 전에는 실제 게임 홈 및 저장소에 반영되지 않는다.
 - ParkScreen, GamePanel, GameButton, HoyaPlaceholder 등 공통 부품을 사용하고 팀 디자인 토큰을 따른다.
-- 평화의 문은 기존 SVG를 사용한다. 나머지 아이템 및 호야는 이름/자리 표시만 사용한다. 최종 그림 도입 시 ItemArtwork/CharacterPreview에서 확장한다.
+- #38 브랜치의 꾸미기 미리보기는 상점과 같은 상품 그림을 사용한다. 홈 탭은 공원 장식을 배치하고, 캐릭터 탭은 선택한 모자·옷·소품을 호야 위에 겹쳐 보여 준다.
 - 보유 목록이 비어 있어도 꾸미기 화면 전체를 표시하고, '아직 보유한 아이템이 없어요' 안내와 '상점에서 구매하기' 버튼(/shop)을 제공한다.
 
 ## 3. #38 상점과 데이터 연결 (잠정 규약)
 
-현재 #38 정식 상점/보유 목록 함수가 미완료이고 담당자와 규약 합의가 아직 확인되지 않았다. 상점 담당 파일(data/items.json, src/lib/items.js) 및 코인 코드는 수정하지 않았다.
+> #38에서 기존 아이템 ID와 보유 목록 함수를 정식 상점에 연결했다. 현재 동작은 [상점 구현 기록](issue-38-implementation.md)을 참고한다. 아래는 #39 구현 당시의 규약이다.
+
+#39 구현 당시에는 코인 사용 내역을 읽는 임시 보유 목록을 제공했다.
 
 꾸미기 화면은 `src/lib/customizationInventory.js`의 두 함수만 사용한다.
 
@@ -91,7 +93,7 @@ import HomeDecorations from '../components/game/HomeDecorations.jsx'
 </HomeDecorations>
 ```
 
-children을 전달하면 #36에서 사용하는 기존 호야 그림은 유지하며 착용 이름 자리 표시가 나타난다. 최종 호야 일러스트/아이템 에셋을 받으면 실제 착용 표현을 확장한다. 새 홈과 슬롯 간 겹침 여부는 #46 병합 이후 재검증해야 한다.
+게임 홈은 기존 호야 그림 아래에 저장한 착용 아이템 이름을 표시하고, 주변 슬롯에 공원 장식 그림을 표시한다. 새 홈과 슬롯 간 겹침 여부는 #46 병합 이후 재검증해야 한다.
 
 ## 6. 검증 결과
 
@@ -119,9 +121,10 @@ node tests/customization.browser.mjs
 
 ## 7. 미완료 사항
 
-- [ ] #38 담당자와 실제 보유 아이템 API/ID/구조 합의 및 정식 연동.
+- [x] #38 상점의 구매 내역과 보유 목록 연동.
 - [ ] #46 병합된 최신 main에 통합 패치를 적용하고 게임 홈 레이아웃 재검증.
 - [ ] 실제 휴대폰 터치/스크롤 검증.
-- [ ] 최종 호야와 아이템 그림 도입(팀 에셋 담당 범위).
+- [x] #38 상점 상품 16종의 그림을 꾸미기 미리보기에 연결.
+- [ ] 팀 에셋 담당자의 최종 호야·아이템 그림을 받으면 교체.
 
 현재 꾸미기 화면과 기존 홈 연결 및 테스트는 완료했으나 위 통합 작업이 남아 있으므로 이슈 종료나 최종 통합 완료로 표시하지 않는다.

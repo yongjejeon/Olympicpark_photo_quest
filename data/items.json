@@ -1,0 +1,18 @@
+[
+  { "id": "straw-hat", "name": "밀짚모자", "category": "character", "type": "hat", "price": 30, "image": "straw-hat.svg", "description": "넓은 챙이 그늘을 만들어 줘요.\n햇살 좋은 날 호야에게 씌워 보세요." },
+  { "id": "explorer-hat", "name": "탐험가 모자", "category": "character", "type": "hat", "price": 45, "image": "explorer-hat.svg", "description": "챙이 넓어서 햇빛 쨍한 날 탐험에 딱이에요.\n사진 찍을 때도 든든해요." },
+  { "id": "knit-hat", "name": "털모자", "category": "character", "type": "hat", "price": 40, "image": "knit-hat.svg", "description": "방울이 달린 포근한 털모자예요.\n쌀쌀한 날 호야의 머리를 감싸 줘요." },
+  { "id": "rose-pin", "name": "장미 핀", "category": "character", "type": "accessory", "price": 80, "image": "rose-pin.svg", "description": "작은 장미 한 송이를 머리에 꽂아요.\n호야의 귀 옆에서 빨간 꽃이 피어요." },
+  { "id": "explorer-vest", "name": "탐험 조끼", "category": "character", "type": "clothes", "price": 50, "image": "explorer-vest.svg", "description": "주머니가 달린 탐험 조끼예요.\n카메라를 맨 호야와 잘 어울려요." },
+  { "id": "winter-scarf", "name": "겨울 목도리", "category": "character", "type": "accessory", "price": 60, "image": "winter-scarf.svg", "description": "목에 둘둘 감는 줄무늬 목도리예요.\n겨울 산책에 어울리는 따뜻한 차림이에요." },
+  { "id": "round-glasses", "name": "동그란 안경", "category": "character", "type": "accessory", "price": 20, "image": "round-glasses.svg", "description": "동그란 안경테가 호야의 눈을 감싸요.\n다른 모자와 함께 써 보세요." },
+  { "id": "peace-gate", "name": "평화의문", "category": "landmark", "type": "landmark", "price": 30, "image": "landmark-peace-gate.svg", "description": "양쪽 날개를 펼친 평화의문 장식이에요." },
+  { "id": "mongchon-fortress", "name": "몽촌토성", "category": "landmark", "type": "landmark", "price": 40, "image": "mongchon-fortress.svg", "description": "푸른 언덕을 따라 성곽이 이어지는 장식이에요." },
+  { "id": "lone-tree", "name": "나홀로나무", "category": "landmark", "type": "landmark", "price": 50, "image": "lone-tree.svg", "description": "둥근 언덕 위에 나무 한 그루가 서 있어요." },
+  { "id": "rose-arch", "name": "장미 아치", "category": "landmark", "type": "landmark", "price": 45, "image": "rose-arch.svg", "description": "분홍 장미가 아치 위로 피어 있어요." },
+  { "id": "bench", "name": "공원 벤치", "category": "landmark", "type": "landmark", "price": 20, "image": "bench.svg", "description": "산책길에 잠시 쉬어 갈 나무 벤치예요." },
+  { "id": "flower-bed", "name": "꽃밭", "category": "landmark", "type": "landmark", "price": 20, "image": "flower-bed.svg", "description": "알록달록한 꽃이 모여 핀 작은 꽃밭이에요." },
+  { "id": "lake-bridge", "name": "호수 다리", "category": "landmark", "type": "landmark", "price": 60, "image": "lake-bridge.svg", "description": "파란 물 위로 아치형 다리가 놓여 있어요." },
+  { "id": "flag-plaza", "name": "국기광장", "category": "landmark", "type": "landmark", "price": 35, "image": "flag-plaza.svg", "description": "세 깃대에 깃발이 나란히 펄럭여요." },
+  { "id": "taegeuk-sphere", "name": "태극 구", "category": "landmark", "type": "landmark", "price": 55, "image": "taegeuk-sphere.svg", "description": "꽃 사이에 빨강과 파랑의 태극 구가 놓여 있어요." }
+]

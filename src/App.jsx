@@ -8,7 +8,7 @@ import DiaryDetailPage from './pages/DiaryDetailPage.jsx'
 import DiaryEntryPage from './pages/DiaryEntryPage.jsx'
 import MyPage from './pages/MyPage.jsx'
 import DecoratePage from './pages/DecoratePage.jsx'
-import ComingSoonPage from './pages/ComingSoonPage.jsx'
+import ShopPage from './pages/ShopPage.jsx'
 import UiGalleryPage from './pages/UiGalleryPage.jsx'
 import CoinsPage from './pages/CoinsPage.jsx'
 import LocationGate from './components/LocationGate.jsx'
@@ -28,7 +28,7 @@ export default function App() {
             <Routes>
               {/* 탭 5칸: 상점 · 꾸미기 · 홈 · 사진일기 · 마이페이지 (docs/ui-design.md) */}
               <Route path="/" element={<HomePage />} />
-              <Route path="/shop" element={<ComingSoonPage title="상점" />} />
+              <Route path="/shop/:itemId?" element={<ShopPage />} />
               <Route path="/decorate" element={<DecoratePage />} />
               <Route path="/diary" element={<DiaryPage />} />
               <Route path="/diary/entry/:entryId" element={<DiaryEntryPage />} />
