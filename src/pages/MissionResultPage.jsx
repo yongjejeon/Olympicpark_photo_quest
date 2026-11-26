@@ -10,6 +10,7 @@ import HoyaPlaceholder from '../components/game/HoyaPlaceholder.jsx'
 import coinBig from '../assets/images/coin-big.svg'
 import ParkScreen from '../components/game/ParkScreen.jsx'
 import GameModal from '../components/game/GameModal.jsx'
+import PhotoViewer from '../components/game/PhotoViewer.jsx'
 import PhotoCard from '../components/game/PhotoCard.jsx'
 import CoinFlight from '../components/mission/CoinFlight.jsx'
 import { useLeaveGuard } from '../components/mission/useLeaveGuard.js'
@@ -22,21 +23,6 @@ import { hoyaHint } from '../lib/hintCopy.js'
 // F. 미션 결과 (#23, docs/ui-design.md 4.7·4.7-2, docs/mission-flow.md)
 // 판정 결과는 카메라 화면에서 메모리로 넘겨받는다. 새로고침 등으로 없으면 사진 미션으로 돌아간다.
 // 성공 화면: 사진을 누르면 크게 (원본은 장소 설명 포함), '기록으로 남기기'를 고르지 않고 떠나면 먼저 묻는다.
-
-// 사진 크게 보기 팝업. 원본이면 아래에 장소 이름과 설명
-function PhotoViewer({ photo, onClose }) {
-  return (
-    <GameModal label={photo.title} onClose={onClose} className="space-y-4 p-4">
-      <img src={photo.src} alt={photo.title} className="max-h-[55vh] w-full rounded-2xl border-2 border-line bg-mint object-contain" />
-      <div className="px-1">
-        <p className="font-jua text-lg text-forest">{photo.title}</p>
-        {photo.place && <h2 className="mt-1 font-jua text-2xl">{photo.place}</h2>}
-        {photo.description && <p className="mt-1 text-sm leading-6">{photo.description}</p>}
-      </div>
-      <GameButton variant="white" onClick={onClose}>닫기</GameButton>
-    </GameModal>
-  )
-}
 
 // 떠나기 전에 묻기: 기록으로 남길까요?
 function LeaveSharePrompt({ share, onYes, onNo, onCancel }) {

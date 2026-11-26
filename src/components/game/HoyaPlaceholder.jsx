@@ -26,13 +26,14 @@ const ART = {
 }
 
 /**
- * @param {{ pose?: keyof typeof POSES, size?: number, className?: string }} props
+ * @param {{ pose?: keyof typeof POSES, size?: number, scale?: number, className?: string }} props
  *   size: 얼굴(face)처럼 정사각형일 때 크기를 바꾼다
+ *   scale: 포즈 기본 크기를 비율 그대로 키운다 (예: 1.4)
  */
-export default function HoyaPlaceholder({ pose = 'default', size, className = '' }) {
+export default function HoyaPlaceholder({ pose = 'default', size, scale = 1, className = '' }) {
   const p = POSES[pose] ?? POSES.default
-  const width = size ?? p.width
-  const height = size ?? p.height
+  const width = size ?? Math.round(p.width * scale)
+  const height = size ?? Math.round(p.height * scale)
   const art = ART[pose]
 
   if (art) {
