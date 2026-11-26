@@ -4,7 +4,7 @@
   server/.venv/Scripts/python.exe -m uvicorn app:app --app-dir server --port 8000
 
 설정 (환경변수, 없으면 기본값)
-  LAYOUT_MIN, C_MIN, REL_MARGIN, NEAR_DUP, C_FULL   판정 기준 (judge_core.py)
+  LAYOUT_MIN, LAYOUT_FULL   판정 기준 (judge_core.py, 배치만 본다)
   ALLOWED_ORIGINS  프론트 주소, 쉼표로 구분 (기본 http://localhost:5173)
   ALLOWED_ORIGIN_REGEX  프론트 주소 패턴 (선택). Vercel 미리보기 주소(PR마다 다름)를 허용할 때
                         예: ^https://olympicpark-photo-quest[a-z0-9-]*\.vercel\.app$
@@ -27,7 +27,7 @@ from PIL import UnidentifiedImageError
 
 sys.path.insert(0, str(Path(__file__).parent))
 from judge_core import (  # noqa: E402
-    C_MIN, LAYOUT_MIN, MODEL_NAME, Embedder, decide, layout_similarity_many, load_image,
+    LAYOUT_FULL, LAYOUT_MIN, MODEL_NAME, Embedder, decide, layout_similarity_many, load_image,
 )
 from shared_photos import router as shared_photos_router  # noqa: E402
 from field_test_photos import router as field_test_router  # noqa: E402  (현장 시험 사진 모으기, 시험 끝나면 지움)
@@ -69,7 +69,7 @@ embedder = Embedder()
 @app.get("/health")
 def health():
     """서버가 깨어 있는지 확인. 시연 전에, 그리고 앱이 장소 찾기 화면에 들어올 때 미리 호출해서 깨운다."""
-    return {"ok": True, "missions": len(refs.index), "c_min": C_MIN, "layout_min": LAYOUT_MIN}
+    return {"ok": True, "missions": len(refs.index), "rule": "layout", "layout_min": LAYOUT_MIN, "layout_full": LAYOUT_FULL}
 
 
 @app.post("/judge")

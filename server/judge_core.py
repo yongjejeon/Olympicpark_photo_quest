@@ -7,11 +7,12 @@
   c:          (similarity + layout) / 2  (닮음 점수)
   matches:    SIFT 특징점 매칭 수. 오래된 사진에서는 거의 0이라 판정에 쓰지 않고 실험용으로만 남김
 
-판정 (decide)
-  ① 방향: layout ≥ LAYOUT_MIN
-  ② 닮음: c ≥ C_MIN
-  ③ 상대: 미션 원본의 c가 다른 원본들 중 최고보다 REL_MARGIN 넘게 낮지 않음
-          (미션 원본과 거의 같은 원본 = 원본끼리 c ≥ NEAR_DUP 은 경쟁에서 뺌)
+판정 (decide) — 2026-11-26부터 **배치(layout)만** 본다 (docs/judge-decisions.md 13장)
+  통과 = 미션 원본과의 layout ≥ LAYOUT_MIN (0.50)
+  장면 유사도(similarity)·닮음 점수(c)·상대 비교는 판정에 쓰지 않는다.
+  이유: 원본은 계절(눈·꽃·단풍)과 14년 세월이 다른 사진이라 '겉모습이 비슷한지'는 각도가 맞아도 크게 떨어진다.
+        같은 각도·다른 계절 원본 11쌍: 예전 판정 5/11 → 배치만 10/11 통과 (잘못 통과는 89건 중 10 → 19).
+  similarity는 실패 힌트를 고를 때만 쓴다 (장면은 알아봄 → '방향' 힌트).
 """
 from __future__ import annotations
 
@@ -32,45 +33,35 @@ RANSAC_REPROJ = 8.0         # RANSAC 허용 오차(px, MATCH_LONG_SIDE 기준)
 LAYOUT_SIZE = 224           # 화면 배치 비교용 크기 → 16×16칸 (DINOv2 패치 14px)
 LAYOUT_RADIUS = 1           # 같은 위치로 볼 범위 (±칸). 각도가 조금 틀어진 것을 허용
 
-# 판정 기준 (환경변수로 바꿀 수 있음). 근거: docs/judge-decisions.md 12장. 11/27 현장 테스트로 다시 맞춘다
-LAYOUT_MIN = float(os.getenv("LAYOUT_MIN", "0.48"))     # ① 방향
-C_MIN = float(os.getenv("C_MIN", "0.58"))               # ② 닮음 (점수 50점 = 이 값)
-REL_MARGIN = float(os.getenv("REL_MARGIN", "0.02"))     # ③ 상대 비교 여유
-NEAR_DUP = float(os.getenv("NEAR_DUP", "0.65"))         # ③ 거의 같은 원본 (경쟁에서 뺌)
-C_FULL = float(os.getenv("C_FULL", "0.85"))             # 점수 100점이 되는 c
+# 판정 기준 (환경변수로 바꿀 수 있음). 근거: docs/judge-decisions.md 13장. 11/28 현장 사진(TEST)으로 다시 맞춘다
+LAYOUT_MIN = float(os.getenv("LAYOUT_MIN", "0.50"))     # 통과 기준 (점수 50점 = 이 값)
+LAYOUT_FULL = float(os.getenv("LAYOUT_FULL", "0.70"))   # 점수 100점이 되는 layout (현장 정답 사진 0.54~0.61 → 60~77점)
 PLACE_SIM = 0.60                                        # 힌트용: 유사도가 이 이상이면 '장소는 맞음'으로 보고 방향 힌트
+# 예전 판정(닮음 c·상대 비교)의 값. 판정에는 안 쓰고, 시험 스크립트가 '가장 닮은 다른 미션'을 고를 때 쓴다
+NEAR_DUP = float(os.getenv("NEAR_DUP", "0.65"))
 
 HINTS = {
     "direction": "장소는 맞는 것 같아요! 원본 사진과 같은 방향을 보고 찍어 보세요.",
-    "other_place": "비슷하게 생긴 다른 곳 같아요. 원본 사진을 다시 보고 주변을 둘러보세요.",
+    "other_place": "비슷하게 생긴 다른 곳 같아요. 원본 사진을 다시 보고 주변을 둘러보세요.",   # 지금 판정에서는 안 씀 (상대 비교 없음)
     "composition": "원본 사진과 비교해서 서 있는 위치를 조금 옮겨 보세요.",
 }
 
 
-def decide(sims: np.ndarray, layouts: np.ndarray, t: int, near_dup_row: np.ndarray) -> dict:
+def decide(sims: np.ndarray, layouts: np.ndarray, t: int, near_dup_row: np.ndarray | None = None) -> dict:
     """
-    판정. sims, layouts: 찍은 사진 vs 모든 원본 (N,). t: 미션 원본 번호. near_dup_row: 원본끼리 c (N,), 미션 원본 기준.
+    판정 (배치만). sims, layouts: 찍은 사진 vs 모든 원본 (N,). t: 미션 원본 번호.
+    near_dup_row: 예전 판정용, 지금은 쓰지 않는다 (호출하는 쪽을 그대로 두려고 받기만 함).
     반환: score(0~100, 50 이상 = 성공), passed, similarity, layout, hint(실패 이유, 성공이면 None)
     """
-    c = (sims + layouts) / 2
-    rivals = (np.arange(len(c)) != t) & (near_dup_row < NEAR_DUP)
-    best_rival = float(c[rivals].max()) if rivals.any() else -1.0
-    ok_dir = layouts[t] >= LAYOUT_MIN
-    ok_c = c[t] >= C_MIN
-    ok_rel = c[t] >= best_rival - REL_MARGIN
-    passed = bool(ok_dir and ok_c and ok_rel)
+    layout = float(layouts[t])
+    passed = layout >= LAYOUT_MIN
     if passed:
-        score = 50 + 50 * min(1.0, (c[t] - C_MIN) / (C_FULL - C_MIN))
+        score = 50 + 50 * min(1.0, (layout - LAYOUT_MIN) / (LAYOUT_FULL - LAYOUT_MIN))
         hint = None
     else:
-        score = min(49.0, 49 * max(0.0, c[t]) / C_MIN)          # 실패는 항상 49점 이하
-        place_ok = sims[t] >= PLACE_SIM      # 장면은 알아봄 (그 장소에 온 것 같음)
-        if not ok_dir and place_ok:
-            hint = HINTS["direction"]
-        elif ok_c and not ok_rel:
-            hint = HINTS["other_place"]
-        else:
-            hint = HINTS["composition"]
+        score = min(49.0, 49 * max(0.0, layout) / LAYOUT_MIN)    # 실패는 항상 49점 이하
+        # 장면은 알아보는데(그 장소에 온 것 같음) 배치가 다르면 방향, 아니면 서 있는 위치
+        hint = HINTS["direction"] if sims[t] >= PLACE_SIM else HINTS["composition"]
     return {
         "score": int(round(score)),
         "passed": passed,

@@ -4,6 +4,9 @@
 > 깊이(3D 모양) 비교는 도움이 안 됐고, **상대 비교에서 같은 랜드마크 원본을 빼면** 7/11로 좋아진다.
 > 다만 시험 사진이 적어서 방향을 보여 주는 결과일 뿐이다. 실제 공원 사진을 모으는 시험용 앱으로 다시 맞춘다.
 > 판정 방식 전체는 [judge-decisions.md](judge-decisions.md) 12장.
+>
+> **후속 (같은 날)**: 판정을 **배치(layout) ≥ 0.50 하나만** 보도록 바꿨다 → 같은 각도·다른 계절 **10/11 통과**, 잘못 통과 89건 중 19 (감수).
+> [judge-decisions.md](judge-decisions.md) 13장, 평가 스크립트 `server/experiments/season/layout_only.py`.
 
 ## 1. 왜 시험했나
 
