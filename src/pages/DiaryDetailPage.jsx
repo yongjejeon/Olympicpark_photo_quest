@@ -73,7 +73,7 @@ function PlaceDiary({ missionId }) {
               onOpen={setViewing}
             >
               <PhotoCard
-                size="compare" contain src={missionPhotoSrc(mission?.photo)} alt={`${place} 원본 사진`} title="원본 사진"
+                size="compare" src={missionPhotoSrc(mission?.photo)} alt={`${place} 원본 사진`} title="원본 사진"
                 caption={mission?.takenAt && `${mission.takenAt.slice(0, 4)}년 촬영`}
               />
             </ZoomButton>
@@ -83,7 +83,7 @@ function PlaceDiary({ missionId }) {
               onOpen={setViewing}
             >
               <PhotoCard
-                size="compare" contain src={entry?.photoUrl} alt={`내가 찍은 ${place} 사진`} title="내가 찍은 사진"
+                size="compare" src={entry?.photoUrl} alt={`내가 찍은 ${place} 사진`} title="내가 찍은 사진"
                 caption={entry && (entry.shared ? '시민 기록에 공유됨' : '나만 보는 기록')}
                 placeholder={entries?.length === 0 ? '아직 내 사진이 없어요' : undefined}
               />
