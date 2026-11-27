@@ -142,6 +142,7 @@ body:has([data-park-tour]) {
 }
 
 .park-guide-backdrop {
+  padding-top: max(12px, env(safe-area-inset-top));
   background-color: rgb(21 24 27 / 24%);
   -webkit-backdrop-filter: blur(0.8px);
   backdrop-filter: blur(0.8px);
@@ -169,7 +170,7 @@ body:has([data-park-tour]) {
   padding-block: 12px calc(max(14px, env(safe-area-inset-bottom)) + 78px);
 }
 
-/* 낮은 화면에서도 미션 사진과 탐험 요약이 말풍선에 가리지 않게 한다. */
+/* 화면이 낮으면 하단 팝업을 상단에 표시한다. */
 @media (max-height: 50rem) {
   .game-modal-bottom {
     align-items: flex-start;

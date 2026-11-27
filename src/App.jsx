@@ -29,7 +29,7 @@ function GameScreens({ touring, onReplay }) {
           <Route path="/diary" element={<DiaryPage />} />
           <Route path="/diary/entry/:entryId" element={<DiaryEntryPage />} />
           <Route path="/diary/:missionId" element={<DiaryDetailPage />} />
-          <Route path="/me" element={<MyPage onReplay={onReplay} />} />
+          <Route path="/me" element={<MyPage touring={touring} onReplay={onReplay} />} />
           {/* 탭 밖: 홈의 '탐험 시작'으로 들어가는 사진 미션 → 카메라 → 결과 (#23), 시민 기록 */}
           <Route path="/game" element={<MissionPage touring={touring} />} />
           <Route path="/game/shoot" element={<MissionCameraPage />} />

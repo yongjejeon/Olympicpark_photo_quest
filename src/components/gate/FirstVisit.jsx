@@ -56,7 +56,7 @@ export default function FirstVisit({ children }) {
         <GameModal label="첫 방문 기념 코인" dimBackground={false} className="space-y-4 text-center">
           <img src={coinBig} alt="" width={72} height={72} className="mx-auto motion-safe:animate-pop-in" />
           <h2 className="font-jua text-[28px] leading-8">방문 기념 {WELCOME_COINS}코인!</h2>
-          <p className="text-sm leading-6 text-moss">첫 탐험을 위한 선물이에요.<br />코인을 받고 호야와 공원으로 출발해요.</p>
+          <p className="text-sm leading-6 text-moss">홈의 ‘탐험 시작’에서 첫 사진 미션을 열어 보세요.</p>
           {claimFailed && <p role="alert" className="text-sm text-bark">코인을 저장하지 못했어요. 브라우저의 저장 설정을 확인해 주세요.</p>}
           <GameButton variant="yellow" onClick={claimReward}>{claimFailed ? '다시 받기' : '받기'}</GameButton>
           {claimFailed && <GameButton variant="white" onClick={returnToApp}>나중에 받기</GameButton>}

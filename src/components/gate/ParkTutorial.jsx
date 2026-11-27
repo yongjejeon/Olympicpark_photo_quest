@@ -1,21 +1,22 @@
 import { useLayoutEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { MISSION_REWARD } from '../../lib/coins.js'
 import GameModal from '../game/GameModal.jsx'
 import Icon from '../game/Icon.jsx'
 
 const SCENE_PREVIEW_MS = 600
 
 const stops = [
-  { path: '/', name: '홈', position: 'top',
-    message: '안녕, 난 호야야!\n‘탐험 시작’을 누르고 나랑 올림픽공원의 옛 사진 속 장소를 찾으러 가자.' },
-  { path: '/game', name: '미션', position: 'bottom',
-    message: '사진 속 장소를 찾아 같은 구도로 찍어 봐.\n길이 헷갈리면 ‘힌트 보기’에서 지도를 열어 봐!' },
-  { path: '/decorate', name: '꾸미기', position: 'top',
-    message: '내 옷을 고르고 장식을 끌어다 놓아 봐.\n다 꾸몄으면 위에서 ‘저장’을 눌러!' },
-  { path: '/shop', name: '상점', position: 'top',
-    message: '새 미션에 성공하면 코인을 받아.\n모은 코인으로 내 옷과 공원 장식, 계절 배경을 살 수 있어!' },
-  { path: '/me', name: '마이페이지', position: 'bottom',
-    message: '우리가 찾은 장소와 찍은 사진이 모이는 곳이야.\n달력에서 날짜를 골라 그날의 기록을 꺼내 봐!' },
+  { path: '/', name: '홈',
+    message: '안녕, 난 호야야!\n‘다음으로’를 눌러 먼저 둘러보자.\n안내가 끝나면 홈의 ‘탐험 시작’을 눌러 옛 사진 속 올림픽공원 명소를 찾아봐.' },
+  { path: '/game', name: '미션',
+    message: '‘힌트 보기’로 장소를 찾아 ‘촬영하러 가기’에서 같은 구도로 찍어 봐.\n성공하면 사진일기에 자동 저장돼.\n다른 탐험가와 나누고 싶을 때만 시민 기록에 올려.' },
+  { path: '/decorate', name: '꾸미기',
+    message: '상점에서 산 옷과 장식이 여기에 모여.\n옷은 눌러 입히고, 장식은 원하는 곳에 끌어 놓은 뒤 ‘저장’을 눌러.' },
+  { path: '/shop', name: '상점',
+    message: `사진 미션마다 처음 성공하면 ${MISSION_REWARD}코인을 받아.\n옷이나 공원 장식, 계절 배경을 누르면 미리 보고 살 수 있어.` },
+  { path: '/me', name: '마이페이지',
+    message: '여기엔 찾은 장소 수와 최고 점수가 나와.\n‘탐험 달력’에서 날짜를 누르면 그날 찍은 사진을 볼 수 있어.\n‘사진일기’ 탭에는 같은 장소의 사진이 모여.' },
 ]
 
 export default function ParkTutorial({ onFinish, onClose }) {
@@ -38,7 +39,7 @@ export default function ParkTutorial({ onFinish, onClose }) {
 
   if (bubbleLocationKey !== location.key) return null
   return (
-    <GameModal label="호야의 탐험 가이드" descriptionId="park-guide-description" position={stop.position} backdropClassName="park-guide-backdrop"
+    <GameModal label="호야의 탐험 가이드" descriptionId="park-guide-description" position="top" backdropClassName="park-guide-backdrop"
       dismissOnBackdrop={false} onClose={onClose} className="relative ml-12 bg-white! p-3!">
       <Icon name="hoyaFace" size={41} className="absolute -left-[49px] top-1" />
       <span aria-hidden="true" className="absolute -left-[6px] top-4 size-2.5 rotate-45 border-b-2 border-l-2 border-line bg-white" />
