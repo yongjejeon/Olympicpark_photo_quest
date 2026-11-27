@@ -8,6 +8,7 @@ import HomeDecorations from '../components/game/HomeDecorations.jsx'
 import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
 import PlaceCount from '../components/game/PlaceCount.jsx'
+import WelcomeCoins from '../components/game/WelcomeCoins.jsx'
 import { TITLE_LOADING, explorerTitle } from '../lib/explorerTitle.js'
 import { loadCurrentMission, saveCurrentMission } from '../lib/missionFlow.js'
 import { lockPortrait } from '../lib/orientation.js'
@@ -106,6 +107,8 @@ export default function HomePage() {
           </GameButton>
         </div>
       </div>
+      {/* 첫 방문 기념 코인 (2026-11-26 회의) */}
+      <WelcomeCoins />
     </ParkScreen>
   )
 }

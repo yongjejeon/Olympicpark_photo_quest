@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { emptyCustomization, normalizeCustomization, placeLandmark, equipItem, getCustomization, saveCustomization, CUSTOMIZATION_KEY } from '../src/lib/customization.js'
 import { ownedItemsFromHistory } from '../src/lib/customizationInventory.js'
-import { earnMissionCoins, spendCoins, getCoins, getCoinHistory } from '../src/lib/coins.js'
+import { earnCoins, spendCoins, getCoins, getCoinHistory } from '../src/lib/coins.js'
 
 const makeStorage = () => {
     const data = new Map()
@@ -20,7 +20,7 @@ test('기존 코인 구매 내역을 보유 목록으로 사용하고 추가 코
     const old = globalThis.localStorage
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: makeStorage() })
     try {
-        earnMissionCoins({ missionId: 'm001', score: 100, label: 'test' })
+        earnCoins({ amount: 100, label: 'test' })
         spendCoins({ amount: 30, itemId: 'peace-gate', label: '평화의 문' })
         assert.equal(getCoins(), 70)
         assert.equal(ownedItemsFromHistory(getCoinHistory())[0].id, 'peace-gate')

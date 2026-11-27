@@ -11,7 +11,10 @@ import HintModal from '../components/mission/HintModal.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
 import PhotoViewer from '../components/game/PhotoViewer.jsx'
 import PillButton from '../components/game/PillButton.jsx'
+import GameModal from '../components/game/GameModal.jsx'
 import { wakeJudge } from '../lib/api.js'
+import { SKIP_COST, spendSkipCoins } from '../lib/coins.js'
+import { useCoins } from '../lib/useCoins.js'
 import { loadCurrentMission, missionHint, saveCurrentMission } from '../lib/missionFlow.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
 import { pickNextMission } from '../lib/missionSelection.js'
@@ -22,6 +25,10 @@ export default function MissionPage() {
   const [mission, setMission] = useState(() => loadCurrentMission(missions) ?? pickNextMission(missions))
   const [hintOpen, setHintOpen] = useState(false)
   const [zoomed, setZoomed] = useState(false)   // 미션 사진 크게 보기 (#56)
+  // '다른 사진' 확인 팝업 (2026-11-26 회의: 실수로 누르는 것을 막고, 1코인을 쓴다)
+  const [skipAsk, setSkipAsk] = useState(false)
+  const [skipError, setSkipError] = useState('')
+  const coins = useCoins()
 
   // 판정 서버가 잠들어 있으면 장소를 찾는 동안 미리 깨워 둔다
   useEffect(() => { wakeJudge() }, [])
@@ -32,11 +39,26 @@ export default function MissionPage() {
 
   const hasNext = Boolean(pickNextMission(missions, mission, Math.random, found ?? new Set()))
 
+  function askOtherPhoto() {
+    setSkipError('')
+    setSkipAsk(true)
+  }
+
   function showOtherPhoto() {
     const next = pickNextMission(missions, mission, Math.random, found ?? new Set())
-    if (!next) return
+    if (!next) {
+      setSkipAsk(false)
+      return
+    }
+    try {
+      spendSkipCoins()   // 모자라면 에러 → 미션은 그대로
+    } catch (error) {
+      setSkipError(error.message)
+      return
+    }
     setMission(next)
     setHintOpen(false)
+    setSkipAsk(false)
   }
 
   if (!mission) {
@@ -101,7 +123,7 @@ export default function MissionPage() {
         {/* 힌트는 왼쪽(팝업: 구역 지도 + 구역 + 장소 이름), 다른 사진은 오른쪽 끝 (#56) */}
         <div className="mt-5 flex items-center justify-between gap-3 px-0.5">
           <PillButton onClick={() => setHintOpen(true)} aria-haspopup="dialog">힌트 보기</PillButton>
-          <PillButton onClick={showOtherPhoto} disabled={!hasNext} className="gap-0.5 pr-2">
+          <PillButton onClick={askOtherPhoto} disabled={!hasNext} aria-haspopup="dialog" className="gap-0.5 pr-2">
             다른 사진 <Icon name="arrow" size={18} />
           </PillButton>
         </div>
@@ -110,6 +132,30 @@ export default function MissionPage() {
       </GamePanel>
 
       {zoomed && <PhotoViewer photo={{ src: missionPhotoSrc(mission.photo), title: '이번 미션 사진' }} onClose={() => setZoomed(false)} />}
+      {skipAsk && (
+        <GameModal label="다른 사진으로 넘어갈까요?" onClose={() => setSkipAsk(false)} className="space-y-4">
+          <h2 className="text-center font-jua text-[26px] leading-8">다른 사진으로 넘어갈까요?</h2>
+          <dl className="rounded-2xl border border-divider bg-lemon px-4 py-3">
+            <div className="flex items-center justify-between gap-3 font-jua text-xl">
+              <dt>다른 사진 보기</dt>
+              <dd className="shrink-0">{SKIP_COST}코인</dd>
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-3 border-t border-divider pt-2 text-sm">
+              <dt className="text-moss">{coins < SKIP_COST ? '부족한 코인' : '넘긴 뒤 남는 코인'}</dt>
+              <dd className="font-bold text-forest">{Math.abs(coins - SKIP_COST).toLocaleString('ko-KR')}코인</dd>
+            </div>
+          </dl>
+          {(skipError || coins < SKIP_COST) && (
+            <p role="alert" className="text-center text-sm font-bold text-bark">
+              {skipError || '코인이 부족해요. 사진 미션에 성공하면 코인을 받아요.'}
+            </p>
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            <GameButton variant="white" onClick={() => setSkipAsk(false)}>아니오</GameButton>
+            <GameButton variant="yellow" disabled={coins < SKIP_COST} onClick={showOtherPhoto}>예</GameButton>
+          </div>
+        </GameModal>
+      )}
       {hintOpen && <HintModal zone={mission.zone} place={hint.place} onClose={() => setHintOpen(false)} />}
     </ParkScreen>
   )

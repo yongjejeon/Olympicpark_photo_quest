@@ -81,7 +81,11 @@ export default function CoinsPage() {
           )}
         </section>
 
-        <GameButton to="/shop">코인 상점으로</GameButton>
+        <div className="space-y-3">
+          <GameButton to="/shop">코인 상점으로</GameButton>
+          {/* 2026-11-26 회의: 코인을 모으러 바로 사진 미션(게임 시작 화면)으로 */}
+          <GameButton variant="yellow" to="/game">코인 모으러 가기</GameButton>
+        </div>
       </GamePanel>
     </ParkScreen>
   )

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
-import { earnMissionCoins, getCoins, getCoinHistory } from '../src/lib/coins.js'
+import { earnCoins, getCoins, getCoinHistory } from '../src/lib/coins.js'
 import { getOwnedItems, items, purchaseItem } from '../src/lib/items.js'
 
 const store = new Map()
@@ -24,7 +24,7 @@ test('처음에는 모든 상품이 미보유이고 코인만 있으면 19종을
 })
 
 test('가격만큼 코인이 있으면 잔액이 0이 되고 꾸미기 보유 목록에 들어간다', async () => {
-  earnMissionCoins({ missionId: 'm1', score: 30 })
+  earnCoins({ amount: 30, label: 't' })
   assert.deepEqual(await purchaseItem('peace-gate'), { balance: 0 })
   assert.equal(getCoins(), 0)
   assert.deepEqual(getOwnedItems().map((item) => item.id), ['peace-gate'])
@@ -32,7 +32,7 @@ test('가격만큼 코인이 있으면 잔액이 0이 되고 꾸미기 보유 �
 })
 
 test('같은 상품을 두 번 동시에 사도 한 번만 차감한다', async () => {
-  earnMissionCoins({ missionId: 'm1', score: 100 })
+  earnCoins({ amount: 100, label: 't' })
   const results = await Promise.allSettled([purchaseItem('bench'), purchaseItem('bench')])
   assert.equal(results.filter((result) => result.status === 'fulfilled').length, 1)
   assert.match(results.find((result) => result.status === 'rejected').reason.message, /이미 보유/)
@@ -41,7 +41,7 @@ test('같은 상품을 두 번 동시에 사도 한 번만 차감한다', async 
 })
 
 test('코인이 모자라거나 판매 대상이 아니면 잔액과 구매 내역을 보존한다', async () => {
-  earnMissionCoins({ missionId: 'm1', score: 10 })
+  earnCoins({ amount: 10, label: 't' })
   await assert.rejects(purchaseItem('knit-hat'), /30코인이 더 필요/)
   for (const id of ['camera', 'playground', 'background-summer', 'unknown']) {
     await assert.rejects(purchaseItem(id), /판매 중인 아이템/)
@@ -52,7 +52,7 @@ test('코인이 모자라거나 판매 대상이 아니면 잔액과 구매 내�
 })
 
 test('저장에 실패하면 차감하지 않고 다시 구매할 수 있다', async (t) => {
-  earnMissionCoins({ missionId: 'm1', score: 50 })
+  earnCoins({ amount: 50, label: 't' })
   const write = t.mock.method(globalThis.localStorage, 'setItem', () => { throw new Error('저장 공간 부족') })
   await assert.rejects(purchaseItem('bench'), /코인을 저장하지 못했어요/)
   assert.equal(getCoins(), 50)

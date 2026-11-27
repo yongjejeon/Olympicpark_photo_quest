@@ -17,11 +17,14 @@
 | 미션 성공 코인 넣기 (결과 화면이 **자동으로**, 버튼 없음) | `earnMissionCoins({ missionId, score, label })` → `{ earned, balance, alreadyEarned }` | F 결과 화면 (`docs/mission-flow.md`) |
 | 상품 구매 | `await purchaseItem(id)` → 상품 가격을 차감하고 `{ balance }` 반환 | I 상점 |
 | 내역 목록 | `getCoinHistory()` (최신순) | 내역 화면, K 마이페이지 |
+| 첫 방문 기념 코인 | `grantWelcomeCoins()` → `{ earned, balance }` (이미 받았으면 earned 0) | 게임 홈 (`WelcomeCoins`) |
+| '다른 사진' 1코인 쓰기 | `spendSkipCoins()` → `{ balance }`, 모자라면 에러 | D 사진 미션 |
+| 테스트·이벤트용으로 코인 넣기 | `earnCoins({ amount, label })` | 테스트 |
 
 ```jsx
 import { earnMissionCoins, previewMissionCoins } from '../lib/coins.js'
 
-const reward = previewMissionCoins(mission.id, verdict.score)      // 84 (이미 받았으면 0) → "받은 탐험 코인 +84"
+const reward = previewMissionCoins(mission.id, verdict.score)      // 10 (이미 받았으면 0) → "받은 탐험 코인 +10"
 // 버튼 없이 자동으로 넣는다. 결과 화면은 코인이 칩으로 날아가 닿을 때 부른다 (src/pages/MissionResultPage.jsx)
 earnMissionCoins({ missionId: mission.id, score: verdict.score, label: `${mission.title} 사진 미션` })
 ```
@@ -46,7 +49,9 @@ try {
 | 규칙 | 지금 값 | 상태 |
 |---|---|---|
 | 시작 코인 | **0** | 정함 (2026-11-25) |
-| 점수 → 코인 | **점수 = 코인** (84점 → 84코인) | ⚠ **임시.** 비율은 아직 정하지 않음 → `coinsForScore()` 한 곳만 고치면 된다 |
+| 미션 성공 코인 | **고정 20코인** (점수와 상관없음, `MISSION_REWARD`) | 정함 (2026-11-26 회의. 처음 10코인으로 정했다가 같은 날 20으로. 그전에는 임시로 점수 = 코인) |
+| 첫 방문 기념 | **10코인**, 이 휴대폰·브라우저에서 한 번 (`WELCOME_COINS`). 홈에 처음 들어오면 "방문 기념 10코인!" 팝업. 내역 이름 "첫 방문 기념" (`reason: 'welcome'`로 받았는지 확인) | 정함 (2026-11-26 회의). 브라우저 데이터를 지우면 다시 받는다 (코인 전체가 지워지므로 같은 셈) |
+| '다른 사진' | **1코인** (`SKIP_COST`). 누르면 "다른 사진으로 넘어갈까요?" 예/아니오. 코인이 없으면 `예`가 꺼지고 "코인이 부족해요". 내역 이름 "다른 사진 보기" (`reason: 'skip'`, 상품이 아니라 `itemId` 없음) | 정함 (2026-11-26 회의: 실수로 누르거나 마구 넘기지 않게) |
 | 같은 장소를 다시 성공하면 | **처음 성공할 때만** 코인 | ⚠ **임시.** `REWARD_FIRST_SUCCESS_ONLY` 한 줄로 바꾼다. 처음만 주는 이유: 같은 곳을 반복해서 찍어 코인을 무한히 모으는 것을 막기 위해 |
 | 코인이 모자랄 때 구매 | 쓰지 않고 "코인이 부족해요. n코인이 더 필요해요." | 정함 |
 | 같은 결과 화면에서 두 번 넣으려 함 (뒤로 가기 등) | 한 번만 받는다 | 정함 |
