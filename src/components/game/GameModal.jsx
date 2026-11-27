@@ -2,12 +2,12 @@ import { useEffect, useRef } from 'react'
 import GamePanel from './GamePanel.jsx'
 
 /**
- * 팝업 (어두운 배경 + 게임 창). 사진 크게 보기, 확인 질문 등.
- * 바깥(어두운 곳)을 누르거나 Esc를 누르면 onClose. onClose가 없으면 답을 골라야만 닫힌다.
- * @param {{ label: string, onClose?: () => void, children: React.ReactNode, className?: string }} props
+ * 사진 크게 보기, 확인 질문 등에 쓰는 게임 창. 기본값은 뒤 화면을 어둡게 흐린다.
+ * 창 바깥을 누르거나 Esc를 누르면 onClose를 호출한다.
+ * @param {{ label: string, onClose?: () => void, dimBackground?: boolean, children: React.ReactNode, className?: string }} props
  *   label: 화면 읽기 프로그램이 읽을 팝업 이름
  */
-export default function GameModal({ label, onClose, className = '', children }) {
+export default function GameModal({ label, onClose, dimBackground = true, className = '', children }) {
   const panelRef = useRef(null)
   const closeRef = useRef(onClose)
   useEffect(() => { closeRef.current = onClose }, [onClose])
@@ -42,7 +42,7 @@ export default function GameModal({ label, onClose, className = '', children }) 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#173e32]/75 px-4 py-6 backdrop-blur-[2px]"
+      className={`fixed inset-0 z-50 flex items-center justify-center px-4 py-6 ${dimBackground ? 'bg-[#173e32]/75 backdrop-blur-[2px]' : ''}`}
       onClick={(e) => { if (e.target === e.currentTarget) onClose?.() }}
     >
       <div ref={panelRef} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} className="max-h-full w-full max-w-[364px] overflow-y-auto outline-none">

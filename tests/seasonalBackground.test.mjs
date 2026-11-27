@@ -22,11 +22,16 @@ test('계절 판매 상품 3종의 ID·가격·에셋 규약과 무료 여름 �
 })
 
 test('기존 저장 데이터를 마이그레이션할 때 장식·착용 상태 유지 및 기본 배경 적용', () => {
-    const owned = items.filter((item) => ['bench', 'straw-hat'].includes(item.id))
-    const restored = normalizeCustomization({ version: 1, home: { slot1: 'bench' }, character: { hat: 'straw-hat' } }, owned)
+    const owned = items.filter((item) => ['bench', 'straw-hat', 'background-winter'].includes(item.id))
+    const legacy = { version: 1, home: { slot1: 'bench' }, character: { hat: 'straw-hat' } }
+    const restored = normalizeCustomization(legacy, owned)
     assert.equal(restored.backgroundId, null)
-    assert.equal(restored.home.slot1, 'bench')
+    assert.equal(restored.version, 2)
+    assert.deepEqual(restored.home, { bench: { x: 7, y: 44, scale: 1 } })
     assert.equal(restored.character.hat, 'straw-hat')
+    assert.deepEqual(normalizeCustomization({ ...legacy, backgroundId: 'background-winter' }, owned), { ...restored, backgroundId: 'background-winter' })
+    const freePlacement = { version: 2, home: { bench: { x: 21, y: 68, scale: 1.6 } }, character: restored.character }
+    assert.deepEqual(normalizeCustomization(freePlacement, owned), { ...freePlacement, backgroundId: null })
     const legacySummer = normalizeCustomization({ ...restored, backgroundId: 'background-summer' }, owned)
     assert.deepEqual(legacySummer, restored)
     assert.deepEqual(chooseBackground({ ...restored, backgroundId: 'background-winter' }, 'background-summer', owned), restored)
@@ -46,7 +51,7 @@ test('미구매·잘못된 아이템 ID는 배경으로 선택하거나 복원�
 test('미리보기와 저장 분리, 저장/복원/기본 배경 전환 및 기존 꾸미기 보존', () => {
     const storage = makeStorage()
     const owned = items.filter((item) => ['bench', 'straw-hat', 'background-spring', 'background-winter'].includes(item.id))
-    const initial = equipItem(placeLandmark(emptyCustomization(), 'slot1', 'bench', owned), 'hat', 'straw-hat', owned)
+    const initial = equipItem(placeLandmark(emptyCustomization(), 'bench', { x: 35, y: 71, scale: 1.4 }, owned), 'hat', 'straw-hat', owned)
     saveCustomization(initial, owned, storage)
     const draft = chooseBackground(initial, 'background-spring', owned)
     assert.equal(getCustomization(owned, storage).backgroundId, null)

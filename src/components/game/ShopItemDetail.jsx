@@ -80,7 +80,7 @@ export default function ShopItemDetail({ item, owned, onBack, onPurchased }) {
           </h2>
           <p className={`whitespace-pre-line text-sm text-moss ${wearable ? 'mt-4 min-h-[34px] leading-[17px]' : 'mt-[18px] leading-[22px]'}`}>
             {item.description}
-            {!wearable && <><br />{background ? '구매한 뒤 꾸미기에서 배경을 선택하고 저장할 수 있어요.' : '구매한 뒤 호야 옆에 배치할 수 있어요.'}</>}
+            {!wearable && <><br />{background ? '꾸미기 왼쪽 위의 ‘공원 배경’에서 선택한 뒤 저장해요.' : '구매한 뒤 호야 옆에 배치할 수 있어요.'}</>}
           </p>
           <p className={`flex items-center gap-1.5 ${wearable ? 'mt-6' : 'mt-5'}`}>
             <Icon name="coin" size={29} />

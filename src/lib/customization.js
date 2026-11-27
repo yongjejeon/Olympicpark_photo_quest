@@ -1,33 +1,49 @@
 import { getOwnedItems } from './customizationInventory.js'
 
-// #39: 저장되는 것은 보유 아이템 ID와 고정 칸/착용 상태뿐이다.
 export const CUSTOMIZATION_KEY = 'photoquest.customization'
 const EVENT = 'photoquest:customization'
-export const HOME_SLOTS = ['slot1', 'slot2', 'slot3', 'slot4']
 export const CHARACTER_TYPES = ['hat', 'clothes', 'accessory']
+export const MIN_SCALE = 0.5
+export const MAX_SCALE = 2.5
+export const DEFAULT_PLACEMENT = { x: 24, y: 67, scale: 1 }
+
+// 예전에 사용한 네 칸의 위치. 이제 각 장식은 이동 가능한 폭과 높이에 대한 백분율로 저장한다.
+const oldSlots = {
+    slot1: { x: 7, y: 44, scale: 1 }, slot2: { x: 93, y: 44, scale: 1 },
+    slot3: { x: 7, y: 78, scale: 1 }, slot4: { x: 93, y: 78, scale: 1 },
+}
+
+function boundedPlacement(placement) {
+    if (!placement || ![placement.x, placement.y, placement.scale].every(Number.isFinite)) return null
+    return {
+        x: Math.max(0, Math.min(100, placement.x)),
+        y: Math.max(0, Math.min(100, placement.y)),
+        scale: Math.max(MIN_SCALE, Math.min(MAX_SCALE, placement.scale)),
+    }
+}
 
 export function emptyCustomization() {
     return {
-        version: 1,
+        version: 2,
         backgroundId: null,
-        home: { slot1: null, slot2: null, slot3: null, slot4: null },
+        home: {},
         character: { hat: null, clothes: null, accessory: null },
     }
 }
 
 export function normalizeCustomization(value, ownedItems) {
     const result = emptyCustomization()
-    if (!value || value.version !== 1) return result
+    if (!value || ![1, 2].includes(value.version)) return result
     const byId = new Map(ownedItems.map((item) => [item.id, item]))
     const background = byId.get(value.backgroundId)
     if (background?.category === 'background' && background.type === 'background') result.backgroundId = background.id
-    const used = new Set()
-    for (const slot of HOME_SLOTS) {
-        const id = value.home?.[slot]
-        if (byId.get(id)?.category === 'landmark' && !used.has(id)) {
-            result.home[slot] = id
-            used.add(id)
-        }
+    const placements = value.version === 1
+        ? Object.entries(oldSlots).map(([slot, position]) => [value.home?.[slot], position])
+        : Object.entries(value.home ?? {})
+    for (const [id, placement] of placements) {
+        if (byId.get(id)?.category !== 'landmark' || Object.hasOwn(result.home, id)) continue
+        const position = boundedPlacement(placement)
+        if (position) result.home[id] = position
     }
     for (const type of CHARACTER_TYPES) {
         const id = value.character?.[type]
@@ -63,17 +79,16 @@ export function chooseBackground(state, id, ownedItems) {
     return { ...state, backgroundId: id }
 }
 
-export function placeLandmark(state, slot, id, ownedItems) {
-    if (!HOME_SLOTS.includes(slot)) return state
-    if (id !== null && !ownedItems.some((item) => item.id === id && item.category === 'landmark')) return state
+export function placeLandmark(state, id, placement, ownedItems) {
+    if (!ownedItems.some((item) => item.id === id && item.category === 'landmark')) return state
     const home = { ...state.home }
-    // 이미 배치한 아이템은 이동한다. 하나의 아이템을 여러 칸에 복제하지 않는다.
-    if (id !== null) {
-        for (const key of HOME_SLOTS) {
-            if (home[key] === id) home[key] = null
-        }
+    if (placement === null) {
+        delete home[id]
+    } else {
+        const position = boundedPlacement(placement)
+        if (!position) return state
+        home[id] = position
     }
-    home[slot] = id
     return { ...state, home }
 }
 
