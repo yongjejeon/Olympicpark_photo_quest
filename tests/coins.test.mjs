@@ -14,7 +14,7 @@ Object.defineProperty(globalThis, 'localStorage', { value: store, configurable: 
 
 const coins = await import('../src/lib/coins.js')
 const { getCoins, getCoinHistory, earnMissionCoins, spendCoins, previewMissionCoins, coinsForScore, subscribeCoins, START_COINS,
-    MISSION_REWARD, WELCOME_COINS, SKIP_COST, grantWelcomeCoins, spendSkipCoins, earnCoins } = coins
+    MISSION_REWARD, WELCOME_COINS, SKIP_COST, grantWelcomeCoins, hasReceivedWelcomeCoins, spendSkipCoins, earnCoins } = coins
 
 beforeEach(() => store.clear())
 
@@ -106,7 +106,9 @@ test('받기·쓰기를 하면 구독한 화면에 알린다', () => {
 
 test('첫 방문 기념 10코인은 한 번만 (2026-11-26 회의)', () => {
     assert.equal(WELCOME_COINS, 10)
+    assert.equal(hasReceivedWelcomeCoins(), false)
     assert.deepEqual(grantWelcomeCoins(), { earned: 10, balance: 10 })
+    assert.equal(hasReceivedWelcomeCoins(), true)
     assert.deepEqual(grantWelcomeCoins(), { earned: 0, balance: 10 })
     const [entry] = getCoinHistory()
     assert.equal(entry.label, '첫 방문 기념')

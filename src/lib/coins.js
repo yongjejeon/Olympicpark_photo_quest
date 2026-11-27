@@ -90,6 +90,14 @@ export function hasEarnedForMission(missionId) {
   return readHistory().some((e) => e.type === 'earn' && e.missionId === missionId)
 }
 
+function isWelcomeReward(entry) {
+  return entry.type === 'earn' && entry.reason === 'welcome'
+}
+
+export function hasReceivedWelcomeCoins() {
+  return readHistory().some(isWelcomeReward)
+}
+
 /**
  * 이 미션에 성공하면 받을 코인 (결과 화면에 'n코인 받기'로 보여줄 값).
  * 이미 받은 미션이고 '처음만' 규칙이면 0.
@@ -153,13 +161,13 @@ function addSpend({ amount, label, ...extra }) {
 }
 
 /**
- * 첫 방문 기념 코인 (2026-11-26 회의). 이 휴대폰에서 이미 받았으면 아무것도 하지 않는다 → 홈에 들어올 때마다 불러도 된다.
+ * 튜토리얼 뒤 '받기'를 누르면 첫 방문 기념 코인을 지급한다. 이 브라우저에서 이미 받았으면 중복 지급하지 않는다.
  * 저장소를 못 쓰면(일부 시크릿 모드) 조용히 넘어간다.
  * @returns {{ earned: number, balance: number }}  earned: 이번에 받은 코인 (이미 받았으면 0)
  */
 export function grantWelcomeCoins() {
   const history = readHistory()
-  if (history.some((e) => e.type === 'earn' && e.reason === 'welcome')) return { earned: 0, balance: sum(history) }
+  if (history.some(isWelcomeReward)) return { earned: 0, balance: sum(history) }
   const entry = { id: newId(), type: 'earn', amount: WELCOME_COINS, label: '첫 방문 기념', reason: 'welcome', createdAt: new Date().toISOString() }
   const next = [...history, entry]
   try {

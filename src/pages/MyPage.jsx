@@ -8,6 +8,7 @@ import GamePanel from '../components/game/GamePanel.jsx'
 import { CharacterPreview } from '../components/game/CustomizationPreview.jsx'
 import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
+import ParkTutorial from '../components/gate/ParkTutorial.jsx'
 import { missionsById } from '../lib/missionPhotos.js'
 import { EXPLORER_TITLES, TITLE_LOADING, titleProgress } from '../lib/explorerTitle.js'
 import { getDiary, getSuccessCount } from '../lib/records.js'
@@ -208,6 +209,7 @@ export default function MyPage() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [attempt, setAttempt] = useState(0)
+    const [guideOpen, setGuideOpen] = useState(false)
 
     useEffect(() => {
         let active = true
@@ -255,8 +257,10 @@ export default function MyPage() {
                 <CoinChip />
             </div>
             <GamePanel className="space-y-5 px-3.5 pb-6 pt-5 sm:px-[17px]">
-                <header>
+                <header className="flex flex-wrap items-center justify-between gap-2">
                     <h1 className="font-jua text-[30px] leading-tight">내 탐험 정보</h1>
+                    <button type="button" aria-haspopup="dialog" onClick={() => setGuideOpen(true)}
+                        className="min-h-11 rounded-game px-2 text-sm font-bold text-forest underline underline-offset-4">탐험 가이드 다시 보기</button>
                 </header>
 
                 {/* 프로필: 옅은 갈색 바탕에 꾸미기에서 저장한 옷을 입은 호야(왼쪽) + 이름표(남은 폭 전부) */}
@@ -314,6 +318,7 @@ export default function MyPage() {
                 </section>
                 <GameButton to="/" variant="white">공원으로 돌아가기</GameButton>
             </GamePanel>
+            {guideOpen && <ParkTutorial onFinish={() => setGuideOpen(false)} onClose={() => setGuideOpen(false)} />}
         </ParkScreen>
     )
 }

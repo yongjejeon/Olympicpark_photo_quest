@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'vite'
+import { clickGuideButton, finishGuide } from './tutorial.flow.mjs'
 import missions from '../data/missions.json' with { type: 'json' }
 import { isPlayableMission } from '../src/lib/missionSelection.js'
 
@@ -89,11 +90,47 @@ try {
         else task.resolve(data.result)
     })
     await command('Page.enable')
-    await command('Browser.grantPermissions', { origin, permissions: ['geolocation'] })
     await command('Emulation.setGeolocationOverride', { latitude: 37.52, longitude: 127.12, accuracy: 10 })
     await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
-    await command('Page.navigate', { url: origin + '/me' })
+    await command('Page.navigate', { url: origin })
+    await waitText('START')
+    await click('button')
+    await waitText('이용 약관 동의')
+    await evaluate(`[...document.querySelectorAll('label')].filter(label => label.innerText.includes('(필수)')).forEach(label => label.click())`)
+    await click('button')
+    await command('Browser.grantPermissions', { origin, permissions: ['geolocation'] })
+    await waitText('옛 사진 속 장소를 찾아요')
+    const balance = () => evaluate("import('/src/lib/coins.js').then(m => m.getCoins())")
+    assert.equal(await balance(), 0)
+    assert.equal(await evaluate('document.querySelectorAll(\'nav, [aria-label="첫 방문 기념 코인"]\').length'), 0)
+    await clickGuideButton(evaluate, '다음')
+    await waitText('오늘의 탐험을 기록해요')
+    await command('Emulation.setDeviceMetricsOverride', { width: 320, height: 568, deviceScaleFactor: 1, mobile: true })
+    await evaluate('document.fonts.ready.then(() => true)')
+    assert.ok(await evaluate(`(() => {
+        const guide = document.querySelector('[role="dialog"]')
+        return guide.scrollHeight <= guide.clientHeight + 1 && document.documentElement.scrollWidth <= innerWidth
+    })()`), '320×568 화면에서 가이드 버튼까지 보여야 함')
+    await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+    await clickGuideButton(evaluate, '이전')
+    await finishGuide(evaluate, waitText)
+    await waitText('방문 기념 10코인!')
+    assert.equal(await balance(), 0)
+    const beforeReload = await evaluate('performance.timeOrigin')
+    await command('Page.reload')
+    await waitFor(() => evaluate(`performance.timeOrigin !== ${beforeReload} && !!document.querySelector('[aria-label="첫 방문 기념 코인"]')`), '수령 전에 다시 열면 코인 받기 화면이 보여야 함')
+    await clickGuideButton(evaluate, '받기')
+    await waitText('탐험 시작')
+    assert.equal(await balance(), 10)
+    await click('nav a[href="/me"]')
     await waitText('이날의 탐험 기록이 없어요.')
+    await evaluate(`[...document.querySelectorAll('button')].find(button => button.textContent === '탐험 가이드 다시 보기').click()`)
+    await finishGuide(evaluate, waitText)
+    assert.equal(await evaluate('document.querySelectorAll(\'[role="dialog"]\').length'), 0)
+    assert.equal(await balance(), 10)
+    // 이전 버전의 사용자는 튜토리얼 완료 표시 없이 방문 코인 내역만 있다.
+    await evaluate('localStorage.removeItem("photoquest.tutorialCompleted")')
+    console.log('PASS: 첫 방문 권한 동의 → 가이드 → 10코인 수령, 새로고침 및 다시 보기 중복 지급 방지')
     assert.match(await evaluate('document.body.innerText'), /0\s*곳/)
     assert.match(await evaluate('document.body.innerText'), /0\s*장/)
     assert.match(await evaluate('document.body.innerText'), /0\s*점/)
@@ -117,7 +154,7 @@ try {
     assert.match(body, /3\s*장/)
     assert.match(body, /92\s*점/)
     assert.match(body, new RegExp(`2\\s*/\\s*${PLAYABLE}`))
-    assert.match(body, /보유 탐험 코인\s*20/)   // 미션 성공 = 고정 20코인 (2026-11-26 회의)
+    assert.match(body, /보유 탐험 코인\s*30/)   // 첫 방문 10코인 + 미션 성공 20코인
     assert.match(body, /내 장소 앨범/)
     assert.doesNotMatch(body, /호야와 함께한 공원 모험을 돌아봐요|나만의 올림픽공원 탐험 기록/)
     console.log(`PASS: 실제 IndexedDB·코인 요약 및 확정 미션 ${PLAYABLE}개`)

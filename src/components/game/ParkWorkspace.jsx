@@ -12,7 +12,6 @@ import GameModal from './GameModal.jsx'
 import HomeDecorations from './HomeDecorations.jsx'
 import ParkBackgroundPicker from './ParkBackgroundPicker.jsx'
 import ParkScreen from './ParkScreen.jsx'
-import WelcomeCoins from './WelcomeCoins.jsx'
 
 const initialEditor = { draft: null, selectedId: null, tab: 'park', saveResult: null }
 
@@ -130,7 +129,6 @@ export default function ParkWorkspace({ editing, title, placeCount, children }) 
                     <div className="absolute inset-x-0 bottom-0 space-y-4">{children}</div>
                 )}
             </div>
-            {!editing && <WelcomeCoins />}
             {editing && leaveTo && (
                 <GameModal label="저장하시겠습니까?" onClose={() => setLeaveTo(null)} className="space-y-5 text-center">
                     <h2 className="font-jua text-[26px] leading-8">저장하시겠습니까?</h2>
