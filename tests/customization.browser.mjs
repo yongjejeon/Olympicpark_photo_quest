@@ -285,6 +285,9 @@ try {
     await waitFor(() => evaluate(`document.querySelector('header a[href="/me"]')?.getAttribute('aria-label') === '입문 탐험가 호야, 내 정보 보기'`), '홈에 찾은 장소 수에 맞는 칭호가 표시되지 않음')
     const stage = '[role="group"][aria-label="내 공원"]'
     const before = await point(stage)
+    // 첫 방문 코인을 받은 직후라 코인 칩이 튀는 중(scale-110)일 수 있다 → 멈춘 뒤 잰다
+    await waitFor(() => evaluate(`!document.querySelector('header a[href="/coins"]').className.includes('scale-110')`), '코인 칩 애니메이션이 끝나지 않음')
+    await sleep(300)
     const coinCorner = await point('header a[href="/coins"]', 1, 0)
     const hoyaTop = () => evaluate(`document.querySelector('[aria-label="호야 착용 미리보기"]').parentElement.parentElement.getBoundingClientRect().top`)
     const homeHoyaTop = await hoyaTop()
@@ -534,6 +537,10 @@ try {
     const unsavedX = await evaluate(`document.querySelector('${bridge}').style.left`)
     console.log('PASS: 작은 화면과 큰 화면에서 공원·보관함·탭바가 겹치지 않음')
     await click('nav a[href="/"]')
+    // 저장하지 않은 이동이 있으면 "저장하시겠습니까?" → 아니오 (홈에는 저장된 위치 그대로)
+    await waitText('저장하시겠습니까?')
+    assert.equal(await evaluate('location.pathname'), '/decorate', '답하기 전에 화면을 떠나면 안 됨')
+    await clickText('아니오')
     await waitText('탐험 시작')
     await waitFor(() => evaluate(`Boolean(document.querySelector('div${bridge}'))`), '게임 홈 장식 미반영')
     assert.notEqual(await evaluate(`document.querySelector('${bridge}').style.left`), unsavedX)

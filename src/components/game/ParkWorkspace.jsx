@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useLeaveGuard } from '../mission/useLeaveGuard.js'
 import { DEFAULT_PLACEMENT, chooseBackground, equipItem, normalizeCustomization, placeLandmark, saveCustomization } from '../../lib/customization.js'
 import { useOwnedItems, useSavedCustomization } from '../../lib/useCustomization.js'
 import { useLandmarkDrag } from '../../lib/useLandmarkDrag.js'
@@ -30,6 +31,16 @@ export default function ParkWorkspace({ editing, title, placeCount, children }) 
     const state = editing && draft ? normalizeCustomization(draft, items) : saved
     const dirty = editing && JSON.stringify(state) !== JSON.stringify(saved)
     const canMove = editing && tab === 'park'
+    // 저장하지 않은 채 다른 화면으로 가려 하면 "저장하시겠습니까?" (탭바·공원으로 등 화면 안의 링크)
+    const [leaveTo, setLeaveTo] = useState(null)
+    useLeaveGuard(dirty && !leaveTo && !saveResult, setLeaveTo)
+    // 새로고침·창 닫기는 브라우저 기본 확인창으로
+    useEffect(() => {
+        if (!dirty) return undefined
+        const onBeforeUnload = (event) => { event.preventDefault(); event.returnValue = '' }
+        window.addEventListener('beforeunload', onBeforeUnload)
+        return () => window.removeEventListener('beforeunload', onBeforeUnload)
+    }, [dirty])
 
     function updateEditor(changes) {
         setEditor((current) => ({ ...current, saveResult: null, ...changes }))
@@ -51,6 +62,27 @@ export default function ParkWorkspace({ editing, title, placeCount, children }) 
         } catch (error) {
             updateEditor({ saveResult: { success: false, message: error.message } })
         }
+    }
+
+    // 떠나기 전 팝업: 예 = 저장하고 이동 (실패하면 남아서 이유를 보여줌), 아니오 = 저장하지 않고 이동
+    function saveAndLeave() {
+        const to = leaveTo
+        setLeaveTo(null)
+        try {
+            saveCustomization(state, items)
+        } catch (error) {
+            updateEditor({ saveResult: { success: false, message: error.message } })
+            return
+        }
+        setEditor(initialEditor)
+        navigate(to)
+    }
+
+    function leaveWithoutSaving() {
+        const to = leaveTo
+        setLeaveTo(null)
+        setEditor(initialEditor)
+        navigate(to)
     }
 
     function closeSaveMessage() {
@@ -99,6 +131,15 @@ export default function ParkWorkspace({ editing, title, placeCount, children }) 
                 )}
             </div>
             {!editing && <WelcomeCoins />}
+            {editing && leaveTo && (
+                <GameModal label="저장하시겠습니까?" onClose={() => setLeaveTo(null)} className="space-y-5 text-center">
+                    <h2 className="font-jua text-[26px] leading-8">저장하시겠습니까?</h2>
+                    <div className="grid grid-cols-2 gap-3">
+                        <GameButton variant="white" onClick={leaveWithoutSaving}>아니오</GameButton>
+                        <GameButton onClick={saveAndLeave}>예</GameButton>
+                    </div>
+                </GameModal>
+            )}
             {editing && saveResult && (
                 <GameModal label={saveResult.message} dimBackground={false} onClose={closeSaveMessage} className="space-y-5 text-center">
                     <h2 className="text-balance break-keep font-jua text-[26px] leading-8">{saveResult.message}</h2>
