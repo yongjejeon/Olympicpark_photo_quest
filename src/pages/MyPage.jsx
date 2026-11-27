@@ -8,7 +8,6 @@ import GamePanel from '../components/game/GamePanel.jsx'
 import { CharacterPreview } from '../components/game/CustomizationPreview.jsx'
 import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
-import ParkTutorial from '../components/gate/ParkTutorial.jsx'
 import { missionsById } from '../lib/missionPhotos.js'
 import { EXPLORER_TITLES, TITLE_LOADING, titleProgress } from '../lib/explorerTitle.js'
 import { getDiary, getSuccessCount } from '../lib/records.js'
@@ -195,7 +194,7 @@ function NameTag({ found }) {
     )
 }
 
-export default function MyPage() {
+export default function MyPage({ onReplay }) {
     const coins = useCoins()
     const ownedItems = useOwnedItems()
     const savedLook = useSavedCustomization()
@@ -209,7 +208,6 @@ export default function MyPage() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [attempt, setAttempt] = useState(0)
-    const [guideOpen, setGuideOpen] = useState(false)
 
     useEffect(() => {
         let active = true
@@ -259,7 +257,7 @@ export default function MyPage() {
             <GamePanel className="space-y-5 px-3.5 pb-6 pt-5 sm:px-[17px]">
                 <header className="flex flex-wrap items-center justify-between gap-2">
                     <h1 className="font-jua text-[30px] leading-tight">내 탐험 정보</h1>
-                    <button type="button" aria-haspopup="dialog" onClick={() => setGuideOpen(true)}
+                    <button type="button" aria-haspopup="dialog" onClick={onReplay}
                         className="min-h-11 rounded-game px-2 text-sm font-bold text-forest underline underline-offset-4">탐험 가이드 다시 보기</button>
                 </header>
 
@@ -271,7 +269,7 @@ export default function MyPage() {
                     <NameTag found={loading || error ? null : successCount} />
                 </div>
 
-                <section aria-label="탐험 요약" className="space-y-2.5">
+                <section data-tour-target aria-label="탐험 요약" className="space-y-2.5 rounded-game">
                     <h2 className="font-jua text-[22px]">탐험 요약</h2>
                     {error ? (
                         <div role="alert" className="space-y-2 rounded-game border border-line bg-white p-3 text-sm">
@@ -318,7 +316,6 @@ export default function MyPage() {
                 </section>
                 <GameButton to="/" variant="white">공원으로 돌아가기</GameButton>
             </GamePanel>
-            {guideOpen && <ParkTutorial onFinish={() => setGuideOpen(false)} onClose={() => setGuideOpen(false)} />}
         </ParkScreen>
     )
 }

@@ -55,7 +55,7 @@ export default function HomeDecorations({ stageRef, items, character, home, edit
         <div ref={stageRef} role="group" aria-label="내 공원"
             className="relative isolate min-h-[190px] flex-1 select-none overflow-clip [overflow-clip-margin:8px]">
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-[clamp(8px,1.9dvh,16px)]">
-                <p ref={speechRef} aria-hidden={editing} style={{ zIndex: overlayDepth }}
+                <p ref={speechRef} data-park-greeting aria-hidden={editing} style={{ zIndex: overlayDepth }}
                     className="relative origin-bottom rounded-game border-2 border-line bg-white px-4 py-2 text-center font-jua text-[clamp(17px,3dvh,24px)] leading-tight shadow-game aria-hidden:invisible aria-hidden:opacity-0 motion-safe:animate-pop-in motion-safe:transition-[opacity,visibility] motion-safe:duration-150">
                     오늘은 어디를 탐험해볼까?
                     <span aria-hidden="true" className="absolute -bottom-[7px] left-1/2 size-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-line bg-white" />

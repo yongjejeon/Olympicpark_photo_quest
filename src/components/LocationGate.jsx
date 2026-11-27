@@ -13,7 +13,6 @@ import {
 } from '../lib/location.js'
 import GateScreen from './gate/GateScreen.jsx'
 import ConsentScreen from './gate/ConsentScreen.jsx'
-import FirstVisit from './gate/FirstVisit.jsx'
 import StartScreen from './gate/StartScreen.jsx'
 import GameButton from './game/GameButton.jsx'
 import GamePanel from './game/GamePanel.jsx'
@@ -155,7 +154,7 @@ export default function LocationGate({ children }) {
     return askLocation({ onDenied: () => setShowGuide(true) })
   }
 
-  if (gate === 'allowed') return <FirstVisit>{children}</FirstVisit>
+  if (gate === 'allowed') return children
   if (gate === 'checking') return <div className="min-h-dvh bg-cream" aria-busy="true" />
   if (gate === 'denied') {
     return (

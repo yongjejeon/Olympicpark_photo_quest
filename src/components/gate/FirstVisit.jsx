@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import coinBig from '../../assets/images/coin-big.svg'
 import { WELCOME_COINS, grantWelcomeCoins, hasReceivedWelcomeCoins } from '../../lib/coins.js'
 import GameButton from '../game/GameButton.jsx'
@@ -22,6 +23,16 @@ function firstStep() {
 export default function FirstVisit({ children }) {
   const [step, setStep] = useState(firstStep)
   const [claimFailed, setClaimFailed] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  // 가이드의 다섯 화면은 한 방문 기록을 교체하며 진행한다. 새로고침해도 원래 주소와 상태를 복원할 수 있다.
+  const returnTo = location.state?.guideReturnTo
+  const guideState = { guideReturnTo: returnTo ?? location }
+
+  function returnToApp() {
+    if (returnTo) navigate(returnTo, { replace: true, state: returnTo.state })
+    setStep('done')
+  }
 
   function finishTutorial() {
     try {
@@ -34,23 +45,33 @@ export default function FirstVisit({ children }) {
 
   function claimReward() {
     const { earned } = grantWelcomeCoins()
-    if (earned || hasReceivedWelcomeCoins()) setStep('done')
+    if (earned || hasReceivedWelcomeCoins()) returnToApp()
     else setClaimFailed(true)
   }
 
-  if (step === 'done') return children
-  return (
-    <GateScreen>
-      {step === 'tutorial' ? <ParkTutorial onFinish={finishTutorial} /> : (
+  if (step === 'tutorial' && !returnTo) return <Navigate to="/" replace state={guideState} />
+  if (step === 'reward') {
+    return (
+      <GateScreen>
         <GameModal label="첫 방문 기념 코인" dimBackground={false} className="space-y-4 text-center">
           <img src={coinBig} alt="" width={72} height={72} className="mx-auto motion-safe:animate-pop-in" />
           <h2 className="font-jua text-[28px] leading-8">방문 기념 {WELCOME_COINS}코인!</h2>
           <p className="text-sm leading-6 text-moss">첫 탐험을 위한 선물이에요.<br />코인을 받고 호야와 공원으로 출발해요.</p>
           {claimFailed && <p role="alert" className="text-sm text-bark">코인을 저장하지 못했어요. 브라우저의 저장 설정을 확인해 주세요.</p>}
           <GameButton variant="yellow" onClick={claimReward}>{claimFailed ? '다시 받기' : '받기'}</GameButton>
-          {claimFailed && <GameButton variant="white" onClick={() => setStep('done')}>나중에 받기</GameButton>}
+          {claimFailed && <GameButton variant="white" onClick={returnToApp}>나중에 받기</GameButton>}
         </GameModal>
+      </GateScreen>
+    )
+  }
+
+  const replaying = step === 'done' && Boolean(returnTo)
+  return (
+    <>
+      {children(Boolean(returnTo), () => navigate('/', { replace: true, state: guideState }))}
+      {returnTo && (
+        <ParkTutorial onFinish={replaying ? returnToApp : finishTutorial} onClose={replaying ? returnToApp : undefined} />
       )}
-    </GateScreen>
+    </>
   )
 }

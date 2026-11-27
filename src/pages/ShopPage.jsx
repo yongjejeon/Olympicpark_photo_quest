@@ -117,7 +117,7 @@ export default function ShopPage() {
               ))}
             </div>
           )}
-          <ul key={`${category}-${type}`} ref={listRef} tabIndex={0} aria-label="상점 아이템"
+          <ul key={`${category}-${type}`} ref={listRef} tabIndex={0} data-tour-target aria-label="상점 아이템"
             className={`relative -m-1 grid min-h-0 flex-1 ${backgroundTab ? 'grid-cols-2' : 'grid-cols-3'} content-start gap-2.5 overflow-y-auto overscroll-y-contain p-1 focus-visible:outline-2 focus-visible:outline-forest`}>
             {visibleItems.map((item) => (
               <li key={item.id} className="min-w-0">

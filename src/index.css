@@ -122,3 +122,29 @@
     scrollbar-gutter: stable;
   }
 }
+
+[data-park-tour] [data-tour-target] {
+  outline: 3px solid var(--color-coin);
+  outline-offset: 3px;
+}
+
+[data-park-tour] [data-park-greeting] {
+  visibility: hidden;
+}
+
+[data-park-tour] ul[data-tour-target] {
+  border-radius: var(--radius-game);
+}
+
+.game-modal-bottom {
+  align-items: flex-end;
+  padding-block: 12px calc(max(14px, env(safe-area-inset-bottom)) + 78px);
+}
+
+/* 낮은 화면에서도 미션 사진과 탐험 요약이 말풍선에 가리지 않게 한다. */
+@media (max-height: 50rem) {
+  .game-modal-bottom {
+    align-items: flex-start;
+    padding-block: max(10px, env(safe-area-inset-top)) 12px;
+  }
+}

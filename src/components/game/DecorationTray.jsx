@@ -89,7 +89,7 @@ export default function DecorationTray({ tab, onTab, items, state, selectedId, o
     }, [selectedId])
 
     return (
-        <section aria-label="꾸미기 도구" className="flex h-full flex-col gap-1 rounded-[23px] border-2 border-line bg-cream px-2.5 py-1.5 shadow-panel motion-safe:animate-rise-in">
+        <section data-tour-target aria-label="꾸미기 도구" className="flex h-full flex-col gap-1 rounded-[23px] border-2 border-line bg-cream px-2.5 py-1.5 shadow-panel motion-safe:animate-rise-in">
             <DecorationTabs tab={tab} onTab={onTab} type={type} onType={setType}
                 onUnequip={state.character[type] ? () => onEquip(type, null) : undefined} />
             {list.length ? (

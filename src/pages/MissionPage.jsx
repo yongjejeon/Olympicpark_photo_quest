@@ -15,14 +15,14 @@ import GameModal from '../components/game/GameModal.jsx'
 import { wakeJudge } from '../lib/api.js'
 import { SKIP_COST, spendSkipCoins } from '../lib/coins.js'
 import { useCoins } from '../lib/useCoins.js'
-import { loadCurrentMission, missionHint, saveCurrentMission } from '../lib/missionFlow.js'
+import { missionHint } from '../lib/missionFlow.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
 import { pickNextMission } from '../lib/missionSelection.js'
-import { useFoundMissionIds, useSkipFoundMission } from '../lib/useFoundMissions.js'
+import { useCurrentMission } from '../lib/useCurrentMission.js'
 
 // D. 사진 미션 / 장소 찾기 (#23, docs/ui-design.md 4.4, Figma '사진 미션 / 장소 찾기')
-export default function MissionPage() {
-  const [mission, setMission] = useState(() => loadCurrentMission(missions) ?? pickNextMission(missions))
+export default function MissionPage({ touring = false }) {
+  const { mission, setMission, found } = useCurrentMission(missions, touring)
   const [hintOpen, setHintOpen] = useState(false)
   const [zoomed, setZoomed] = useState(false)   // 미션 사진 크게 보기 (#56)
   // '다른 사진' 확인 팝업 (2026-11-26 회의: 실수로 누르는 것을 막고, 1코인을 쓴다)
@@ -31,11 +31,7 @@ export default function MissionPage() {
   const coins = useCoins()
 
   // 판정 서버가 잠들어 있으면 장소를 찾는 동안 미리 깨워 둔다
-  useEffect(() => { wakeJudge() }, [])
-  useEffect(() => { saveCurrentMission(mission) }, [mission])
-  // 이미 찾은 미션(사진일기)은 다시 내지 않는다 (사진 단위)
-  const found = useFoundMissionIds()
-  useSkipFoundMission(missions, mission, found, setMission)
+  useEffect(() => { if (!touring) wakeJudge() }, [touring])
 
   const hasNext = Boolean(pickNextMission(missions, mission, Math.random, found ?? new Set()))
 
@@ -103,7 +99,7 @@ export default function MissionPage() {
         {/* 누르면 크게 (#56). 장소 이름·설명은 답이라 보여주지 않는다 */}
         <button
           type="button"
-          aria-label="미션 사진 크게 보기"
+          data-tour-target aria-label="미션 사진 크게 보기"
           onClick={() => setZoomed(true)}
           className="relative mt-5 block aspect-[3/2] w-full overflow-hidden rounded-2xl border-2 border-line bg-mint shadow-card transition active:translate-y-[2px]"
         >

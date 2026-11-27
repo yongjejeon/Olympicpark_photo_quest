@@ -1,14 +1,20 @@
+import assert from 'node:assert/strict'
+
 export async function clickGuideButton(evaluate, label) {
     await evaluate(`[...document.querySelectorAll('[role="dialog"] button')].find(button => button.textContent.trim() === ${JSON.stringify(label)}).click()`)
 }
 
 export async function finishGuide(evaluate, waitText) {
-    for (const [title, button] of [
-        ['옛 사진 속 장소를 찾아요', '다음'],
-        ['오늘의 탐험을 기록해요', '다음'],
-        ['호야와 내 공원을 꾸며요', '가이드 마치기'],
+    for (const [path, target, button] of [
+        ['/', '[href="/game"]', '미션 보기'],
+        ['/game', '[aria-label="미션 사진 크게 보기"]', '꾸미기 보기'],
+        ['/decorate', '[aria-label="꾸미기 도구"]', '상점 보기'],
+        ['/shop', '[aria-label="상점 아이템"]', '마이페이지 보기'],
+        ['/me', '[aria-label="탐험 요약"]', '가이드 마치기'],
     ]) {
-        await waitText(title)
+        await waitText(button)
+        assert.equal(await evaluate('location.pathname'), path)
+        assert.ok(await evaluate(`document.querySelector('[inert] [data-tour-target]')?.matches(${JSON.stringify(target)})`), path + ' 실제 화면의 안내 대상')
         await clickGuideButton(evaluate, button)
     }
 }
