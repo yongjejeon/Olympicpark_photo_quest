@@ -131,7 +131,7 @@
 | ('사진 미션', '올림픽공원' 라벨) | `GameLabel` (`tone`: mint / cream) | |
 | (작은 알약 버튼: 다른 사진 등) | `PillButton` | 힌트 버튼과 같은 모양 |
 | (팝업) | `GameModal` | 사진 크게 보기, 확인 질문 |
-| 호야 | `HoyaPlaceholder` (`pose`: default, dressing, happy, sad, curious, shooting, face) | 착용 미리보기는 dressing, 아쉬움·갸웃은 점선 자리 표시 |
+| 호야 | `HoyaPlaceholder` (`pose`: default, dressing, happy, sad, curious, shooting, face) | 착용 미리보기는 dressing, 갸웃만 점선 자리 표시 |
 
 ---
 
@@ -169,11 +169,12 @@ Figma API로 내보내 저장했다 (2026-11-25). 코드에서는 `import coin f
 | 찰칵 | 58 × 78 | 사진 미션, 판정 중 | `images/hoya-photo.svg` (**벡터**, 카메라를 얼굴 앞에 들고 한쪽 눈을 감은 호야, 2026-11-25) |
 | 신남 | 88 × 99 | 미션 성공 | `images/hoya-happy.png` (130 × 133) |
 | 착용 | 120 × 137 비율 | 상점·꾸미기의 착용 미리보기 | 피그마 원본의 윤곽을 벡터로 옮긴 `images/shop/hoya-base.svg` 위에 착용 아이템을 겹친다. |
-| 아쉬움, 갸웃 | 88 × 99 | 미션 실패·오류, 곧 열려요 | **그림 없음 → 점선 자리 표시** |
+| 아쉬움 | 88 × 99 | 미션 실패·오류 | 그림 (`src/assets/icons/hoya-sad.svg`, 벡터, #96) |
+| 갸웃 | 88 × 99 | 곧 열려요 | **그림 없음 → 점선 자리 표시** |
 
 - 기본·얼굴·탐험·찰칵은 **벡터 SVG**라 선명하다 (#35에서 고화질로 바꿈, 찰칵은 2026-11-25 새 그림).
 - 신남 포즈는 Figma에서 내보낸 **저해상도 PNG**라 휴대폰에서 조금 흐릴 수 있다 → 벡터(SVG)나 큰 그림으로 받으면 같은 파일 이름으로 덮어쓰거나 `ART`의 파일만 바꾼다.
-- 아쉬움·갸웃 그림을 받으면 `src/assets/images/hoya-sad.png` 등으로 넣고 `HoyaPlaceholder`의 `ART`에 추가한다.
+- 갸웃 그림을 받으면 `src/assets/` 아래에 넣고 `HoyaPlaceholder`의 `ART`에 한 줄 추가한다 (아쉬움은 #96에서 추가함).
 
 - 사진일기·미션 화면의 **장소 사진들은 예시**다. 앱에서는 실제 원본(`public/photos`)과 사용자가 찍은 사진을 쓴다.
 - 상점·꾸미기의 착용 아이템 7종과 공원 장식 9종은 모두 피그마 원본 벡터(SVG)를 사용한다. 착용 아이템은 호야와 같은 120 × 137 좌표에 겹쳐 그린다. [상점 그림](../src/assets/images/shop) · [평화의문 미니어처](../src/assets/images/landmark-peace-gate.svg)

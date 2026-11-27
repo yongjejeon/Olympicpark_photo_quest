@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="230" viewBox="0 0 200 230" role="img" aria-label="눈을 내리깔고 땀을 흘리는 아쉬운 호야">
+<ellipse cx="78" cy="212" rx="20" ry="11" fill="#F29A4A" stroke="#4A3222" stroke-width="3"/>
+<ellipse cx="122" cy="212" rx="20" ry="11" fill="#F29A4A" stroke="#4A3222" stroke-width="3"/>
+<ellipse cx="100" cy="170" rx="54" ry="46" fill="#F29A4A" stroke="#4A3222" stroke-width="3"/>
+<ellipse cx="100" cy="178" rx="32" ry="28" fill="#FFF3E0"/>
+<ellipse cx="52" cy="178" rx="12" ry="20" fill="#F29A4A" stroke="#4A3222" stroke-width="3" transform="rotate(5 52 178)"/>
+<ellipse cx="148" cy="178" rx="12" ry="20" fill="#F29A4A" stroke="#4A3222" stroke-width="3" transform="rotate(-5 148 178)"/>
+<circle cx="50" cy="58" r="20" fill="#F29A4A" stroke="#4A3222" stroke-width="3"/><circle cx="50" cy="60" r="10" fill="#FFF3E0"/>
+<circle cx="150" cy="58" r="20" fill="#F29A4A" stroke="#4A3222" stroke-width="3"/><circle cx="150" cy="60" r="10" fill="#FFF3E0"/>
+<ellipse cx="100" cy="92" rx="68" ry="56" fill="#F29A4A" stroke="#4A3222" stroke-width="3"/>
+<path d="M100 38 v14 M84 42 l4 11 M116 42 l-4 11 M34 88 h14 M36 100 h12 M166 88 h-14 M164 100 h-12" stroke="#4A3222" stroke-width="4" stroke-linecap="round" fill="none"/>
+<ellipse cx="100" cy="110" rx="28" ry="19" fill="#FFF3E0"/>
+<ellipse cx="62" cy="108" rx="9" ry="5" fill="#F4A6A0"/><ellipse cx="138" cy="108" rx="9" ry="5" fill="#F4A6A0"/>
+<path d="M68 86 Q76 94 84 86 M116 86 Q124 94 132 86 M66 80 l14 -5 M134 80 l-14 -5" stroke="#4A3222" stroke-width="4" stroke-linecap="round" fill="none"/>
+<ellipse cx="100" cy="102" rx="7" ry="5" fill="#4A3222"/>
+<path d="M92 118 Q100 110 108 118" fill="none" stroke="#4A3222" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M152 62 q8 12 0 17 q-8 -5 0 -17 Z" fill="#9DB4C0" stroke="#4A3222" stroke-width="2"/>
+<path d="M58 140 Q100 158 142 140 L100 176 Z" fill="#5F7F4F" stroke="#4A3222" stroke-width="3" stroke-linejoin="round"/>
+<rect x="86" y="164" width="28" height="20" rx="5" fill="#3D3D3D" stroke="#4A3222" stroke-width="2"/>
+<circle cx="100" cy="174" r="6" fill="#9DB4C0" stroke="#FFF3E0" stroke-width="2"/>
+</svg>
