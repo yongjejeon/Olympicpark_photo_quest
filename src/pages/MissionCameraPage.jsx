@@ -90,7 +90,7 @@ export default function MissionCameraPage() {
       }
       navigate('/game/result', { replace: true })
     } catch (error) {
-      setJudging({ file, previewUrl, error: error?.message || '사진을 처리하지 못했어요' })
+      setJudging({ file, previewUrl, error: error?.message || '사진을 처리하지 못했어요', errorKind: error?.kind })
     } finally {
       busyRef.current = false
     }
@@ -200,6 +200,7 @@ export default function MissionCameraPage() {
       {judging && (
         <JudgingOverlay
           error={judging.error}
+          photoProblem={judging.errorKind === 'photo'}
           previewUrl={judging.previewUrl}
           onRetry={() => (judging.file ? run(judging.file, judging.previewUrl) : retake())}
           onRetake={retake}
