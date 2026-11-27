@@ -18,9 +18,10 @@ import GameTabBar from './components/game/GameTabBar.jsx'
 import RotateNotice from './components/RotateNotice.jsx'
 import PhotoConsentRecheck from './components/PhotoConsentRecheck.jsx'
 
-function GameScreens({ touring, onReplay }) {
+function GameScreens({ step, onReplay }) {
+  const touring = step === 'tutorial'
   return (
-    <div inert={touring} data-park-tour={touring || undefined} className="mx-auto min-h-dvh max-w-md">
+    <div inert={step !== 'done'} data-park-tour={touring || undefined} className="mx-auto min-h-dvh max-w-md">
       <main>
         <Routes>
           {/* 탭 5칸: 상점 · 꾸미기 · 홈 · 사진일기 · 마이페이지 (docs/ui-design.md) */}
@@ -44,7 +45,7 @@ function GameScreens({ touring, onReplay }) {
       </main>
       <GameTabBar />
       {/* 예전 사진 보관 동의(위치는 휴대폰에만)를 새 문구(사진 + 위치)로 한 번 다시 묻는다 */}
-      {!touring && <PhotoConsentRecheck />}
+      {step === 'done' && <PhotoConsentRecheck />}
     </div>
   )
 }
@@ -54,7 +55,7 @@ export default function App() {
     <>
       <RotateNotice />
       <LocationGate>
-        <FirstVisit>{(touring, onReplay) => <GameScreens touring={touring} onReplay={onReplay} />}</FirstVisit>
+        <FirstVisit>{(step, onReplay) => <GameScreens step={step} onReplay={onReplay} />}</FirstVisit>
       </LocationGate>
     </>
   )
