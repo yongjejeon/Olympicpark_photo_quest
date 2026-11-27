@@ -10,10 +10,14 @@ const positions = {
 /**
  * 사진 크게 보기, 확인 질문 등에 쓰는 게임 창. 기본값은 뒤 화면을 어둡게 흐린다.
  * 창 바깥을 누르거나 Esc를 누르면 onClose를 호출한다.
- * @param {{ label: string, onClose?: () => void, dimBackground?: boolean, position?: 'center'|'top'|'bottom', dismissOnBackdrop?: boolean, children: React.ReactNode, className?: string }} props
+ * @param {{ label: string, descriptionId?: string, onClose?: () => void, dimBackground?: boolean, backdropClassName?: string, position?: 'center'|'top'|'bottom', dismissOnBackdrop?: boolean, children: React.ReactNode, className?: string }} props
  *   label: 화면 읽기 프로그램이 읽을 팝업 이름
  */
-export default function GameModal({ label, onClose, dimBackground = true, position = 'center', dismissOnBackdrop = true, className = '', children }) {
+export default function GameModal({
+  label, descriptionId, onClose, dimBackground = true,
+  backdropClassName = dimBackground ? 'bg-[#173e32]/75 backdrop-blur-[2px]' : '',
+  position = 'center', dismissOnBackdrop = true, className = '', children,
+}) {
   const panelRef = useRef(null)
   const closeRef = useRef(onClose)
   useEffect(() => { closeRef.current = onClose }, [onClose])
@@ -48,10 +52,10 @@ export default function GameModal({ label, onClose, dimBackground = true, positi
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex justify-center px-4 ${positions[position]} ${dimBackground ? 'bg-[#173e32]/75 backdrop-blur-[2px]' : ''}`}
+      className={`fixed inset-0 z-50 flex justify-center px-4 ${positions[position]} ${backdropClassName}`}
       onClick={(e) => { if (dismissOnBackdrop && e.target === e.currentTarget) onClose?.() }}
     >
-      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} className={`max-h-full w-full max-w-[364px] overflow-y-auto outline-none ${position === 'center' ? '' : 'pb-1'}`}>
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={label} aria-describedby={descriptionId} tabIndex={-1} className={`max-h-full w-full max-w-[364px] overflow-y-auto outline-none ${position === 'center' ? '' : 'pb-1'}`}>
         <GamePanel className={className}>{children}</GamePanel>
       </div>
     </div>
