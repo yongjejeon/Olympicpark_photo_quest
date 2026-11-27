@@ -5,6 +5,7 @@ import GameButton from '../components/game/GameButton.jsx'
 import Icon from '../components/game/Icon.jsx'
 import ParkWorkspace from '../components/game/ParkWorkspace.jsx'
 import PlaceCount from '../components/game/PlaceCount.jsx'
+import { TITLE_LOADING, explorerTitle } from '../lib/explorerTitle.js'
 import { loadCurrentMission, saveCurrentMission } from '../lib/missionFlow.js'
 import { lockPortrait } from '../lib/orientation.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
@@ -49,7 +50,11 @@ export default function HomePage({ editing = false }) {
   useSkipFoundMission(missions, mission, foundIds, setMission)
 
   return (
-    <ParkWorkspace editing={editing} placeCount={<PlaceCount found={found} total={TOTAL_PLACES} />}>
+    <ParkWorkspace
+      editing={editing}
+      title={foundIds ? explorerTitle(found) : TITLE_LOADING}
+      placeCount={<PlaceCount found={found} total={TOTAL_PLACES} />}
+    >
       {mission && <TodayMissionCard mission={mission} />}
       {/* START 버튼처럼: 올라오기 + 숨쉬기 + 빛줄기 ('동작 줄이기' 설정이면 멈춤).
           누르면 안드로이드는 전체 화면 + 세로 고정 (#58: 다시 들어온 사람은 START를 거치지 않아서 여기서도) */}

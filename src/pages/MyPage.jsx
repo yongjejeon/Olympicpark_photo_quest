@@ -9,6 +9,7 @@ import { CharacterPreview } from '../components/game/CustomizationPreview.jsx'
 import Icon from '../components/game/Icon.jsx'
 import ParkScreen from '../components/game/ParkScreen.jsx'
 import { missionsById } from '../lib/missionPhotos.js'
+import { EXPLORER_TITLES, TITLE_LOADING, titleProgress } from '../lib/explorerTitle.js'
 import { getDiary, getSuccessCount } from '../lib/records.js'
 import { useCoins } from '../lib/useCoins.js'
 import { useOwnedItems, useSavedCustomization } from '../lib/useCustomization.js'
@@ -143,6 +144,56 @@ function DailyRecords({ day, entries, loading }) {
     )
 }
 
+/**
+ * 이름표: 칭호 + 호야 + 다음 칭호까지 진행 막대 (#88).
+ * @param {{ found: number | null }} props  found: 찾은 장소 수 (불러오는 중이면 null → 칭호·막대 자리만 비워 둔다)
+ */
+function NameTag({ found }) {
+    const progress = found === null ? null : titleProgress(found)
+    const currentIndex = progress ? EXPLORER_TITLES.findIndex((step) => step.title === progress.title) : -1
+    const nextText = !progress ? TITLE_LOADING
+        : progress.next ? `${progress.next.replace(' 탐험가', '')}까지 ${progress.remaining}곳` : '최고 칭호 달성!'
+    // 박스 없이 베이지 카드 위에 바로: 칭호 / 호야 / 6칸 단계 막대(칭호마다 한 칸, 지금 칸 위에 호야 얼굴) / 다음 칭호까지
+    return (
+        <div className="mb-3 min-w-0 flex-1 self-center pt-1">
+            <p className="flex items-baseline justify-between gap-2">
+                <span className="text-xs font-bold text-moss">{progress ? progress.title : TITLE_LOADING}</span>
+                <span className="shrink-0 text-[11px] font-bold text-forest">{nextText}</span>
+            </p>
+            <p className="mt-1 font-jua text-[28px] leading-none">호야</p>
+            <ol
+                aria-label={progress ? `칭호 단계: ${progress.title}${progress.next ? `, ${progress.next}까지 ${progress.remaining}곳 남음` : ', 최고 칭호'}` : '칭호 단계'}
+                className="mt-1 grid grid-cols-6 gap-1"
+            >
+                {EXPLORER_TITLES.map((step, i) => {
+                    // 도달한 칭호(지금 칭호까지)는 가득, 다음 목표 칸은 진행한 만큼, 그 뒤는 비움
+                    // 불러오는 중(progress 없음)이면 모두 비움
+                    const fill = !progress ? 0 : i <= currentIndex ? 1 : i === currentIndex + 1 ? progress.ratio : 0
+                    const current = progress && i === currentIndex
+                    return (
+                        <li key={step.title} aria-hidden="true" className="flex min-w-0 flex-col items-center">
+                            {/* 여기가 나: 지금 칭호 칸 위에 초록 ▼ (다른 칸은 같은 높이 빈칸) */}
+                            <span className="mb-0.5 flex h-2.5 items-end justify-center">
+                                {current && (
+                                    <svg viewBox="0 0 12 8" className="h-2 w-3 text-forest">
+                                        <path d="M1 1h10L6 7z" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                                    </svg>
+                                )}
+                            </span>
+                            <div className="h-2.5 w-full overflow-hidden rounded-full border-[1.5px] border-line/40 bg-white">
+                                <div className="h-full bg-cta transition-[width] duration-700" style={{ width: `${fill * 100}%` }} />
+                            </div>
+                            <p className="mt-1 text-center text-[11px] font-bold leading-none text-moss">
+                                {step.title.replace(' 탐험가', '')}
+                            </p>
+                        </li>
+                    )
+                })}
+            </ol>
+        </div>
+    )
+}
+
 export default function MyPage() {
     const coins = useCoins()
     const ownedItems = useOwnedItems()
@@ -208,15 +259,12 @@ export default function MyPage() {
                     <h1 className="font-jua text-[30px] leading-tight">내 탐험 정보</h1>
                 </header>
 
-                {/* 프로필: 옅은 갈색 바탕에 꾸미기에서 저장한 옷을 입은 호야(왼쪽) + 이름표(오른쪽) */}
-                <div className="flex items-end justify-between gap-3 overflow-hidden rounded-game border-2 border-line bg-tab px-4 pt-3 shadow-card">
+                {/* 프로필: 옅은 갈색 바탕에 꾸미기에서 저장한 옷을 입은 호야(왼쪽) + 이름표(남은 폭 전부) */}
+                <div className="flex items-end gap-3 overflow-hidden rounded-game border-2 border-line bg-tab px-4 pt-3 shadow-card">
                     <div className="-mb-1 shrink-0">
                         <CharacterPreview character={savedLook.character} items={ownedItems} compact width={78} />
                     </div>
-                    <div className="mb-4 min-w-0 rounded-game border-2 border-line bg-cream px-4 py-2 shadow-card">
-                        <p className="text-xs font-bold text-moss">초보 탐험가</p>
-                        <p className="mt-1 font-jua text-[28px] leading-none">호야</p>
-                    </div>
+                    <NameTag found={loading || error ? null : successCount} />
                 </div>
 
                 <section aria-label="탐험 요약" className="space-y-2.5">

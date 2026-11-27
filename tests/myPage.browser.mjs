@@ -117,7 +117,7 @@ try {
     assert.match(body, /3\s*장/)
     assert.match(body, /92\s*점/)
     assert.match(body, new RegExp(`2\\s*/\\s*${PLAYABLE}`))
-    assert.match(body, /보유 탐험 코인\s*84/)
+    assert.match(body, /보유 탐험 코인\s*20/)   // 미션 성공 = 고정 20코인 (2026-11-26 회의)
     assert.match(body, /내 장소 앨범/)
     assert.doesNotMatch(body, /호야와 함께한 공원 모험을 돌아봐요|나만의 올림픽공원 탐험 기록/)
     console.log(`PASS: 실제 IndexedDB·코인 요약 및 확정 미션 ${PLAYABLE}개`)

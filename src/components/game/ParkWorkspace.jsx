@@ -11,6 +11,7 @@ import GameModal from './GameModal.jsx'
 import HomeDecorations from './HomeDecorations.jsx'
 import ParkBackgroundPicker from './ParkBackgroundPicker.jsx'
 import ParkScreen from './ParkScreen.jsx'
+import WelcomeCoins from './WelcomeCoins.jsx'
 
 const initialEditor = { draft: null, selectedId: null, tab: 'park', saveResult: null }
 
@@ -18,7 +19,7 @@ function headerRow(active) {
     return `col-start-1 row-start-1 flex items-start justify-between gap-2 motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-150 ${active ? 'visible opacity-100 motion-safe:delay-100' : 'invisible pointer-events-none opacity-0 motion-safe:-translate-y-1'}`
 }
 
-export default function ParkWorkspace({ editing, placeCount, children }) {
+export default function ParkWorkspace({ editing, title, placeCount, children }) {
     const navigate = useNavigate()
     const items = useOwnedItems()
     const saved = useSavedCustomization()
@@ -70,7 +71,7 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
             {editing && <h1 className="sr-only">꾸미기</h1>}
             <header className="relative z-20 grid">
                 <div className={headerRow(!editing)} inert={editing} aria-hidden={editing}>
-                    <ExplorerChip to="/me" />
+                    <ExplorerChip to="/me" title={title} />
                     <CoinChip />
                 </div>
                 <div className={headerRow(editing)} inert={!editing} aria-hidden={!editing}>
@@ -97,6 +98,7 @@ export default function ParkWorkspace({ editing, placeCount, children }) {
                     <div className="absolute inset-x-0 bottom-0 space-y-4">{children}</div>
                 )}
             </div>
+            {!editing && <WelcomeCoins />}
             {editing && saveResult && (
                 <GameModal label={saveResult.message} dimBackground={false} onClose={closeSaveMessage} className="space-y-5 text-center">
                     <h2 className="text-balance break-keep font-jua text-[26px] leading-8">{saveResult.message}</h2>
