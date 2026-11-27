@@ -145,10 +145,10 @@ try {
     await clickText('목록으로')
     await waitFor(() => evaluate('location.pathname === "/shop"'), '상점 목록 복귀 실패')
     await evaluate(`(async () => {
-        const { earnMissionCoins } = await import('/src/lib/coins.js')
+        const { earnCoins } = await import('/src/lib/coins.js')
         const { purchaseItem } = await import('/src/lib/items.js')
         const { getCustomization, saveCustomization, placeLandmark, equipItem } = await import('/src/lib/customization.js')
-        earnMissionCoins({missionId:'season-test',score:500,label:'테스트'})
+        earnCoins({ amount: 500, label: '테스트' })
         await purchaseItem('bench')
         await purchaseItem('straw-hat')
         let state = getCustomization()
@@ -205,7 +205,7 @@ try {
     assert.equal(saved.backgroundId, null)
     assert.equal(saved.home.slot1, 'bench')
     assert.equal(saved.character.hat, 'straw-hat')
-    assert.equal(await evaluate(`import('/src/lib/coins.js').then(m => m.getCoins())`),150)
+    assert.equal(await evaluate(`import('/src/lib/coins.js').then(m => m.getCoins())`), 160)   // 홈에 처음 들어와 첫 방문 기념 +10 (2026-11-26 회의)
     assert.ok(await evaluate('document.querySelector("[data-park-background]").style.backgroundImage.includes("bg-park-summer.jpg")'))
 
     for (const width of [320,375,390,430]) {

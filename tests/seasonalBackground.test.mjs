@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { items, getOwnedItems, purchaseItem } from '../src/lib/items.js'
-import { earnMissionCoins, getCoins, getCoinHistory } from '../src/lib/coins.js'
+import { earnCoins, getCoins, getCoinHistory } from '../src/lib/coins.js'
 import { chooseBackground, emptyCustomization, getCustomization, normalizeCustomization, saveCustomization, placeLandmark, equipItem } from '../src/lib/customization.js'
 
 function makeStorage() {
@@ -67,7 +67,7 @@ test('실제 구매 함수로 계절 배경 구매, 중복 구매 및 잔액 부
         await assert.rejects(purchaseItem('background-summer'), /판매 중인 아이템/)
         await assert.rejects(purchaseItem('background-winter'), /코인이 부족해요/)
         assert.equal(getCoins(), 0)
-        earnMissionCoins({ missionId: 'season-test', score: 200, label: 'test' })
+        earnCoins({ amount: 200, label: 'test' })
         await purchaseItem('background-spring')
         assert.equal(getCoins(), 100)
         await assert.rejects(purchaseItem('background-spring'), /이미 보유/)

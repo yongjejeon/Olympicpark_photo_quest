@@ -197,8 +197,8 @@ try {
 
     // 테스트용 코인만 지급하고, 구매는 실제 상점 버튼으로 진행한다.
     await evaluate(`(async () => {
-        const { earnMissionCoins } = await import('/src/lib/coins.js')
-        for (const missionId of ['m001','m002','m003']) earnMissionCoins({ missionId, score: 100, label: '테스트' })
+        const { earnCoins } = await import('/src/lib/coins.js')
+        earnCoins({ amount: 300, label: '테스트' })
     })()`)
     await clickText('모자')
     await click('button[data-item-id="straw-hat"]')
@@ -300,7 +300,7 @@ try {
     await waitText('탐험 시작')
     await waitFor(() => evaluate('Boolean(document.querySelector(\'[data-landmark-slot="slot3"][data-item-id="lake-bridge"]\'))'), '게임 홈 장식 미반영')
     assert.equal(await evaluate('document.querySelectorAll("[data-equipped]").length'), 3)
-    assert.equal(await evaluate(`(async () => (await import('/src/lib/coins.js')).getCoins())()`), 25)
+    assert.equal(await evaluate(`(async () => (await import('/src/lib/coins.js')).getCoins())()`), 35)   // 홈에 처음 들어와 첫 방문 기념 10코인 (2026-11-26 회의)
     console.log('PASS: 게임 홈에 저장한 장식·착용 반영, 꾸미기 추가 코인 차감 없음')
 
     await command('Page.navigate', { url: origin + '/shop/rose-pin' })
@@ -321,8 +321,8 @@ try {
     await waitFor(() => evaluate(`performance.timeOrigin !== ${beforeUnknown} && location.pathname === "/shop" && Boolean(document.querySelector("main ul"))`), '알 수 없는 상품의 목록 복귀 실패')
     console.log('PASS: 직접 연 상세에서 중복 구매 방지·미리보기 후 착장 보존, 없는 상품의 목록 복귀')
 
-    // 남은 25코인에 75코인을 더해 100 → 70 구매를 확인한다.
-    await evaluate(`import('/src/lib/coins.js').then(m => m.earnMissionCoins({missionId:'checkout', score:75, label:'테스트'}))`)
+    // 남은 35코인(첫 방문 기념 10 포함)에 65코인을 더해 100 → 70 구매를 확인한다.
+    await evaluate(`import('/src/lib/coins.js').then(m => m.earnCoins({ amount: 65, label: '테스트' }))`)
     await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] })
     await command('Emulation.setDeviceMetricsOverride', { width: 360, height: 640, deviceScaleFactor: 1, mobile: true })
     const catalog = 'document.querySelector("main ul")'
