@@ -44,6 +44,7 @@ export default function HomePage({ editing = false, touring = false }) {
   return (
     <ParkWorkspace
       editing={editing}
+      touring={touring}
       title={foundIds ? explorerTitle(found) : TITLE_LOADING}
       placeCount={<PlaceCount found={found} total={TOTAL_PLACES} />}
     >

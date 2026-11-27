@@ -13,6 +13,7 @@ import CoinsPage from './pages/CoinsPage.jsx'
 import FieldTestPage from './pages/FieldTestPage.jsx'   // TEST: 판정 시험 사진 모으기 (시험 끝나면 지움)
 import LocationGate from './components/LocationGate.jsx'
 import FirstVisit from './components/gate/FirstVisit.jsx'
+import DiaryGuidePreview from './components/diary/DiaryGuidePreview.jsx'
 import GameTabBar from './components/game/GameTabBar.jsx'
 import RotateNotice from './components/RotateNotice.jsx'
 import PhotoConsentRecheck from './components/PhotoConsentRecheck.jsx'
@@ -24,12 +25,12 @@ function GameScreens({ touring, onReplay }) {
         <Routes>
           {/* 탭 5칸: 상점 · 꾸미기 · 홈 · 사진일기 · 마이페이지 (docs/ui-design.md) */}
           <Route path="/" element={<HomePage touring={touring} />} />
-          <Route path="/shop/:itemId?" element={<ShopPage />} />
+          <Route path="/shop/:itemId?" element={<ShopPage touring={touring} />} />
           <Route path="/decorate" element={<HomePage editing touring={touring} />} />
-          <Route path="/diary" element={<DiaryPage />} />
+          <Route path="/diary" element={touring ? <DiaryGuidePreview /> : <DiaryPage />} />
           <Route path="/diary/entry/:entryId" element={<DiaryEntryPage />} />
           <Route path="/diary/:missionId" element={<DiaryDetailPage />} />
-          <Route path="/me" element={<MyPage touring={touring} onReplay={onReplay} />} />
+          <Route path="/me" element={<MyPage onReplay={onReplay} />} />
           {/* 탭 밖: 홈의 '탐험 시작'으로 들어가는 사진 미션 → 카메라 → 결과 (#23), 시민 기록 */}
           <Route path="/game" element={<MissionPage touring={touring} />} />
           <Route path="/game/shoot" element={<MissionCameraPage />} />

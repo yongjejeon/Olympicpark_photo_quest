@@ -99,7 +99,7 @@ export default function MissionPage({ touring = false }) {
         {/* 누르면 크게 (#56). 장소 이름·설명은 답이라 보여주지 않는다 */}
         <button
           type="button"
-          data-tour-target aria-label="미션 사진 크게 보기"
+          aria-label="미션 사진 크게 보기"
           onClick={() => setZoomed(true)}
           className="relative mt-5 block aspect-[3/2] w-full overflow-hidden rounded-2xl border-2 border-line bg-mint shadow-card transition active:translate-y-[2px]"
         >
@@ -124,7 +124,7 @@ export default function MissionPage({ touring = false }) {
           </PillButton>
         </div>
 
-        <GameButton to="/game/shoot" className="mt-6">촬영하러 가기</GameButton>
+        <GameButton data-tour-action="shoot" to="/game/shoot" className="mt-6">촬영하러 가기</GameButton>
       </GamePanel>
 
       {zoomed && <PhotoViewer photo={{ src: missionPhotoSrc(mission.photo), title: '이번 미션 사진' }} onClose={() => setZoomed(false)} />}

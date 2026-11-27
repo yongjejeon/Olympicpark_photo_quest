@@ -39,12 +39,12 @@ function ShopCard({ item, owned, onSelect, backgroundId }) {
   )
 }
 
-export default function ShopPage() {
+export default function ShopPage({ touring = false }) {
   const { itemId } = useParams()
   const selected = items.find((item) => item.id === itemId)
   const location = useLocation()
   const navigate = useNavigate()
-  const [category, setCategory] = useState(selected?.category ?? 'character')
+  const [category, setCategory] = useState(selected?.category ?? (touring ? 'landmark' : 'character'))
   const [type, setType] = useState(location.state?.shopFilter ?? 'all')
   const [message, setMessage] = useState('')
   const listRef = useRef(null)
@@ -99,7 +99,7 @@ export default function ShopPage() {
             backToList()
           }} />
       ) : (
-        <GamePanel className="flex min-h-0 flex-1 flex-col gap-4 px-3.5 py-5">
+        <GamePanel data-tour-target="panel" aria-label="꾸미기 상점" className="flex min-h-0 flex-1 flex-col gap-4 px-3.5 py-5">
           <h1 className="flex items-center gap-2 font-jua text-[28px]">
             <Icon name="shop" />꾸미기 상점
           </h1>
@@ -117,7 +117,7 @@ export default function ShopPage() {
               ))}
             </div>
           )}
-          <ul key={`${category}-${type}`} ref={listRef} tabIndex={0} data-tour-target aria-label="상점 아이템"
+          <ul key={`${category}-${type}`} ref={listRef} tabIndex={0} aria-label="상점 아이템"
             className={`relative -m-1 grid min-h-0 flex-1 ${backgroundTab ? 'grid-cols-2' : 'grid-cols-3'} content-start gap-2.5 overflow-y-auto overscroll-y-contain p-1 focus-visible:outline-2 focus-visible:outline-forest`}>
             {visibleItems.map((item) => (
               <li key={item.id} className="min-w-0">

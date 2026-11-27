@@ -16,7 +16,7 @@ const positions = {
 export default function GameModal({
   label, descriptionId, onClose, dimBackground = true,
   backdropClassName = dimBackground ? 'bg-[#173e32]/75 backdrop-blur-[2px]' : '',
-  position = 'center', dismissOnBackdrop = true, className = '', children,
+  position = 'center', dismissOnBackdrop = true, className = '', children, visible = true, overlay,
 }) {
   const panelRef = useRef(null)
   const closeRef = useRef(onClose)
@@ -24,6 +24,7 @@ export default function GameModal({
 
   // 열릴 때 한 번만: 팝업에 포커스, Esc로 닫기, 뒤 화면 스크롤 막기. 닫히면 원래 포커스로
   useEffect(() => {
+    if (!visible) return
     const previous = document.activeElement
     const panel = panelRef.current
     panel.focus()
@@ -48,14 +49,15 @@ export default function GameModal({
       document.body.style.overflow = overflow
       previous?.focus?.()
     }
-  }, [])
+  }, [visible])
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex justify-center px-4 ${positions[position]} ${backdropClassName}`}
+      inert={!visible} className={`fixed inset-0 z-50 flex justify-center px-4 ${positions[position]} ${backdropClassName} ${visible ? '' : 'invisible'}`}
       onClick={(e) => { if (dismissOnBackdrop && e.target === e.currentTarget) onClose?.() }}
     >
-      <div ref={panelRef} role="dialog" aria-modal="true" aria-label={label} aria-describedby={descriptionId} tabIndex={-1} className={`max-h-full w-full max-w-[364px] overflow-y-auto outline-none ${position === 'center' ? '' : 'pb-1'}`}>
+      <div ref={panelRef} role={visible ? 'dialog' : undefined} aria-modal={visible || undefined} aria-label={visible ? label : undefined} aria-describedby={descriptionId} tabIndex={-1} className={`max-h-full w-full max-w-[364px] overflow-y-auto outline-none ${position === 'center' ? '' : 'pb-1'}`}>
+        {overlay}
         <GamePanel className={className}>{children}</GamePanel>
       </div>
     </div>

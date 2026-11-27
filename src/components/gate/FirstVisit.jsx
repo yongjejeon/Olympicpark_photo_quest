@@ -67,11 +67,11 @@ export default function FirstVisit({ children }) {
 
   const replaying = step === 'done' && Boolean(returnTo)
   return (
-    <>
-      {children(Boolean(returnTo), () => navigate('/', { replace: true, state: guideState }))}
+    <div className={returnTo ? 'park-tour-layout' : undefined}>
       {returnTo && (
         <ParkTutorial onFinish={replaying ? returnToApp : finishTutorial} onClose={replaying ? returnToApp : undefined} />
       )}
-    </>
+      {children(Boolean(returnTo), () => navigate('/', { replace: true, state: guideState }))}
+    </div>
   )
 }

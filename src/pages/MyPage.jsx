@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import BackChip from '../components/game/BackChip.jsx'
 import CoinChip from '../components/game/CoinChip.jsx'
@@ -40,23 +40,12 @@ function SummaryTile({ label, value, unit }) {
     )
 }
 
-function Calendar({ month, selectedDay, days, today, onMonthChange, onDayChange, touring }) {
+function Calendar({ month, selectedDay, days, today, onMonthChange, onDayChange }) {
     const [year, monthNumber] = month.split('-').map(Number)
-    const titleRef = useRef(null)
-    useLayoutEffect(() => {
-        if (!touring) return
-        const centerCalendar = () => titleRef.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
-        centerCalendar()
-        window.addEventListener('resize', centerCalendar)
-        return () => {
-            window.removeEventListener('resize', centerCalendar)
-            window.scrollTo(0, 0)
-        }
-    }, [touring])
     return (
         <section aria-labelledby="calendar-title" className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-                <h2 ref={titleRef} id="calendar-title" data-tour-target className="rounded-game font-jua text-[22px]">탐험 달력</h2>
+                <h2 id="calendar-title" className="font-jua text-[22px]">탐험 달력</h2>
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-moss">
                     <span aria-hidden="true" className="h-3 w-3 rounded-full border border-forest bg-mint" />
                     탐험한 날
@@ -205,7 +194,7 @@ function NameTag({ found }) {
     )
 }
 
-export default function MyPage({ onReplay, touring }) {
+export default function MyPage({ onReplay }) {
     const coins = useCoins()
     const ownedItems = useOwnedItems()
     const savedLook = useSavedCustomization()
@@ -298,11 +287,12 @@ export default function MyPage({ onReplay, touring }) {
                     )}
                 </section>
 
-                {(touring || !error) && (
-                    <Calendar month={month} selectedDay={selectedDay} days={days} today={today} touring={touring && !loading}
-                        onMonthChange={changeMonth} onDayChange={setSelectedDay} />
+                {!error && (
+                    <>
+                        <Calendar month={month} selectedDay={selectedDay} days={days} today={today} onMonthChange={changeMonth} onDayChange={setSelectedDay} />
+                        <DailyRecords key={selectedDay} day={selectedDay} entries={selectedEntries} loading={loading} />
+                    </>
                 )}
-                {!error && <DailyRecords key={selectedDay} day={selectedDay} entries={selectedEntries} loading={loading} />}
 
                 <section aria-labelledby="progress-title" className="space-y-2.5">
                     <h2 id="progress-title" className="font-jua text-[22px]">탐험 기록</h2>

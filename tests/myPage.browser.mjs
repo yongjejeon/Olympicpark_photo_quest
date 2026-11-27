@@ -105,7 +105,7 @@ try {
     assert.equal(await evaluate('document.querySelectorAll(\'[aria-label="첫 방문 기념 코인"]\').length'), 0)
     const homePhoto = await evaluate('document.querySelector(\'[aria-label="오늘의 사진 미션 보러 가기"] img\').src')
     const historyLength = await evaluate('history.length')
-    await clickGuideButton(evaluate, '다음으로')
+    await clickGuideButton(evaluate, '탐험 시작')
     await waitFor(() => evaluate(`location.pathname === '/game'
         && !!document.querySelector('[aria-label="미션 사진 크게 보기"]')
         && !document.querySelector('[aria-label="호야의 탐험 가이드"]')`), '말풍선보다 실제 미션 화면이 먼저 보여야 함')
@@ -113,13 +113,14 @@ try {
     assert.equal(await evaluate('document.querySelector(\'img[alt="이번 미션의 옛 올림픽공원 사진"]\').src'), homePhoto)
     await command('Emulation.setDeviceMetricsOverride', { width: 320, height: 568, deviceScaleFactor: 1, mobile: true })
     await evaluate('document.fonts.ready.then(() => true)')
-    assert.ok(await evaluate(`(() => {
+    await waitFor(() => evaluate(`(() => {
         const guide = document.querySelector('[role="dialog"]')
         const bubble = guide.getBoundingClientRect()
-        const photo = document.querySelector('[data-tour-target]').getBoundingClientRect()
+        const shoot = document.querySelector('a[href="/game/shoot"]').getBoundingClientRect()
         return guide.scrollHeight <= guide.clientHeight + 1 && document.documentElement.scrollWidth <= innerWidth
-            && (bubble.bottom <= photo.top || bubble.top >= photo.bottom)
-    })()`), '320×568 화면에서 미션 사진과 안내 버튼이 가려지지 않아야 함')
+            && bubble.bottom <= shoot.top && shoot.bottom <= document.querySelector('nav').getBoundingClientRect().top
+            && document.elementFromPoint(shoot.x + shoot.width / 2, shoot.y + shoot.height / 2)?.getAttribute('aria-label') === '촬영하러 가기'
+    })()`), '320×568 화면에서 촬영 버튼을 직접 누를 수 있어야 함')
     const duringTour = await evaluate('performance.timeOrigin')
     await command('Page.reload')
     await waitFor(() => evaluate(`performance.timeOrigin !== ${duringTour} && !!document.querySelector('[aria-label="호야의 탐험 가이드"]')`), '새로고침 후 안내 복원')
@@ -130,6 +131,8 @@ try {
     await finishGuide(evaluate, waitText)
     await waitText('방문 기념 10코인!')
     assert.equal(await balance(), 0)
+    assert.deepEqual(await evaluate("import('/src/lib/records.js').then(m => m.getDiaryMissionIds())"), [])
+    assert.deepEqual(await evaluate("import('/src/lib/items.js').then(m => m.getOwnedItems())"), [])
     assert.equal(await evaluate('history.length'), historyLength)
     const beforeReload = await evaluate('performance.timeOrigin')
     await command('Page.reload')
@@ -153,7 +156,7 @@ try {
     const savedMission = await evaluate('localStorage.getItem("photoquest.currentMissionId")')
     await evaluate(`[...document.querySelectorAll('button')].find(button => button.textContent === '탐험 가이드 다시 보기').click()`)
     await finishGuide(evaluate, waitText)
-    assert.equal(await evaluate('document.querySelectorAll(\'[role="dialog"]\').length'), 0)
+    await waitFor(() => evaluate(`location.pathname === '/me' && !document.querySelector('[role="dialog"]')`), '사진일기 안내를 마친 뒤 마이페이지 복귀')
     assert.equal(await balance(), 10)
     assert.equal(await evaluate('localStorage.getItem("photoquest.currentMissionId")'), savedMission)
     // 이전 버전의 사용자는 튜토리얼 완료 표시 없이 방문 코인 내역만 있다.
