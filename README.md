@@ -8,19 +8,25 @@
 - **앱**: https://olympicpark-photo-quest.vercel.app (휴대폰에서 열어 주세요. 위치·카메라를 씁니다)
 - **기획안**: [`공공데이터 활용 경진대회 기획안 …(가칭).md`](./공공데이터%20활용%20경진대회%20기획안%20올림픽공원%20사진%20속%20장소%20찾기%20서비스%28가칭%29.md)
 
+### 시연 영상 (47초)
+
+https://github.com/user-attachments/assets/467cb7a2-51fa-434e-9fbd-b7a96884e0be
+
+### 화면
+
 <table>
   <tr>
-    <td align="center"><img src="docs/images/readme/04-mission.jpg" width="200" alt="사진 미션: 여기는 어디일까?"><br><b>① 사진 미션</b><br>옛 사진 속 장소는 어디일까?</td>
-    <td align="center"><img src="docs/images/readme/05-camera.jpg" width="200" alt="미션 카메라: 원본을 보며 같은 구도로"><br><b>② 같은 구도로 찍기</b><br>오른쪽 위 원본을 보며 맞추기</td>
-    <td align="center"><img src="docs/images/readme/06-result.jpg" width="200" alt="미션 성공: 90점, 올림픽수영장 발견, 20코인"><br><b>③ 성공!</b><br>원본과 내 사진을 나란히, 코인 받기</td>
-    <td align="center"><img src="docs/images/readme/09-diary-detail.jpg" width="200" alt="사진일기 상세: 원본과 내가 찍은 사진, 시민기록"><br><b>④ 사진일기에 남기기</b><br>찾은 장소마다 원본과 내 사진</td>
+    <td align="center"><img src="docs/images/readme/04-mission.jpg" width="170" alt="사진 미션: 여기는 어디일까?"><br><b>① 사진 미션</b><br>옛 사진 속 장소는 어디일까?</td>
+    <td align="center"><img src="docs/images/readme/05-camera-landscape.jpg" width="520" alt="미션 카메라(가로): 오른쪽 위 원본 사진을 보며 올림픽수영장을 같은 구도로 맞추기"><br><b>② 같은 구도로 찍기</b><br>휴대폰을 가로로 돌려도 OK. 오른쪽 위 원본을 보며 맞추기</td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td align="center"><img src="docs/images/readme/10-shop.jpg" width="200" alt="꾸미기 상점: 호야 옷, 공원 장식, 공원 배경"><br><b>⑤ 코인으로 사기</b><br>호야 옷·공원 장식·계절 배경</td>
-    <td align="center"><img src="docs/images/readme/11-decorate.jpg" width="200" alt="꾸미기: 봄 배경에 평화의문, 나홀로나무, 벤치, 꽃밭을 놓고 밀짚모자와 조끼를 입은 호야"><br><b>⑥ 내 공원 꾸미기</b><br>산 장식을 끌어다 놓고 호야 옷 입히기</td>
+    <td align="center"><img src="docs/images/readme/06-result.jpg" width="170" alt="미션 성공: 90점, 올림픽수영장 발견, 20코인"><br><b>③ 성공!</b><br>원본과 내 사진 나란히, 코인 받기</td>
+    <td align="center"><img src="docs/images/readme/09-diary-detail.jpg" width="170" alt="사진일기 상세: 올림픽수영장 90점, 원본과 내가 찍은 사진, 시민기록"><br><b>④ 사진일기에 남기기</b><br>장소마다 원본과 내 사진</td>
+    <td align="center"><img src="docs/images/readme/10-shop.jpg" width="170" alt="꾸미기 상점: 호야 옷, 공원 장식, 공원 배경"><br><b>⑤ 코인으로 사기</b><br>호야 옷·장식·계절 배경</td>
+    <td align="center"><img src="docs/images/readme/11-decorate.jpg" width="170" alt="꾸미기: 봄 배경에 평화의문, 나홀로나무, 벤치, 꽃밭을 놓고 밀짚모자와 조끼를 입은 호야"><br><b>⑥ 내 공원 꾸미기</b><br>장식 배치, 호야 옷 입히기</td>
   </tr>
 </table>
 
