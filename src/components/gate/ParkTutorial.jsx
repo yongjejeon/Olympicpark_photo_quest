@@ -102,7 +102,7 @@ export default function ParkTutorial({ onFinish, onClose }) {
           </button>
         )}
         <button type="button" onClick={advance}
-          className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-game border-2 border-line px-2.5 font-jua text-base shadow-card active:translate-y-0.5 active:shadow-none min-[380px]:px-4 min-[380px]:text-lg ${stop.action && highlight ? 'bg-mint' : 'bg-cta'}`}>
+          className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-game border-2 border-line bg-cta px-2.5 font-jua text-base shadow-card active:translate-y-0.5 active:shadow-none min-[380px]:px-4 min-[380px]:text-lg">
           {next ? '다음으로' : '가이드 마치기'}<Icon name="arrow" size={16} />
         </button>
       </div>
