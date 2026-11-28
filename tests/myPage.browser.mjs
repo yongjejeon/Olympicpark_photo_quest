@@ -113,6 +113,36 @@ try {
     assert.equal(await evaluate('document.querySelector(\'img[alt="이번 미션의 옛 올림픽공원 사진"]\').src'), homePhoto)
     await command('Emulation.setDeviceMetricsOverride', { width: 320, height: 568, deviceScaleFactor: 1, mobile: true })
     await evaluate('document.fonts.ready.then(() => true)')
+    const missionLayout = () => evaluate(`(() => {
+        const rect = node => {
+            const { x, y, width, height } = node.getBoundingClientRect()
+            return [x, y, width, height].map(Math.round)
+        }
+        return {
+            bubbleHeight: document.querySelector('[role="dialog"] section:not([aria-hidden])').getBoundingClientRect().height,
+            content: [...document.querySelectorAll('main section, main h1, [aria-label="미션 사진 크게 보기"], main button, [data-tour-action], nav')].map(rect),
+        }
+    })()`)
+    const firstLine = await missionLayout()
+    assert.deepEqual(await evaluate(`(() => {
+        const shade = getComputedStyle(document.querySelector('.park-guide-dim'), '::before')
+        return [shade.position, shade.backgroundColor, shade.pointerEvents, shade.width, shade.height]
+    })()`), ['fixed', 'rgba(21, 24, 27, 0.54)', 'none', '320px', '568px'])
+    await clickGuideButton(evaluate, '다음으로')
+    await waitText('2번째 문장, 전체 4문장')
+    await waitFor(() => evaluate(`(() => {
+        const line = document.querySelector('.park-guide-sentence')
+        return getComputedStyle(line.firstElementChild).opacity === '1' && getComputedStyle(line.lastElementChild).opacity === '0'
+    })()`), '현재 문장의 글자가 순서대로 나타나야 함')
+    const secondLine = await missionLayout()
+    assert.ok(secondLine.bubbleHeight > firstLine.bubbleHeight)
+    assert.deepEqual(secondLine.content, firstLine.content, '말풍선이 커져도 미션 사진과 버튼의 위치와 크기 유지')
+    await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+    assert.ok(await evaluate(`[...document.querySelectorAll('.park-guide-sentence > span')].every(letter => {
+        const style = getComputedStyle(letter)
+        return style.animationName === 'none' && style.opacity === '1'
+    })`), '동작 줄이기에서는 전체 문장을 즉시 표시')
+    await command('Emulation.setEmulatedMedia', { features: [] })
     await waitFor(() => evaluate(`(() => {
         const guide = document.querySelector('[role="dialog"]')
         const bubble = guide.getBoundingClientRect()
@@ -125,20 +155,25 @@ try {
             && hint.bottom <= shoot.top && shoot.bottom <= document.querySelector('nav').getBoundingClientRect().top
             && document.elementFromPoint(shoot.x + shoot.width / 2, shoot.y + shoot.height / 2)?.getAttribute('aria-label') === '촬영하러 가기'
     })()`), '320×568에서 말풍선이 미션 제목·사진·힌트를 가리지 않고 촬영 버튼을 누를 수 있어야 함')
-    await command('Emulation.setDeviceMetricsOverride', { width: 320, height: 480, deviceScaleFactor: 1, mobile: true })
+    await command('Emulation.setDeviceMetricsOverride', { width: 320, height: 420, deviceScaleFactor: 1, mobile: true })
     await command('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 160, y: 310, deltaX: 0, deltaY: 300 })
     await waitFor(() => evaluate(`(() => {
         const photo = document.querySelector('[aria-label="미션 사진 크게 보기"]').getBoundingClientRect()
         const shoot = document.querySelector('[data-tour-action]').getBoundingClientRect()
         return photo.height >= 96 && document.querySelector('.park-tour-layout').scrollTop > 0
             && document.elementFromPoint(shoot.x + shoot.width / 2, shoot.y + shoot.height / 2)?.getAttribute('aria-label') === '촬영하러 가기'
-    })()`), '세로 480px에서는 사진 크기를 유지하고 촬영 버튼까지 스크롤')
+    })()`), '세로 420px에서는 사진 크기를 유지하고 촬영 버튼까지 스크롤')
     const duringTour = await evaluate('performance.timeOrigin')
     await command('Page.reload')
     await waitFor(() => evaluate(`performance.timeOrigin !== ${duringTour} && !!document.querySelector('[aria-label="호야의 탐험 가이드"]')`), '새로고침 후 안내 복원')
     assert.equal(await evaluate('location.pathname'), '/game')
+    await waitText('2번째 문장, 전체 4문장')
     assert.equal(await evaluate('localStorage.getItem("photoquest.currentMissionId")'), null)
     await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+    await clickGuideButton(evaluate, '이전')
+    await waitText('1번째 문장, 전체 4문장')
+    await clickGuideButton(evaluate, '이전')
+    await waitText('2번째 문장, 전체 2문장')
     await clickGuideButton(evaluate, '이전')
     await finishGuide(evaluate, waitText)
     await waitText('방문 기념 10코인!')
@@ -165,6 +200,8 @@ try {
     await waitText('탐험 가이드 다시 보기')
     await evaluate(`[...document.querySelectorAll('button')].find(button => button.textContent === '탐험 가이드 다시 보기').click()`)
     await waitText('1 / 5')
+    await clickGuideButton(evaluate, '다음으로')
+    await waitText('2번째 문장, 전체 2문장')
     await clickGuideButton(evaluate, '다음으로')
     await waitText('2 / 5')
     await clickGuideButton(evaluate, '닫기')

@@ -134,10 +134,32 @@ body:has([data-park-tour]) {
 
 .park-tour-layout {
   --guide-ring: 0 0 0 3px white, 0 0 0 7px var(--color-forest);
+  --guide-shade: rgb(21 24 27 / 54%);
 }
 
 .park-guide-backdrop {
   padding-top: max(12px, env(safe-area-inset-top));
+}
+
+/* 가장 긴 문장과 실제 말풍선을 같은 칸에 얹어 아래 화면의 높이를 고정한다. */
+.park-guide-backdrop [aria-describedby="park-guide-description"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.park-guide-backdrop [aria-describedby="park-guide-description"] > section {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+.park-guide-dim::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--guide-shade);
 }
 
 .park-tour-frame {
@@ -148,7 +170,7 @@ body:has([data-park-tour]) {
 }
 
 .park-tour-highlight {
-  box-shadow: var(--guide-ring), 0 0 0 200vmax rgb(21 24 27 / 54%);
+  box-shadow: var(--guide-ring), 0 0 0 200vmax var(--guide-shade);
 }
 
 button.park-tour-frame {
@@ -312,6 +334,13 @@ button.park-tour-frame {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .park-guide-backdrop:not([inert]) .park-guide-sentence > span {
+    animation: guide-letter-in 70ms ease-out backwards;
+  }
+  @keyframes guide-letter-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
   .park-guide-tabs a[aria-current="page"] {
     animation: guide-tab-arrive 450ms ease-out;
   }
