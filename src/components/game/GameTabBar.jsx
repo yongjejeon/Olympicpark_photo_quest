@@ -3,13 +3,13 @@ import { TABS, activeTab, showsTabBar } from '../../lib/tabs.js'
 import Icon from './Icon.jsx'
 
 // 아래 탭 5칸 (Figma '게임 도구 모음', 364 × 66). 지금 탭은 아이콘과 이름을 함께 초록 칸으로 감싼다.
-export default function GameTabBar() {
+export default function GameTabBar({ touring = false }) {
   const { pathname } = useLocation()
   const current = activeTab(pathname)
   if (!showsTabBar(pathname)) return null
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-[13px] pb-[max(14px,env(safe-area-inset-bottom))]">
+    <div className={`pointer-events-none fixed inset-x-0 bottom-0 flex justify-center px-[13px] pb-[max(14px,env(safe-area-inset-bottom))] ${touring && pathname === current?.to ? 'park-guide-tabs' : 'z-40'}`}>
       <nav
         aria-label="주요 메뉴"
         className="pointer-events-auto grid h-[66px] w-full max-w-[364px] grid-cols-5 overflow-hidden rounded-[22px] border-2 border-line bg-cream shadow-game"

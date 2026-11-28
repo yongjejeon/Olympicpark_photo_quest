@@ -43,7 +43,7 @@ function GameScreens({ step, onReplay }) {
           <Route path="/ui" element={<UiGalleryPage />} />
         </Routes>
       </main>
-      <GameTabBar />
+      <GameTabBar touring={touring} />
       {/* 예전 사진 보관 동의(위치는 휴대폰에만)를 새 문구(사진 + 위치)로 한 번 다시 묻는다 */}
       {step === 'done' && <PhotoConsentRecheck />}
     </div>

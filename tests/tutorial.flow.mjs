@@ -18,9 +18,12 @@ export async function finishGuide(evaluate, waitText) {
         const marker = path === '/game' ? '[data-tour-action]' : '[data-tour-target]'
         assert.ok(await evaluate(`document.querySelector('[inert] ${marker}')?.matches(${JSON.stringify(target)})`), path + ' 실제 화면의 안내 대상')
         assert.equal(await evaluate("getComputedStyle(document.querySelector('.park-tour-frame')).boxShadow !== 'none'"), path !== '/game', path + ' 강조 표시')
+        const markedTab = await evaluate(`document.querySelector('.park-guide-tabs a[aria-current="page"]')?.getAttribute('href') ?? null`)
+        assert.equal(markedTab, path === '/game' ? null : path, path + ' 하단 탭 강조')
         const message = await evaluate('document.querySelector("#park-guide-description p").innerText')
         assert.ok(message.trim())
         assert.doesNotMatch(message, /[.!?](?!\n|$)/u, path + ' 안내 문장 사이에 줄바꿈')
+        if (path === '/game') assert.equal(message.split('\n')[0], '탐험 시작을 눌러서 들어온 화면이야.')
         if (path === '/diary') {
             await waitText('예시 기록')
             const photos = await evaluate(`Promise.all([...document.querySelectorAll('[data-tour-target] figure img')].filter(img => img.getClientRects().length).map(async img => {

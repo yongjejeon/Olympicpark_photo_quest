@@ -9,7 +9,7 @@ const stops = [
   { path: '/', name: '홈', action: '탐험 시작',
     message: '안녕, 난 호야야!\n먼저 아래 ‘탐험 시작’ 버튼을 눌러보자.' },
   { path: '/game', name: '미션', action: '촬영하러 가기', highlight: false,
-    message: '아래 화면에 나오는 장소를 찾고 ‘촬영하러 가기’ 버튼을 눌러 같은 구도로 찍어 봐.\n‘힌트 보기’를 눌러서 장소를 찾는 데 도움을 받을 수도 있어.\n성공하면 보상으로 탐험 코인을 받아.' },
+    message: '탐험 시작을 눌러서 들어온 화면이야.\n사진 속 장소를 찾아 ‘촬영하러 가기’를 누르고 같은 구도로 찍어 봐.\n장소를 찾기 어려우면 ‘힌트 보기’를 눌러 봐.\n성공하면 탐험 코인을 받아.' },
   { path: '/shop', name: '상점',
     message: '사진 미션에서 받은 탐험 코인으로 상점에서 아이템을 구매할 수 있어.\n옷이나 공원 장식, 계절 배경을 살 수 있어.' },
   { path: '/decorate', name: '꾸미기',
@@ -26,16 +26,19 @@ function GuideTarget({ action, highlight, onAdvance }) {
     const target = document.querySelector(`[data-park-tour] ${selector}`)
     if (!target) return
     const frame = frameRef.current
+    const tabBar = !highlight ? document.querySelector('[data-park-tour] nav') : null
     function align() {
-      const { top, left, width, height } = target.getBoundingClientRect()
+      const { top, bottom, left, width } = target.getBoundingClientRect()
+      const visibleBottom = tabBar ? Math.min(bottom, tabBar.getBoundingClientRect().top) : bottom
       Object.assign(frame.style, {
-        top: `${top}px`, left: `${left}px`, width: `${width}px`, height: `${height}px`,
+        top: `${top}px`, left: `${left}px`, width: `${width}px`, height: `${Math.max(0, visibleBottom - top)}px`,
         borderRadius: getComputedStyle(target).borderRadius,
       })
     }
     align()
     const observer = new ResizeObserver(align)
     observer.observe(target)
+    observer.observe(frame.parentElement)
     window.addEventListener('resize', align)
     window.addEventListener('scroll', align, true)
     return () => {
@@ -60,15 +63,8 @@ export default function ParkTutorial({ onFinish, onClose }) {
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0)
-    const shoot = document.querySelector('[data-park-tour] [data-tour-action="shoot"]')
-    const showShootButton = () => shoot?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
-    showShootButton()
-    if (shoot) window.addEventListener('resize', showShootButton)
     const timer = window.setTimeout(() => setBubbleLocationKey(location.key), SCENE_PREVIEW_MS)
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('resize', showShootButton)
-    }
+    return () => window.clearTimeout(timer)
   }, [location.key])
 
   function visit(destination) {
@@ -81,9 +77,9 @@ export default function ParkTutorial({ onFinish, onClose }) {
   const highlight = stop.highlight !== false
   return (
     <GameModal label="호야의 탐험 가이드" descriptionId="park-guide-description" position="top"
-      backdropClassName={`park-guide-backdrop ${highlight ? '' : 'bg-[#15181b]/25'}`}
+      backdropClassName="park-guide-backdrop"
       visible={visible} overlay={visible && <GuideTarget key={stop.path} action={stop.action} highlight={highlight} onAdvance={advance} />}
-      dismissOnBackdrop={false} onClose={onClose} className="relative ml-12 bg-white! p-3!">
+      dismissOnBackdrop={false} onClose={onClose} className="relative ml-12 bg-white! p-3! [@media(max-height:38rem)]:p-2!">
       <span aria-hidden="true" className="park-guide-tail absolute -left-[6px] top-4 size-2.5 rotate-45 border-b-2 border-l-2 border-line bg-white" />
       <div id="park-guide-description">
         <div className="flex items-center gap-2">

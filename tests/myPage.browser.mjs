@@ -116,11 +116,23 @@ try {
     await waitFor(() => evaluate(`(() => {
         const guide = document.querySelector('[role="dialog"]')
         const bubble = guide.getBoundingClientRect()
+        const title = document.querySelector('main h1').getBoundingClientRect()
+        const photo = document.querySelector('[aria-label="미션 사진 크게 보기"]').getBoundingClientRect()
+        const hint = [...document.querySelectorAll('main button')].find(button => button.textContent === '힌트 보기').getBoundingClientRect()
         const shoot = document.querySelector('a[href="/game/shoot"]').getBoundingClientRect()
         return guide.scrollHeight <= guide.clientHeight + 1 && document.documentElement.scrollWidth <= innerWidth
-            && bubble.bottom <= shoot.top && shoot.bottom <= document.querySelector('nav').getBoundingClientRect().top
+            && bubble.bottom <= title.top && title.bottom <= photo.top && photo.height > 0 && photo.bottom <= hint.top
+            && hint.bottom <= shoot.top && shoot.bottom <= document.querySelector('nav').getBoundingClientRect().top
             && document.elementFromPoint(shoot.x + shoot.width / 2, shoot.y + shoot.height / 2)?.getAttribute('aria-label') === '촬영하러 가기'
-    })()`), '320×568 화면에서 촬영 버튼을 직접 누를 수 있어야 함')
+    })()`), '320×568에서 말풍선이 미션 제목·사진·힌트를 가리지 않고 촬영 버튼을 누를 수 있어야 함')
+    await command('Emulation.setDeviceMetricsOverride', { width: 320, height: 480, deviceScaleFactor: 1, mobile: true })
+    await command('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 160, y: 310, deltaX: 0, deltaY: 300 })
+    await waitFor(() => evaluate(`(() => {
+        const photo = document.querySelector('[aria-label="미션 사진 크게 보기"]').getBoundingClientRect()
+        const shoot = document.querySelector('[data-tour-action]').getBoundingClientRect()
+        return photo.height >= 96 && document.querySelector('.park-tour-layout').scrollTop > 0
+            && document.elementFromPoint(shoot.x + shoot.width / 2, shoot.y + shoot.height / 2)?.getAttribute('aria-label') === '촬영하러 가기'
+    })()`), '세로 480px에서는 사진 크기를 유지하고 촬영 버튼까지 스크롤')
     const duringTour = await evaluate('performance.timeOrigin')
     await command('Page.reload')
     await waitFor(() => evaluate(`performance.timeOrigin !== ${duringTour} && !!document.querySelector('[aria-label="호야의 탐험 가이드"]')`), '새로고침 후 안내 복원')

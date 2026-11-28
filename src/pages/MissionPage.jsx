@@ -72,18 +72,18 @@ export default function MissionPage({ touring = false }) {
   const hint = missionHint(mission)
 
   return (
-    <ParkScreen className="space-y-[22px]">
-      <div className="flex items-start justify-between gap-2">
+    <ParkScreen className={touring ? 'park-guide-mission' : 'space-y-[22px]'}>
+      <header className="flex items-start justify-between gap-2">
         <BackChip to="/">공원으로</BackChip>
         <CoinChip />
-      </div>
+      </header>
 
-      <GamePanel className="px-[14px] pb-5 pt-5">
+      <GamePanel data-tour-target={touring ? 'panel' : undefined} className="px-[14px] pb-5 pt-5">
         {/* 제목 옆에 사진 찍는 호야 (#56). 제목은 한 줄로 두고, 좁은 화면에서는 제목·호야를 창 폭(cqw)에 맞춰 같이 줄인다
             (제목이 두 줄로 꺾이면 글자와 호야 사이가 비어 보여서) */}
         <div className="@container px-1">
           <div className="flex items-end justify-between gap-2">
-            <div className="min-w-0">
+            <div className="mission-heading min-w-0">
               <GameLabel>사진 미션</GameLabel>
               <h1 className="mt-3 whitespace-nowrap font-jua text-[min(32px,10.5cqw)] leading-tight">여기는 어디일까?</h1>
               <p className="mt-0.5 text-sm text-moss">사진 속 장소를 찾아 같은 구도로 찍어봐요.</p>
