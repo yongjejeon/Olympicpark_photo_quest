@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useLeaveGuard } from '../mission/useLeaveGuard.js'
 import { DEFAULT_PLACEMENT, chooseBackground, equipItem, normalizeCustomization, placeLandmark, saveCustomization } from '../../lib/customization.js'
 import { useOwnedItems, useSavedCustomization } from '../../lib/useCustomization.js'
@@ -115,7 +115,6 @@ export default function ParkWorkspace({ editing, title, placeCount, children }) 
             </header>
             <div inert={editing} aria-hidden={editing} className="relative z-10 mt-4 flex items-center justify-between motion-safe:transition-[opacity,visibility] motion-safe:duration-150 aria-hidden:invisible aria-hidden:opacity-0">
                 <div>{placeCount}</div>
-                <Link to="/field-test" className="rounded-full border-2 border-line bg-white px-3 py-1.5 font-num text-sm font-extrabold tracking-wider shadow-game active:shadow-none">TEST</Link>
             </div>
             <HomeDecorations stageRef={stageRef} items={items} character={state.character} home={home}
                 editing={editing} canMove={canMove} selectedId={preview ? preview.id : selectedId}

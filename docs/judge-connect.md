@@ -131,7 +131,8 @@ server\.venv\Scripts\python.exe server\deploy_cloudrun.py --tag v3
 - **배포는 이미지만 바꾼다.** 서비스에 저장된 설정(허용 주소, `SUPABASE_URL`, Supabase 키 연결)은 그대로 남는다.
 - 이미지는 올렸는데 마지막 배포만 실패했을 때: `--tag v3 --no-build` (다시 빌드하지 않고 배포만)
 - 허용할 앱 주소를 바꿀 때: 스크립트 위쪽의 `ALLOWED_ORIGINS`·`ALLOWED_ORIGIN_REGEX`를 고치고 `--origins`
-- 지금 서비스: 이미지 `judge:v6` (2026-11-26). 이력: v2 시민 기록 API(#13) → v3 시민 기록 페이지 나누기(#54) → v4 TEST 사진 모으기(#79) → v5 TEST 목록 동시에 읽기(#82) → v6 성공 기록 `/records`(#84). Supabase 키는 Google Secret Manager의 `supabase-secret-key` (`docs/issue-13-implementation.md`)
+- 지금 서비스: 이미지 `judge:v7` + 환경변수 `LAYOUT_MIN=0.46` (2026-11-29, 리비전 judge-00013). 이력: v2 시민 기록 API(#13) → v3 시민 기록 페이지 나누기(#54) → v4 TEST 사진 모으기(#79) → v5 TEST 목록 동시에 읽기(#82) → v6 성공 기록 `/records`(#84) → v7 배치만 판정(#86) → 기준 0.46 (환경변수만, 다시 빌드 안 함, `docs/judge-decisions.md` 15장).
+  - 기준만 바꾸기: `gcloud run services update judge --region asia-northeast3 --update-env-vars LAYOUT_MIN=0.46` → `/health`의 `layout_min`으로 확인 Supabase 키는 Google Secret Manager의 `supabase-secret-key` (`docs/issue-13-implementation.md`)
 - 새 비밀 값을 연결할 때 (예: TEST 암호): `gcloud run services update judge --update-secrets ENV이름=비밀이름:latest`. 서비스 계정(`…-compute@developer.gserviceaccount.com`)에 그 비밀의 `secretmanager.secretAccessor` 권한이 있어야 한다. 비밀 값은 대화·코드에 쓰지 말고 터미널에서 직접 넣는다
 - 윈도우 주의: `gcloud.cmd`는 명령 창을 거치며 `^`를 지워 버린다 (허용 주소의 구분자 `^@^`, 정규식의 `^`). 스크립트는 SDK 안의 파이썬으로 `gcloud.py`를 직접 실행해 이 문제를 피한다. 손으로 칠 때는 PowerShell에서 작은따옴표로 감싼다.
 

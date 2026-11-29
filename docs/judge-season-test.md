@@ -125,7 +125,7 @@ server/.venv/Scripts/python.exe server/experiments/season/sweep.py server/experi
 
 | 어디 | 무엇 |
 |---|---|
-| 앱 홈 호야 오른쪽 **TEST** 버튼 → `/field-test` (`src/pages/FieldTestPage.jsx`, `src/lib/fieldTest.js`) | 미션 고르기 → 원본 보기 → 찍기 → **✅ 통과 가능 / ❌ 통과 불가** → 저장. 되돌리기, 이전·다음 미션, 미션별 장수 (목표 20장) |
+| `/field-test` 주소 (홈의 **TEST** 버튼은 2026-11-29에 뺐다) (`src/pages/FieldTestPage.jsx`, `src/lib/fieldTest.js`) | 미션 고르기 → 원본 보기 → 찍기 → **✅ 통과 가능 / ❌ 통과 불가** → 저장. 되돌리기, 이전·다음 미션, 미션별 장수 (목표 20장) |
 | 판정 서버 `/field-test/*` (`server/field_test_photos.py`) | 사진을 긴 변 1280px JPEG로 줄이고 촬영 정보(위치 등)를 지워 Supabase **비공개** 버킷 `field-test`에 저장. 경로 `<미션>/<pass\|fail>/<id>.jpg` |
 | 잠금 | 요청마다 암호(`X-Test-Passcode`)를 확인. 암호는 GCP Secret Manager `field-test-passcode` → Cloud Run 환경변수 `FIELD_TEST_PASSCODE`. 앱은 처음 한 번 입력받아 그 휴대폰에만 기억한다. 저장소에는 암호가 없다 |
 | PC로 받기 | `server/.venv/Scripts/python.exe server/field_download.py` → `server/field/park/<미션>_pass_…jpg / <미션>_fail_…jpg` (git 제외 폴더). 그대로 `server/field_test.py`, `server/experiments/season/sweep.py`가 읽는다 |
@@ -152,3 +152,9 @@ server/.venv/Scripts/python.exe server/experiments/season/sweep.py server/experi
 | 대충 찍은 사진 (땅·하늘·반만) | 1 | ❌ |
 
 통과 가능/불가는 "게임에서 이 사진이 통과되어야 하는가"를 내가 정하는 것이다.
+
+### 6.1 모은 결과 (2026-11-28 촬영, 11-29 분석)
+
+- 실제로 모은 것: **14개 미션, 114장** (정답 각도 86 / 일부러 틀리게 28). ★ 42개를 다 찍지는 못했다.
+- 결과와 기준 변경(0.50 → **0.46**)은 [judge-decisions.md](judge-decisions.md) 15장.
+- 다시 돌리는 법: `server/field_download.py`(암호 필요) → `server/field_test.py` (결과 `server/field/results.csv`)
