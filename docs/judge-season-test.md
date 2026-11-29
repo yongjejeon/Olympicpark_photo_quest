@@ -121,6 +121,9 @@ server/.venv/Scripts/python.exe server/experiments/season/sweep.py server/experi
 
 ## 6. 현장 사진 모으기 (TEST 화면)
 
+> **2026-11-29 모두 지웠다** (다시 모을 일 없음): 앱 `/field-test` 화면, 판정 서버 `/field-test/*`, `server/field_download.py`, 암호. 아래 표는 기록용이다.
+> 모은 114장은 PC `server/field/park/`(git 제외)에 받아 두었고, Supabase 비공개 버킷 `field-test`에도 남아 있다.
+
 원본끼리 짝은 적어서, 공원에서 미션마다 사진을 모아 기준을 다시 맞춘다. **시험이 끝나면 아래 파일을 모두 지운다.**
 
 | 어디 | 무엇 |
@@ -157,4 +160,4 @@ server/.venv/Scripts/python.exe server/experiments/season/sweep.py server/experi
 
 - 실제로 모은 것: **14개 미션, 114장** (정답 각도 86 / 일부러 틀리게 28). ★ 42개를 다 찍지는 못했다.
 - 결과와 기준 변경(0.50 → **0.46**)은 [judge-decisions.md](judge-decisions.md) 15장.
-- 다시 돌리는 법: `server/field_download.py`(암호 필요) → `server/field_test.py` (결과 `server/field/results.csv`)
+- 다시 돌리는 법: PC에 받아 둔 `server/field/park/` 사진으로 `server/field_test.py` (결과 `server/field/results.csv`). 받는 스크립트는 지웠다
