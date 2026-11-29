@@ -3,6 +3,7 @@ import hoyaFace from '../../assets/icons/hoyaFace.svg'
 import hoyaBase from '../../assets/images/shop/hoya-base.svg?no-inline'
 import hoyaHappy from '../../assets/images/hoya-happy.png'
 import hoyaShooting from '../../assets/images/hoya-photo.svg'   // 찰칵: 카메라를 얼굴 앞에 든 호야 (벡터)
+import hoyaSad from '../../assets/icons/hoya-sad.svg'   // 아쉬움: 미션 실패, 오류 (#96)
 
 // 마스코트 호야. 그 포즈의 그림이 있으면 그림, 없으면 점선 자리 표시 (2026-11-25: "호야 그림이 있으면 넣는다").
 // 크기는 Figma 시안에서 호야가 차지하는 크기 (docs/ui-figma.md 7장). 그림은 그 크기 안에 비율대로 맞춘다.
@@ -11,7 +12,7 @@ const POSES = {
   dressing: { width: 120, height: 137, label: '호야' },
   default: { width: 168, height: 195, label: '호야' },   // 기본 포즈: 게임 홈, 꾸미기, 마이페이지
   happy: { width: 88, height: 99, label: '신남' },       // 미션 성공
-  sad: { width: 88, height: 99, label: '아쉬움' },       // 미션 실패, 오류 — 그림 없음
+  sad: { width: 88, height: 99, label: '아쉬움' },       // 미션 실패, 오류
   curious: { width: 88, height: 99, label: '갸웃' },     // 미션 제시, 준비 중 — 그림 없음
   shooting: { width: 58, height: 78, label: '찰칵' },    // 사진 미션, 판정 중
   face: { width: 34, height: 34, label: '' },            // 탐험가 칩, 탭바, 프로필, 말풍선 옆
@@ -23,6 +24,7 @@ const ART = {
   face: hoyaFace,
   happy: hoyaHappy,
   shooting: hoyaShooting,
+  sad: hoyaSad,
 }
 
 /**

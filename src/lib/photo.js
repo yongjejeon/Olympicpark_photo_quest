@@ -1,28 +1,45 @@
 // 사진 처리 (브라우저 전용: canvas 사용)
 
+// 사진이 아닌 그림 형식 (판정할 수 없음)
+const NOT_PHOTO_TYPES = ['image/svg+xml', 'image/gif']
+
+/**
+ * 사진 자체를 쓸 수 없을 때의 오류 (error.kind = 'photo').
+ * 같은 사진으로 다시 판정해도 소용없으므로 판정 오류 창은 '다시 찍기'만 보여준다 (#96).
+ */
+export function photoError(message, cause) {
+  return Object.assign(new Error(message, cause ? { cause } : undefined), { kind: 'photo' })
+}
+
 /**
  * 판정 서버로 보내기 전에 긴 변 1280px JPEG로 줄인다 (#18). 사진일기에도 이 크기로 저장한다.
  * @param {Blob} file  카메라에서 찍은 사진 또는 기본 카메라 앱에서 받은 파일
  * @returns {Promise<Blob>}
  */
 export async function resizePhoto(file) {
-  if (!file?.type?.startsWith('image/')) {
-    throw new Error('사진 파일만 선택할 수 있어요')
+  // 사진이 아닌 그림(SVG 등)은 판정할 수 없다. accept="image/*"는 아이폰에서 카메라를 바로 열기 위해 그대로 둔다 (#96)
+  if (!file?.type?.startsWith('image/') || NOT_PHOTO_TYPES.includes(file.type)) {
+    throw photoError('사진 파일이 아니에요. 카메라로 다시 찍어 주세요')
   }
 
   let source
   let imageUrl
   try {
-    if (typeof createImageBitmap === 'function') {
-      source = await createImageBitmap(file)
-    } else {
-      imageUrl = URL.createObjectURL(file)
-      source = await new Promise((resolve, reject) => {
-        const image = new Image()
-        image.onload = () => resolve(image)
-        image.onerror = () => reject(new Error('사진을 열 수 없어요'))
-        image.src = imageUrl
-      })
+    try {
+      if (typeof createImageBitmap === 'function') {
+        source = await createImageBitmap(file)
+      } else {
+        imageUrl = URL.createObjectURL(file)
+        source = await new Promise((resolve, reject) => {
+          const image = new Image()
+          image.onload = () => resolve(image)
+          image.onerror = () => reject(new Error('image decode failed'))
+          image.src = imageUrl
+        })
+      }
+    } catch (cause) {
+      // 브라우저 오류("The source image could not be decoded." 등)를 그대로 보여주지 않는다 (#96)
+      throw photoError('사진이 깨졌거나 앱이 읽을 수 없는 형식이에요. 카메라로 다시 찍어 주세요', cause)
     }
 
     const scale = Math.min(1, 1280 / Math.max(source.width, source.height))

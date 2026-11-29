@@ -7,9 +7,10 @@ import { judgingMessage } from '../../lib/missionFlow.js'
 /**
  * 판정 중 화면 (#23 E, docs/ui-design.md 4.6): 원형 진행 표시 + 기다린 시간에 맞춘 안내.
  * 오류가 나면 같은 사진으로 다시 판정하거나 다시 찍는다 (다시 찍지 않아도 되게, docs/judge-connect.md 2장 4번).
- * @param {{ error?: string, previewUrl?: string, onRetry: () => void, onRetake: () => void }} props
+ * 사진 자체를 못 읽은 경우(photoProblem)에는 같은 사진으로 다시 판정해도 소용없으므로 '다시 찍기'만 보여준다 (#96).
+ * @param {{ error?: string, photoProblem?: boolean, previewUrl?: string, onRetry: () => void, onRetake: () => void }} props
  */
-export default function JudgingOverlay({ error, previewUrl, onRetry, onRetake }) {
+export default function JudgingOverlay({ error, photoProblem = false, previewUrl, onRetry, onRetake }) {
   const [seconds, setSeconds] = useState(0)
 
   useEffect(() => {
@@ -25,12 +26,19 @@ export default function JudgingOverlay({ error, previewUrl, onRetry, onRetake })
         {error ? (
           <>
             <HoyaPlaceholder pose="sad" className="mx-auto" />
-            <h2 className="mt-4 font-jua text-2xl">판정하지 못했어요</h2>
+            <h2 className="mt-4 font-jua text-2xl">{photoProblem ? '사진을 열 수 없어요' : '판정하지 못했어요'}</h2>
             <p className="mt-2 text-sm leading-6 text-moss">{error}</p>
-            {previewUrl && <img src={previewUrl} alt="방금 찍은 사진" className="mx-auto mt-4 max-h-40 rounded-xl object-contain" />}
+            {/* 못 읽은 사진은 미리보기도 깨져 보이므로 보여주지 않는다 */}
+            {previewUrl && !photoProblem && <img src={previewUrl} alt="방금 찍은 사진" className="mx-auto mt-4 max-h-40 rounded-xl object-contain" />}
             <div className="mt-5 space-y-3">
-              <GameButton onClick={onRetry}>같은 사진으로 다시 판정</GameButton>
-              <GameButton variant="white" onClick={onRetake}>다시 찍기</GameButton>
+              {photoProblem ? (
+                <GameButton onClick={onRetake}>다시 찍기</GameButton>
+              ) : (
+                <>
+                  <GameButton onClick={onRetry}>같은 사진으로 다시 판정</GameButton>
+                  <GameButton variant="white" onClick={onRetake}>다시 찍기</GameButton>
+                </>
+              )}
             </div>
           </>
         ) : (
