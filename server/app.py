@@ -30,7 +30,6 @@ from judge_core import (  # noqa: E402
     LAYOUT_FULL, LAYOUT_MIN, MODEL_NAME, Embedder, decide, layout_similarity_many, load_image,
 )
 from shared_photos import router as shared_photos_router  # noqa: E402
-from field_test_photos import router as field_test_router  # noqa: E402  (현장 시험 사진 모으기, 시험 끝나면 지움)
 from success_records import router as success_records_router  # noqa: E402  (성공 사진·위치 보관, 동의한 사람만)
 
 MAX_UPLOAD = int(float(os.getenv("MAX_UPLOAD_MB", "10")) * 1024 * 1024)
@@ -42,7 +41,6 @@ app = FastAPI(title="올림픽공원 사진 판정 및 시민 기록 서버")
 app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_origin_regex=ORIGIN_REGEX,
                    allow_methods=["GET", "POST"], allow_headers=["*"])
 app.include_router(shared_photos_router)
-app.include_router(field_test_router)
 app.include_router(success_records_router)
 
 

@@ -10,7 +10,6 @@ import MyPage from './pages/MyPage.jsx'
 import ShopPage from './pages/ShopPage.jsx'
 import UiGalleryPage from './pages/UiGalleryPage.jsx'
 import CoinsPage from './pages/CoinsPage.jsx'
-import FieldTestPage from './pages/FieldTestPage.jsx'   // TEST: 판정 시험 사진 모으기 (시험 끝나면 지움)
 import LocationGate from './components/LocationGate.jsx'
 import FirstVisit from './components/gate/FirstVisit.jsx'
 import DiaryGuidePreview from './components/diary/DiaryGuidePreview.jsx'
@@ -38,7 +37,6 @@ function GameScreens({ step, onReplay }) {
           <Route path="/game/result" element={<MissionResultPage />} />
           <Route path="/community/:missionId" element={<DiaryDetailPage />} />
           <Route path="/coins" element={<CoinsPage />} />
-          <Route path="/field-test" element={<FieldTestPage />} />
           {/* 개발용 부품 견본 */}
           <Route path="/ui" element={<UiGalleryPage />} />
         </Routes>

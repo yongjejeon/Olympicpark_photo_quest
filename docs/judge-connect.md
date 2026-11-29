@@ -112,16 +112,16 @@ npm run dev
 | `POST /judge` | 사진 판정 | `app.py`, `judge_core.py` | 없음 |
 | `POST /photos`, `GET /missions/{id}/photos` | 시민 기록 공유·보기 (#13) | `shared_photos.py` | 없음 (공개 버킷 `shared-photos` + 표 `shared_photos`) |
 | `POST /records` | 성공 사진 + 위치 보관, '사진·위치 보관' 동의한 사람만 앱이 보냄 (#84) | `success_records.py` | 없음 (비공개 버킷 `success-records`, 저장만 하고 지우기·읽기 주소는 없음) |
-| `/field-test/*` | 현장 시험 사진 모으기 (TEST 화면, #79). **시험이 끝나면 지운다** | `field_test_photos.py` | 암호 `X-Test-Passcode` (비공개 버킷 `field-test`) |
+| ~~`/field-test/*`~~ | 현장 시험 사진 모으기 (TEST 화면, #79). **2026-11-29 지움** | `field_test_photos.py` | 암호 `X-Test-Passcode` (비공개 버킷 `field-test`) |
 
 비밀 값 (모두 Google Secret Manager → Cloud Run 환경변수, 저장소에는 없음):
 - `supabase-secret-key` → `SUPABASE_SECRET_KEY` (+ 일반 환경변수 `SUPABASE_URL`)
-- `field-test-passcode` → `FIELD_TEST_PASSCODE` (TEST 화면 암호, 시험이 끝나면 지운다)
+- ~~`field-test-passcode` → `FIELD_TEST_PASSCODE`~~ (TEST 화면 암호, 2026-11-29 지움)
 
 버킷은 처음 저장할 때 서버가 비공개로 만든다 (`field-test`, `success-records`).
 
 ### 판정 서버를 다시 배포하는 법
-서버 코드(`app.py`, `judge_core.py`, `shared_photos.py`, `success_records.py`, `field_test_photos.py`)나 기준 데이터(`references.npz`)를 바꿨을 때:
+서버 코드(`app.py`, `judge_core.py`, `shared_photos.py`, `success_records.py`)나 기준 데이터(`references.npz`)를 바꿨을 때:
 ```
 # Docker Desktop 켜고, gcloud 로그인 된 상태에서 (태그는 매번 새로: v3, v4, ...)
 server\.venv\Scripts\python.exe server\deploy_cloudrun.py --tag v3
