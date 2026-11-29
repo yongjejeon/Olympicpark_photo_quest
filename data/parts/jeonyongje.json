@@ -47,7 +47,7 @@
       "photo": "photos/m013.jpg",
       "takenAt": "2012-01-31",
       "season": "winter",
-      "status": "confirmed",
+      "status": "excluded",
       "sourceId": "1143-2"
     },
     {
@@ -695,7 +695,7 @@
       "photo": "photos/m229.jpg",
       "takenAt": "2012-09-03",
       "season": "autumn",
-      "status": "confirmed",
+      "status": "excluded",
       "sourceId": "1419-1"
     },
     {

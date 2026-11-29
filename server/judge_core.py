@@ -8,7 +8,7 @@
   matches:    SIFT 특징점 매칭 수. 오래된 사진에서는 거의 0이라 판정에 쓰지 않고 실험용으로만 남김
 
 판정 (decide) — 2026-11-26부터 **배치(layout)만** 본다 (docs/judge-decisions.md 13장)
-  통과 = 미션 원본과의 layout ≥ LAYOUT_MIN (0.50)
+  통과 = 미션 원본과의 layout ≥ LAYOUT_MIN (0.46, 2026-11-29 현장 사진으로 0.50에서 낮춤)
   장면 유사도(similarity)·닮음 점수(c)·상대 비교는 판정에 쓰지 않는다.
   이유: 원본은 계절(눈·꽃·단풍)과 14년 세월이 다른 사진이라 '겉모습이 비슷한지'는 각도가 맞아도 크게 떨어진다.
         같은 각도·다른 계절 원본 11쌍: 예전 판정 5/11 → 배치만 10/11 통과 (잘못 통과는 89건 중 10 → 19).
@@ -33,8 +33,9 @@ RANSAC_REPROJ = 8.0         # RANSAC 허용 오차(px, MATCH_LONG_SIDE 기준)
 LAYOUT_SIZE = 224           # 화면 배치 비교용 크기 → 16×16칸 (DINOv2 패치 14px)
 LAYOUT_RADIUS = 1           # 같은 위치로 볼 범위 (±칸). 각도가 조금 틀어진 것을 허용
 
-# 판정 기준 (환경변수로 바꿀 수 있음). 근거: docs/judge-decisions.md 13장. 11/28 현장 사진(TEST)으로 다시 맞춘다
-LAYOUT_MIN = float(os.getenv("LAYOUT_MIN", "0.50"))     # 통과 기준 (점수 50점 = 이 값)
+# 판정 기준 (환경변수로 바꿀 수 있음). 근거: docs/judge-decisions.md 13장·15장
+# 11/28 현장 사진(TEST 114장)으로 0.50 → 0.46: 정답 각도 통과 67% → 88%, 엉뚱한 곳 통과 1.5% → 4.6%
+LAYOUT_MIN = float(os.getenv("LAYOUT_MIN", "0.46"))     # 통과 기준 (점수 50점 = 이 값)
 LAYOUT_FULL = float(os.getenv("LAYOUT_FULL", "0.70"))   # 점수 100점이 되는 layout (현장 정답 사진 0.54~0.61 → 60~77점)
 PLACE_SIM = 0.60                                        # 힌트용: 유사도가 이 이상이면 '장소는 맞음'으로 보고 방향 힌트
 # 예전 판정(닮음 c·상대 비교)의 값. 판정에는 안 쓰고, 시험 스크립트가 '가장 닮은 다른 미션'을 고를 때 쓴다
