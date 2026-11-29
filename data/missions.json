@@ -152,7 +152,7 @@
     "photo": "photos/m013.jpg",
     "takenAt": "2012-01-31",
     "season": "winter",
-    "status": "confirmed",
+    "status": "excluded",
     "sourceId": "1143-2"
   },
   {
@@ -2612,7 +2612,7 @@
     "photo": "photos/m218.jpg",
     "takenAt": "2012-09-03",
     "season": "autumn",
-    "status": "confirmed",
+    "status": "excluded",
     "sourceId": "1408-1"
   },
   {
@@ -2744,7 +2744,7 @@
     "photo": "photos/m229.jpg",
     "takenAt": "2012-09-03",
     "season": "autumn",
-    "status": "confirmed",
+    "status": "excluded",
     "sourceId": "1419-1"
   },
   {
@@ -3140,7 +3140,7 @@
     "photo": "photos/m262.jpg",
     "takenAt": "2023-05-23",
     "season": "spring",
-    "status": "confirmed",
+    "status": "excluded",
     "sourceId": "7134-1"
   },
   {
@@ -3152,7 +3152,7 @@
     "photo": "photos/m263.jpg",
     "takenAt": "2023-05-23",
     "season": "spring",
-    "status": "confirmed",
+    "status": "excluded",
     "sourceId": "7134-2"
   },
   {
@@ -3260,7 +3260,7 @@
     "photo": "photos/m272.jpg",
     "takenAt": "2023-09-25",
     "season": "autumn",
-    "status": "confirmed",
+    "status": "excluded",
     "sourceId": "7138-1"
   },
   {
@@ -3284,7 +3284,7 @@
     "photo": "photos/m274.jpg",
     "takenAt": null,
     "season": "autumn",
-    "status": "confirmed",
+    "status": "excluded",
     "sourceId": "7138-3"
   },
   {
@@ -3344,7 +3344,7 @@
     "photo": "photos/m279.jpg",
     "takenAt": "2026-09-17",
     "season": "autumn",
-    "status": "confirmed",
+    "status": "excluded",
     "sourceId": "8052-1"
   },
   {
@@ -3356,7 +3356,7 @@
     "photo": "photos/m280.jpg",
     "takenAt": "2026-09-17",
     "season": "autumn",
-    "status": "confirmed",
+    "status": "excluded",
     "sourceId": "8052-2"
   },
   {

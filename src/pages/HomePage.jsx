@@ -10,7 +10,7 @@ import { missionPhotoSrc } from '../lib/missionPhotos.js'
 import { isPlayableMission } from '../lib/missionSelection.js'
 import { useCurrentMission } from '../lib/useCurrentMission.js'
 
-// 전체 장소 수 = 게임에 쓸 수 있는 확정 미션 수 (지금 179, 2026-11-26 8장 제외, docs/ui-design.md 9장)
+// 전체 장소 수 = 게임에 쓸 수 있는 확정 미션 수 (지금 170, 2026-11-26 8장·11-29 9장 제외, docs/ui-design.md 9장)
 const TOTAL_PLACES = missions.filter(isPlayableMission).length
 
 /** 오늘의 사진 미션 카드. 장소 이름은 성공 전에는 숨긴다 (#36) → 사진만 작게 */
