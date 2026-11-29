@@ -18,7 +18,7 @@ import GameButton from './game/GameButton.jsx'
 import GamePanel from './game/GamePanel.jsx'
 
 // B. 시작 화면 + 사용자 동의 (#35, docs/ui-design.md 4.1·4.2)
-// 처음 열면: 시작 화면 → START → 이용 약관 동의 → 동의하기 → 브라우저 권한 창(위치 → 카메라) → 앱
+// 처음 열면: START → 이용 약관 동의 → 브라우저 권한 창(위치 → 카메라) → 탐험 가이드 → 첫 방문 코인 → 앱
 // 동작은 #29 그대로: 처음 한 번만 묻기, 허용 기록 저장, 위치를 거부하면 막기 (판단은 src/lib/location.js).
 // 카메라는 동의 화면에서 필수로 체크하지만, 브라우저 권한 창에서 거부해도 막지 않는다 → 사진 미션에서 휴대폰 기본 카메라 앱으로 대신 찍는다.
 

@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'vite'
+import { finishGuide } from './tutorial.flow.mjs'
 
 const chromePaths = {
     darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -140,6 +141,9 @@ try {
     const purchasableSeasons = ['spring', 'autumn', 'winter']
     for (const season of seasons) assert.ok(existsSync('src/assets/images/bg-park-' + season + '.jpg'), season + ' 배경 에셋 누락')
     await command('Page.navigate', { url: origin + '/decorate' })
+    await finishGuide(evaluate, waitText)
+    await waitText('방문 기념 10코인!')
+    await clickText('받기')
     await waitText('공원 배경')
     await tap('header summary')
     assert.deepEqual(await evaluate('[...document.querySelectorAll("[data-background-option]")].map(e => e.dataset.backgroundOption)'), ['default'])
@@ -193,13 +197,13 @@ try {
     await clickText('100코인으로 구매')
     await waitText('구매할까요?')
     await clickText('취소')
-    assert.equal(await evaluate(`import('/src/lib/coins.js').then(m => m.getCoins())`),450)
+    assert.equal(await evaluate(`import('/src/lib/coins.js').then(m => m.getCoins())`),460)
     await clickText('100코인으로 구매')
     await clickText('구매하기')
     await waitFor(() => evaluate('location.pathname === "/shop" && document.querySelector(\'button[data-item-id="background-spring"]\')?.disabled'), '봄 배경 구매 실패')
     await buyItem('background-winter',100)
     await buyItem('background-autumn',100)
-    assert.equal(await evaluate(`import('/src/lib/coins.js').then(m => m.getCoins())`),150)
+    assert.equal(await evaluate(`import('/src/lib/coins.js').then(m => m.getCoins())`),160)
     console.log('PASS: 코인 부족, 구매 취소, 실제 구매 및 보유 표시')
 
     await click('nav a[href="/decorate"]')
@@ -212,8 +216,6 @@ try {
     await waitText('저장하시겠습니까?')
     await clickText('아니오')
     await waitFor(() => evaluate('location.pathname === "/" && !document.querySelector("header summary")'), '편집 종료 실패')
-    await waitText('방문 기념 10코인!')
-    await clickText('받기')
     assert.equal(await evaluate('document.querySelector("[data-park-background]").dataset.parkBackground'), 'default')
 
     await click('nav a[href="/decorate"]')
@@ -243,7 +245,7 @@ try {
     assert.equal(saved.backgroundId, null)
     assert.deepEqual(saved.home.bench, { x: 35, y: 71, scale: 1.4 })
     assert.equal(saved.character.hat, 'straw-hat')
-    assert.equal(await evaluate(`import('/src/lib/coins.js').then(m => m.getCoins())`), 160)   // 홈에 처음 들어와 첫 방문 기념 +10 (2026-11-26 회의)
+    assert.equal(await evaluate(`import('/src/lib/coins.js').then(m => m.getCoins())`), 160)
     assert.ok(await evaluate('document.querySelector("[data-park-background]").style.backgroundImage.includes("bg-park-summer.jpg")'))
 
     await click('nav a[href="/decorate"]')

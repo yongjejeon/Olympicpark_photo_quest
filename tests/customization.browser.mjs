@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'vite'
+import { finishGuide } from './tutorial.flow.mjs'
 
 const chromePaths = {
     darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -191,8 +192,11 @@ try {
     await command('Emulation.setGeolocationOverride', { latitude: 37.52, longitude: 127.12, accuracy: 10 })
     await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
     await command('Page.navigate', { url: origin + '/decorate' })
+    await finishGuide(evaluate, waitText)
+    await waitText('방문 기념 10코인!')
+    await clickText('받기')
     await waitText('아직 보유한 아이템이 없어요')
-    assert.equal(await evaluate("import('/src/lib/coins.js').then(m => m.getCoins())"), 0, '꾸미기에 직접 들어오면 홈 방문 보상이 지급됨')
+    assert.equal(await evaluate("import('/src/lib/coins.js').then(m => m.getCoins())"), 10)
     assert.equal(await evaluate('document.querySelector(\'main a[href="/shop"]\')'), null)
     assert.ok(!(await evaluate('document.body.innerText.includes("곧 열려요!")')))
     assert.ok(await evaluate('Boolean(document.querySelector(\'nav a[href="/shop"]\'))'))
@@ -227,7 +231,7 @@ try {
     await click('button[data-item-id="straw-hat"]')
     await waitText('입어보는 중')
     assert.ok(await evaluate('Boolean(document.querySelector(\'nav a[href="/shop"][aria-current="page"]\'))'))
-    await waitText('30코인이 더 필요해요.')
+    await waitText('20코인이 더 필요해요.')
     await click('main a[href="/game"]')
     await waitFor(() => evaluate('location.pathname === "/game"'), '코인 모으기 이동 실패')
     await click('nav a[href="/shop"]')
@@ -240,7 +244,7 @@ try {
     })()`)
     await clickText('모자')
     await click('button[data-item-id="straw-hat"]')
-    await waitText('구매하면 270코인이 남아요.')
+    await waitText('구매하면 280코인이 남아요.')
     const previousLoad = await evaluate('performance.timeOrigin')
     await command('Page.reload')
     await waitFor(() => evaluate(`performance.timeOrigin !== ${previousLoad}`), '상품 상세 새로고침 실패')
@@ -268,7 +272,7 @@ try {
     assert.deepEqual(await shopIds(), landmarkOrder)
     await buyItem('lake-bridge', 60)
     await buyItem('bench', 20)
-    assert.ok(await evaluate('Boolean(document.querySelector(\'a[aria-label="탐험 코인 25개, 내역 보기"]\'))'))
+    assert.ok(await evaluate('Boolean(document.querySelector(\'a[aria-label="탐험 코인 35개, 내역 보기"]\'))'))
     const shopLoad = await evaluate('performance.timeOrigin')
     await command('Page.reload')
     await waitFor(() => evaluate(`performance.timeOrigin !== ${shopLoad}`), '상품 목록 새로고침 실패')
@@ -280,12 +284,9 @@ try {
     console.log('PASS: 착용·장식 상품 16종의 가격순 정렬, 상세, 코인 부족, 구매·목록 복귀 및 새로고침')
     await click('nav a[href="/"]')
     await waitText('탐험 시작')
-    await waitText('방문 기념 10코인!')
-    await clickText('받기')
     await waitFor(() => evaluate(`document.querySelector('header a[href="/me"]')?.getAttribute('aria-label') === '입문 탐험가 호야, 내 정보 보기'`), '홈에 찾은 장소 수에 맞는 칭호가 표시되지 않음')
     const stage = '[role="group"][aria-label="내 공원"]'
     const before = await point(stage)
-    // 첫 방문 코인을 받은 직후라 코인 칩이 튀는 중(scale-110)일 수 있다 → 멈춘 뒤 잰다
     await waitFor(() => evaluate(`!document.querySelector('header a[href="/coins"]').className.includes('scale-110')`), '코인 칩 애니메이션이 끝나지 않음')
     await sleep(300)
     const coinCorner = await point('header a[href="/coins"]', 1, 0)
@@ -546,7 +547,7 @@ try {
     assert.notEqual(await evaluate(`document.querySelector('${bridge}').style.left`), unsavedX)
     assert.deepEqual(await evaluate('JSON.parse(localStorage.getItem("photoquest.customization"))'), saved)
     assert.equal(await evaluate('document.querySelectorAll("[data-equipped]").length'), 3)
-    assert.equal(await evaluate(`(async () => (await import('/src/lib/coins.js')).getCoins())()`), 35)   // 홈에 처음 들어와 첫 방문 기념 10코인 (2026-11-26 회의)
+    assert.equal(await evaluate(`(async () => (await import('/src/lib/coins.js')).getCoins())()`), 35)
     console.log('PASS: 게임 홈에 저장한 장식·착용 반영, 꾸미기 추가 코인 차감 없음')
 
     await command('Page.navigate', { url: origin + '/shop/rose-pin' })

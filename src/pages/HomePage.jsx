@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import missions from '../../data/missions.json'
 import GameButton from '../components/game/GameButton.jsx'
@@ -6,11 +5,10 @@ import Icon from '../components/game/Icon.jsx'
 import ParkWorkspace from '../components/game/ParkWorkspace.jsx'
 import PlaceCount from '../components/game/PlaceCount.jsx'
 import { TITLE_LOADING, explorerTitle } from '../lib/explorerTitle.js'
-import { loadCurrentMission, saveCurrentMission } from '../lib/missionFlow.js'
 import { lockPortrait } from '../lib/orientation.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
-import { isPlayableMission, pickNextMission } from '../lib/missionSelection.js'
-import { useFoundMissionIds, useSkipFoundMission } from '../lib/useFoundMissions.js'
+import { isPlayableMission } from '../lib/missionSelection.js'
+import { useCurrentMission } from '../lib/useCurrentMission.js'
 
 // 전체 장소 수 = 게임에 쓸 수 있는 확정 미션 수 (지금 170, 2026-11-26 8장·11-29 9장 제외, docs/ui-design.md 9장)
 const TOTAL_PLACES = missions.filter(isPlayableMission).length
@@ -39,19 +37,14 @@ function TodayMissionCard({ mission }) {
 }
 
 // C. 게임 홈 (#36, docs/ui-design.md 4.3, Figma '게임 홈')
-export default function HomePage({ editing = false }) {
-  // 사진 미션(/game)과 같은 미션. 저장된 게 없으면 여기서 골라 저장 → 사진 미션에서도 같은 사진이 나온다
-  const [mission, setMission] = useState(() => loadCurrentMission(missions) ?? pickNextMission(missions))
-  // 찾은 미션(사진일기): 내 장소 수 + 이미 찾은 미션은 오늘의 미션으로 내지 않는다 (사진 단위)
-  const foundIds = useFoundMissionIds()
+export default function HomePage({ editing = false, touring = false }) {
+  const { mission, found: foundIds } = useCurrentMission(missions, touring)
   const found = foundIds?.size ?? 0   // 마이페이지와 같은 값 (getSuccessCount)
-
-  useEffect(() => { saveCurrentMission(mission) }, [mission])
-  useSkipFoundMission(missions, mission, foundIds, setMission)
 
   return (
     <ParkWorkspace
       editing={editing}
+      touring={touring}
       title={foundIds ? explorerTitle(found) : TITLE_LOADING}
       placeCount={<PlaceCount found={found} total={TOTAL_PLACES} />}
     >
@@ -59,7 +52,7 @@ export default function HomePage({ editing = false }) {
       {/* START 버튼처럼: 올라오기 + 숨쉬기 + 빛줄기 ('동작 줄이기' 설정이면 멈춤).
           누르면 안드로이드는 전체 화면 + 세로 고정 (#58: 다시 들어온 사람은 START를 거치지 않아서 여기서도) */}
       <div className="motion-safe:animate-rise-in" style={{ animationDelay: '200ms' }}>
-        <GameButton to="/game" onClick={() => { lockPortrait() }} className="relative overflow-hidden motion-safe:animate-breathe">
+        <GameButton data-tour-target to="/game" onClick={() => { lockPortrait() }} className="relative overflow-hidden motion-safe:animate-breathe">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 left-0 w-1/4 -skew-x-12 bg-white/40 motion-safe:animate-shine motion-reduce:hidden"

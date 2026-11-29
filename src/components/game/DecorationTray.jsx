@@ -1,7 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { CHARACTER_TYPES } from '../../lib/customization.js'
+import { items as catalog } from '../../lib/items.js'
 import CategoryTabs from './CategoryTabs.jsx'
 import { ItemArtwork } from './CustomizationPreview.jsx'
+
+const exampleLandmarks = catalog.filter((item) => item.category === 'landmark').sort((a, b) => a.price - b.price).slice(0, 3)
 import Icon from './Icon.jsx'
 
 const types = { all: '전체', hat: '모자', clothes: '옷', accessory: '소품' }
@@ -78,12 +81,14 @@ function DecorationTabs({ tab, onTab, type, onType, onUnequip }) {
     )
 }
 
-export default function DecorationTray({ tab, onTab, items, state, selectedId, onSelect, onEquip, onDragStart }) {
+export default function DecorationTray({ tab, onTab, items, touring, state, selectedId, onSelect, onEquip, onDragStart }) {
     const [type, setType] = useState('all')
     const selectedButton = useRef(null)
     const park = tab === 'park'
-    const list = park ? items.filter((item) => item.category === 'landmark')
+    const owned = park ? items.filter((item) => item.category === 'landmark')
         : (type === 'all' ? CHARACTER_TYPES : [type]).flatMap((kind) => items.filter((item) => item.type === kind))
+    const showExamples = touring && park && !owned.length
+    const list = showExamples ? exampleLandmarks : owned
     useEffect(() => {
         selectedButton.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     }, [selectedId])
@@ -93,8 +98,9 @@ export default function DecorationTray({ tab, onTab, items, state, selectedId, o
             <DecorationTabs tab={tab} onTab={onTab} type={type} onType={setType}
                 onUnequip={state.character[type] ? () => onEquip(type, null) : undefined} />
             {list.length ? (
-                <div key={park ? 'park' : type} role="group" aria-label="보유 아이템" aria-description={park ? '장식을 공원으로 끌어 놓으세요.' : '착용 중인 카드를 다시 누르면 벗을 수 있어요.'}
-                    className="flex min-h-0 flex-1 items-stretch gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div key={park ? 'park' : type} role="group" data-tour-target="items" aria-label={showExamples ? '예시 아이템' : '보유 아이템'} aria-description={park ? '장식을 공원으로 끌어 놓으세요.' : '착용 중인 카드를 다시 누르면 벗을 수 있어요.'}
+                    className="flex min-h-0 flex-1 items-stretch gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-[12px] p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {showExamples && <span className="self-center rounded-full bg-mint px-2 py-1 text-xs font-bold text-forest">예시</span>}
                     {list.map((item) => {
                         const active = park ? Boolean(state.home[item.id]) : state.character[item.type] === item.id
                         const chosen = park ? selectedId === item.id : active
@@ -111,7 +117,7 @@ export default function DecorationTray({ tab, onTab, items, state, selectedId, o
                     })}
                 </div>
             ) : (
-                <p className="flex flex-1 items-center justify-center text-center text-sm font-bold text-moss">
+                <p data-tour-target="items" className="flex flex-1 items-center justify-center text-center text-sm font-bold text-moss">
                     {park || type === 'all' ? '아직 보유한 아이템이 없어요' : `${types[type]} 아이템이 아직 없어요`}
                 </p>
             )}

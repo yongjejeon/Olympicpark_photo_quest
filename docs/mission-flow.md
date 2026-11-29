@@ -25,7 +25,7 @@
 | `src/lib/missionFlow.js` | 지금 미션 기억하기, 힌트 문구, 촬영 시각, 결과 넘기기, 판정 대기 문구, 을/를 |
 | `src/lib/judgeShot.js` | 사진 한 장 판정: **위치 받기 → 사진 줄이기 → 판정 → 성공이면 사진일기 저장 → (사진·위치 보관 동의했으면) 서버에 성공 기록 보내기** |
 | `src/lib/missionSelection.js` | 다음 미션 고르기 (`pickNextMission`: 찾은 미션·지금 미션 빼기, 전 구역 피하기, 구역 먼저 고르게) |
-| `src/lib/useFoundMissions.js` | 찾은 미션 id 불러오기, 저장된 미션을 이미 찾았으면 바꾸기 (홈·사진 미션) |
+| `src/lib/useCurrentMission.js` | 홈과 사진 미션에서 같은 사진을 보여 주고 이미 찾은 미션을 교체한다. 튜토리얼에서는 현재 미션을 바꾸지 않는다. |
 | `src/lib/photoConsent.js`, `src/components/PhotoConsentRecheck.jsx` | 사진·위치 보관 동의 (버전 2), 예전 문구 동의는 한 번 다시 묻기 |
 | `src/lib/useMissionCamera.js` | 앱 안 카메라 켜기·끄기, 안 되면 기본 카메라 앱으로 |
 | `src/lib/photo.js` | 사진을 1280px JPEG로 줄이기, 카메라 화면 찍기 |

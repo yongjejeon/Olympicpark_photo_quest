@@ -122,3 +122,256 @@
     scrollbar-gutter: stable;
   }
 }
+
+[data-park-tour] [data-park-greeting] {
+  visibility: hidden;
+}
+
+/* 말풍선을 기다리는 동안에도 뒤 화면은 같은 위치에 둔다. */
+body:has([data-park-tour]) {
+  overflow: hidden;
+}
+
+.park-tour-layout {
+  --guide-ring: 0 0 0 3px white, 0 0 0 7px var(--color-forest);
+  --guide-shade: rgb(21 24 27 / 54%);
+}
+
+.park-guide-backdrop {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+
+/* 가장 긴 문장과 실제 말풍선을 같은 칸에 얹어 아래 화면의 높이를 고정한다. */
+.park-guide-backdrop [aria-describedby="park-guide-description"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.park-guide-backdrop [aria-describedby="park-guide-description"] > section {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+.park-guide-dim::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--guide-shade);
+}
+
+.park-tour-frame {
+  position: fixed;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.park-tour-highlight {
+  box-shadow: var(--guide-ring), 0 0 0 200vmax var(--guide-shade);
+}
+
+button.park-tour-frame {
+  cursor: pointer;
+}
+
+/* 이동한 탭은 실제 메뉴에서 밝게 띄운다. 미션은 홈 안에서 열리므로 홈 탭을 다시 강조하지 않는다. */
+.park-guide-tabs {
+  z-index: 51;
+}
+
+.park-guide-tabs nav {
+  overflow: visible;
+  background: var(--color-tab);
+}
+
+.park-guide-tabs a[aria-current="page"] {
+  position: relative;
+  z-index: 1;
+  translate: 0 -3px;
+  border-radius: 20px;
+  box-shadow: var(--guide-ring);
+}
+
+.park-guide-tabs a[aria-current="page"]::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  translate: -50% 0;
+  border-inline: 7px solid transparent;
+  border-top: 9px solid white;
+  filter: drop-shadow(0 2px 1px var(--color-forest));
+}
+
+/* 미션·상점·수첩에서는 말풍선 높이만큼 자리를 잡고 실제 화면을 그 아래에 둔다. */
+.park-tour-layout:has([data-tour-target="panel"]) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.park-tour-layout:has([data-tour-target="panel"]) .park-guide-backdrop {
+  position: relative;
+  flex: none;
+}
+
+.park-tour-layout:has([data-tour-target="panel"]) [data-park-tour] {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+[data-park-tour] main:has([data-tour-target="panel"]),
+[data-park-tour] main > div:has(> [data-tour-target="panel"]) {
+  height: 100%;
+  min-height: 0;
+  padding-top: 0;
+}
+
+[data-park-tour] main > div:has(> [data-tour-target="panel"]) > header {
+  display: none;
+}
+
+/* 낮은 화면에서는 사진을 더 줄이지 않고 말풍선과 카드를 함께 스크롤한다. */
+.park-tour-layout:has(.park-guide-mission) {
+  overflow-y: auto;
+}
+
+.park-tour-layout:has(.park-guide-mission) [data-park-tour] {
+  min-height: min-content;
+}
+
+.park-guide-mission {
+  display: flex;
+  flex-direction: column;
+}
+
+.park-guide-mission > section {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: auto minmax(6rem, 1fr) auto auto;
+  gap: clamp(6px, 1.5dvh, 16px);
+  container-type: inline-size;
+  padding-block: clamp(8px, 2dvh, 20px);
+}
+
+.park-guide-mission > section > * {
+  margin-block: 0;
+}
+
+.park-guide-mission [aria-label="미션 사진 크게 보기"] {
+  contain: size;
+  place-self: center;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  max-height: calc(100cqw * 2 / 3);
+}
+
+@media (max-height: 48rem) {
+  .park-guide-mission .mission-heading h1 {
+    margin-top: 0;
+    font-size: 1.25rem;
+  }
+  .park-guide-mission .mission-heading h1 + p {
+    display: none;
+  }
+  .park-guide-mission .mission-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .park-guide-mission .mission-heading + img {
+    max-width: 36px;
+    max-height: 34px;
+  }
+  .park-guide-mission [data-tour-action="shoot"] {
+    height: 44px;
+  }
+}
+
+@media (max-height: 43rem) {
+  [data-park-tour] main > div:has(> [data-tour-target="panel"]) {
+    --park-bottom: max(90px, calc(env(safe-area-inset-bottom) + 76px));
+  }
+  [data-park-tour] [data-tour-target="panel"] {
+    padding-block: 10px;
+  }
+  [data-park-tour] [aria-label="꾸미기 상점"] {
+    gap: 6px;
+  }
+  [data-park-tour] [aria-label="상점 분류"] button {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-height: 38rem) {
+  .park-tour-layout:has(.park-guide-mission) .park-guide-backdrop {
+    padding-block: max(6px, env(safe-area-inset-top)) 4px;
+  }
+  .park-guide-mission > section {
+    row-gap: 6px;
+  }
+  .park-guide-backdrop [aria-describedby="park-guide-description"] > section {
+    margin-left: 0;
+  }
+  .park-guide-avatar {
+    position: static;
+    width: 26px;
+    height: 26px;
+  }
+  .park-guide-tail {
+    display: none;
+  }
+  [data-park-tour] [aria-label="꾸미기 상점"] > p:not(.sr-only) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .park-guide-backdrop:not([inert]) .park-guide-sentence > span {
+    animation: guide-letter-in 70ms ease-out backwards;
+  }
+  @keyframes guide-letter-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .park-guide-tabs a[aria-current="page"] {
+    animation: guide-tab-arrive 450ms ease-out;
+  }
+  @keyframes guide-tab-arrive {
+    50% { transform: translateY(-4px); }
+  }
+  .park-guide-backdrop:not([inert]) {
+    animation: guide-fade-in 200ms ease-out;
+  }
+  .park-guide-backdrop [role="dialog"] > section {
+    animation: guide-settle 200ms ease-out;
+  }
+  @keyframes guide-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes guide-settle {
+    from { translate: 0 6px; }
+    to { translate: 0 0; }
+  }
+}
+
+.game-modal-bottom {
+  align-items: flex-end;
+  padding-block: 12px calc(max(14px, env(safe-area-inset-bottom)) + 78px);
+}
+
+/* 화면이 낮으면 하단 팝업을 상단에 표시한다. */
+@media (max-height: 50rem) {
+  .game-modal-bottom {
+    align-items: flex-start;
+    padding-block: max(10px, env(safe-area-inset-top)) 12px;
+  }
+}

@@ -39,12 +39,12 @@ function ShopCard({ item, owned, onSelect, backgroundId }) {
   )
 }
 
-export default function ShopPage() {
+export default function ShopPage({ touring = false }) {
   const { itemId } = useParams()
   const selected = items.find((item) => item.id === itemId)
   const location = useLocation()
   const navigate = useNavigate()
-  const [category, setCategory] = useState(selected?.category ?? 'character')
+  const [category, setCategory] = useState(selected?.category ?? (touring ? 'landmark' : 'character'))
   const [type, setType] = useState(location.state?.shopFilter ?? 'all')
   const [message, setMessage] = useState('')
   const listRef = useRef(null)
@@ -99,7 +99,7 @@ export default function ShopPage() {
             backToList()
           }} />
       ) : (
-        <GamePanel className="flex min-h-0 flex-1 flex-col gap-4 px-3.5 py-5">
+        <GamePanel data-tour-target="panel" aria-label="꾸미기 상점" className="flex min-h-0 flex-1 flex-col gap-4 px-3.5 py-5">
           <h1 className="flex items-center gap-2 font-jua text-[28px]">
             <Icon name="shop" />꾸미기 상점
           </h1>

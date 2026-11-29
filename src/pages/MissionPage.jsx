@@ -15,14 +15,14 @@ import GameModal from '../components/game/GameModal.jsx'
 import { wakeJudge } from '../lib/api.js'
 import { SKIP_COST, spendSkipCoins } from '../lib/coins.js'
 import { useCoins } from '../lib/useCoins.js'
-import { loadCurrentMission, missionHint, saveCurrentMission } from '../lib/missionFlow.js'
+import { missionHint } from '../lib/missionFlow.js'
 import { missionPhotoSrc } from '../lib/missionPhotos.js'
 import { pickNextMission } from '../lib/missionSelection.js'
-import { useFoundMissionIds, useSkipFoundMission } from '../lib/useFoundMissions.js'
+import { useCurrentMission } from '../lib/useCurrentMission.js'
 
 // D. 사진 미션 / 장소 찾기 (#23, docs/ui-design.md 4.4, Figma '사진 미션 / 장소 찾기')
-export default function MissionPage() {
-  const [mission, setMission] = useState(() => loadCurrentMission(missions) ?? pickNextMission(missions))
+export default function MissionPage({ touring = false }) {
+  const { mission, setMission, found } = useCurrentMission(missions, touring)
   const [hintOpen, setHintOpen] = useState(false)
   const [zoomed, setZoomed] = useState(false)   // 미션 사진 크게 보기 (#56)
   // '다른 사진' 확인 팝업 (2026-11-26 회의: 실수로 누르는 것을 막고, 1코인을 쓴다)
@@ -31,11 +31,7 @@ export default function MissionPage() {
   const coins = useCoins()
 
   // 판정 서버가 잠들어 있으면 장소를 찾는 동안 미리 깨워 둔다
-  useEffect(() => { wakeJudge() }, [])
-  useEffect(() => { saveCurrentMission(mission) }, [mission])
-  // 이미 찾은 미션(사진일기)은 다시 내지 않는다 (사진 단위)
-  const found = useFoundMissionIds()
-  useSkipFoundMission(missions, mission, found, setMission)
+  useEffect(() => { if (!touring) wakeJudge() }, [touring])
 
   const hasNext = Boolean(pickNextMission(missions, mission, Math.random, found ?? new Set()))
 
@@ -76,18 +72,18 @@ export default function MissionPage() {
   const hint = missionHint(mission)
 
   return (
-    <ParkScreen className="space-y-[22px]">
-      <div className="flex items-start justify-between gap-2">
+    <ParkScreen className={touring ? 'park-guide-mission' : 'space-y-[22px]'}>
+      <header className="flex items-start justify-between gap-2">
         <BackChip to="/">공원으로</BackChip>
         <CoinChip />
-      </div>
+      </header>
 
-      <GamePanel className="px-[14px] pb-5 pt-5">
+      <GamePanel data-tour-target={touring ? 'panel' : undefined} className="px-[14px] pb-5 pt-5">
         {/* 제목 옆에 사진 찍는 호야 (#56). 제목은 한 줄로 두고, 좁은 화면에서는 제목·호야를 창 폭(cqw)에 맞춰 같이 줄인다
             (제목이 두 줄로 꺾이면 글자와 호야 사이가 비어 보여서) */}
         <div className="@container px-1">
           <div className="flex items-end justify-between gap-2">
-            <div className="min-w-0">
+            <div className="mission-heading min-w-0">
               <GameLabel>사진 미션</GameLabel>
               <h1 className="mt-3 whitespace-nowrap font-jua text-[min(32px,10.5cqw)] leading-tight">여기는 어디일까?</h1>
               <p className="mt-0.5 text-sm text-moss">사진 속 장소를 찾아 같은 구도로 찍어봐요.</p>
@@ -128,7 +124,7 @@ export default function MissionPage() {
           </PillButton>
         </div>
 
-        <GameButton to="/game/shoot" className="mt-6">촬영하러 가기</GameButton>
+        <GameButton data-tour-action="shoot" to="/game/shoot" className="mt-6">촬영하러 가기</GameButton>
       </GamePanel>
 
       {zoomed && <PhotoViewer photo={{ src: missionPhotoSrc(mission.photo), title: '이번 미션 사진' }} onClose={() => setZoomed(false)} />}

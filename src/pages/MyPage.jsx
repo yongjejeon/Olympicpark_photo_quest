@@ -194,7 +194,7 @@ function NameTag({ found }) {
     )
 }
 
-export default function MyPage() {
+export default function MyPage({ onReplay }) {
     const coins = useCoins()
     const ownedItems = useOwnedItems()
     const savedLook = useSavedCustomization()
@@ -255,8 +255,10 @@ export default function MyPage() {
                 <CoinChip />
             </div>
             <GamePanel className="space-y-5 px-3.5 pb-6 pt-5 sm:px-[17px]">
-                <header>
+                <header className="flex flex-wrap items-center justify-between gap-2">
                     <h1 className="font-jua text-[30px] leading-tight">내 탐험 정보</h1>
+                    <button type="button" aria-haspopup="dialog" onClick={onReplay}
+                        className="min-h-11 rounded-game px-2 text-sm font-bold text-forest underline underline-offset-4">탐험 가이드 다시 보기</button>
                 </header>
 
                 {/* 프로필: 옅은 갈색 바탕에 꾸미기에서 저장한 옷을 입은 호야(왼쪽) + 이름표(남은 폭 전부) */}
@@ -267,7 +269,7 @@ export default function MyPage() {
                     <NameTag found={loading || error ? null : successCount} />
                 </div>
 
-                <section aria-label="탐험 요약" className="space-y-2.5">
+                <section aria-label="탐험 요약" className="space-y-2.5 rounded-game">
                     <h2 className="font-jua text-[22px]">탐험 요약</h2>
                     {error ? (
                         <div role="alert" className="space-y-2 rounded-game border border-line bg-white p-3 text-sm">
