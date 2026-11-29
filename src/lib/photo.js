@@ -1,4 +1,5 @@
 // 사진 처리 (브라우저 전용: canvas 사용)
+import { cropForZoom } from './cameraZoom.js'
 
 // 사진이 아닌 그림 형식 (판정할 수 없음)
 const NOT_PHOTO_TYPES = ['image/svg+xml', 'image/gif']
@@ -59,18 +60,21 @@ export async function resizePhoto(file) {
 /**
  * 카메라 영상의 지금 장면을 JPEG로 찍는다 (앱 안 카메라의 셔터).
  * @param {HTMLVideoElement} video
+ * @param {number} [digitalZoom]  화면 확대 줌 배율 (카메라 자체 줌이면 1: 영상이 이미 확대되어 있다)
  * @returns {Promise<Blob>}
  */
-export async function captureVideoFrame(video) {
+export async function captureVideoFrame(video, digitalZoom = 1) {
   const width = video.videoWidth
   const height = video.videoHeight
   if (!width || !height) throw new Error('카메라가 아직 준비되지 않았어요. 잠시 후 다시 눌러 주세요')
+  // 화면 확대 줌이면 화면에 보이는 가운데만 잘라 저장한다 (보이는 것 = 찍히는 것, src/lib/cameraZoom.js)
+  const { sx, sy, sw, sh } = cropForZoom(width, height, digitalZoom)
   const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
+  canvas.width = sw
+  canvas.height = sh
   const context = canvas.getContext('2d')
   if (!context) throw new Error('사진을 찍지 못했어요')
-  context.drawImage(video, 0, 0, width, height)
+  context.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh)
   return canvasToJpeg(canvas, 0.92)
 }
 
