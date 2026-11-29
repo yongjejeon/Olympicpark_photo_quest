@@ -16,6 +16,8 @@ import { relockPortrait, unlockOrientation } from '../lib/orientation.js'
 import { captureVideoFrame, resizePhoto } from '../lib/photo.js'
 import { getDiaryMissionIds, saveDiary } from '../lib/records.js'
 import { useMissionCamera } from '../lib/useMissionCamera.js'
+import { availablePresets, zoomLabel } from '../lib/cameraZoom.js'
+import { useCameraZoom } from '../lib/useCameraZoom.js'
 
 // E. 미션 카메라 + 판정 중 (#23, docs/ui-design.md 4.5·4.6, Figma '미션 카메라 / 예시 촬영')
 // 앱 안 카메라에 원본을 겹쳐 보며 찍는다. 안 되면 휴대폰 기본 카메라 앱으로 대신 찍는다 (원본을 먼저 크게 보여줌).
@@ -37,6 +39,49 @@ function GuideFrame() {
       <span className={`${corner} bottom-0 right-0 rounded-br-lg border-b-4 border-r-4`} />
     </div>
   )
+}
+
+/**
+ * 줌 빠른 선택 (1x · 2x · 3x, 휴대폰 카메라 앱처럼). 지금 배율이 속한 버튼에 실제 배율(예: 1.7x)을 보여준다.
+ * 두 손가락으로 미리보기를 벌리거나 오므려도 된다 (2026-11-29 현장 사용 후 추가).
+ */
+function ZoomChips({ zoom, range, onZoom }) {
+  const presets = availablePresets(range)
+  if (presets.length < 2) return null
+  const activeIndex = presets.reduce((found, p, i) => (zoom >= p - 0.05 ? i : found), 0)
+  return (
+    <div role="group" aria-label="줌" className="pointer-events-auto flex gap-1.5 rounded-full bg-black/45 p-1 backdrop-blur-sm">
+      {presets.map((p, i) => {
+        const active = i === activeIndex
+        return (
+          <button
+            key={p}
+            type="button"
+            onClick={() => onZoom(p)}
+            aria-pressed={active}
+            aria-label={`${p}배 줌`}
+            className={`h-9 min-w-9 rounded-full px-2 font-num text-[13px] font-extrabold transition active:scale-95 ${active ? 'bg-white text-ink' : 'text-white'}`}
+          >
+            {active ? zoomLabel(zoom) : `${p}`}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** 카메라 영상 비율 (돌리면 바뀐다). 미리보기 칸을 영상과 같은 비율로 맞춰 화면 확대 줌의 보이는 범위 = 찍히는 범위가 되게 한다 */
+function useVideoRatio(videoRef, live) {
+  const [ratio, setRatio] = useState(4 / 3)
+  useEffect(() => {
+    const video = videoRef.current
+    if (!live || !video) return undefined
+    const update = () => { if (video.videoWidth && video.videoHeight) setRatio(video.videoWidth / video.videoHeight) }
+    update()
+    video.addEventListener('resize', update)
+    return () => video.removeEventListener('resize', update)
+  }, [videoRef, live])
+  return ratio
 }
 
 function OriginalThumb({ src, big, onToggle }) {
@@ -63,6 +108,9 @@ export default function MissionCameraPage() {
   const [judging, setJudging] = useState(null)   // { file, previewUrl, error }
   const fileInputRef = useRef(null)
   const busyRef = useRef(false)
+  const live = camera.status === 'live'
+  const zoom = useCameraZoom(camera.videoRef, live)
+  const videoRatio = useVideoRatio(camera.videoRef, live)
 
   useEffect(() => () => { if (judging?.previewUrl) URL.revokeObjectURL(judging.previewUrl) }, [judging?.previewUrl])
   // 이 화면에서만 세로 고정을 푼다. 나가면 다시 세로로 (#58)
@@ -99,7 +147,7 @@ export default function MissionCameraPage() {
   async function shoot() {
     if (busyRef.current || camera.status !== 'live') return
     try {
-      const frame = await captureVideoFrame(camera.videoRef.current)
+      const frame = await captureVideoFrame(camera.videoRef.current, zoom.digitalZoom)
       camera.pause()
       run(frame, URL.createObjectURL(frame))
     } catch (error) {
@@ -136,17 +184,34 @@ export default function MissionCameraPage() {
       {/* 앱 안 카메라 화면 (fallback이면 숨김). video는 처음부터 있어야 카메라를 연결할 수 있다.
           보이는 것 = 찍히는 것: 찍기 판에 가리지 않는 칸에만 두고(세로: 위 칩 줄과 아래 판 사이, 가로: 오른쪽 판 왼쪽),
           잘라서 꽉 채우지 않고(object-contain) 카메라 화면 전체를 보여준다. 찍으면 이 전체가 그대로 저장된다.
-          화면과 비율이 다르면 옆이나 위아래에 어두운 띠가 생긴다 */}
-      <div className="absolute inset-x-0 bottom-[222px] top-[72px] phone-landscape:bottom-0 phone-landscape:right-[168px] phone-landscape:top-0">
-        <video
-          ref={camera.videoRef}
-          playsInline
-          muted
-          autoPlay
-          aria-label="카메라 화면"
-          className={`h-full w-full object-contain ${camera.status === 'live' ? '' : 'invisible'}`}
-        />
-        {camera.status === 'live' && <GuideFrame />}
+          화면과 비율이 다르면 옆이나 위아래에 어두운 띠가 생긴다.
+          줌 (2026-11-29): 영상을 영상과 같은 비율의 칸에 넣고(칸 = 영상이 보이는 곳), 화면 확대 줌이면 칸 안에서 가운데 기준으로 키운다.
+          칸 밖은 잘려 보이지 않으므로 보이는 곳 = 찍을 때 잘라 저장하는 가운데 (cropForZoom) */}
+      <div
+        className="absolute inset-x-0 bottom-[222px] top-[72px] flex items-center justify-center phone-landscape:bottom-0 phone-landscape:right-[168px] phone-landscape:top-0"
+        style={{ containerType: 'size' }}
+      >
+        <div
+          className="relative overflow-hidden"
+          style={{ width: `min(100cqw, ${100 * videoRatio}cqh)`, aspectRatio: String(videoRatio), touchAction: 'none' }}
+          {...(live ? zoom.pinchHandlers : {})}
+        >
+          <video
+            ref={camera.videoRef}
+            playsInline
+            muted
+            autoPlay
+            aria-label="카메라 화면"
+            style={zoom.digitalZoom > 1 ? { transform: `scale(${zoom.digitalZoom})` } : undefined}
+            className={`block h-full w-full object-contain ${live ? '' : 'invisible'}`}
+          />
+        </div>
+        {live && <GuideFrame />}
+        {live && zoom.range && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+            <ZoomChips zoom={zoom.zoom} range={zoom.range} onZoom={zoom.setZoom} />
+          </div>
+        )}
       </div>
 
       <div className="relative z-20 flex items-start justify-between gap-3 px-[14px] pt-[19px] phone-landscape:mr-[168px] phone-landscape:pt-3">
