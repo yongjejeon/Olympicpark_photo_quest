@@ -12,6 +12,12 @@
 
 https://github.com/user-attachments/assets/467cb7a2-51fa-434e-9fbd-b7a96884e0be
 
+### 실제 공원에서 작동 테스트 (1분 5초, 2026-11-28)
+
+올림픽공원 백호다리에서 실제로 찍은 화면 녹화입니다. 게임 시작 → 힌트 확인 → 화면의 원본 사진에 맞춰 구도를 잡고 촬영 → **78점 성공(+20코인)** → 시민기록에 올리기까지 이어집니다.
+
+https://github.com/user-attachments/assets/534948c0-fca8-41a5-8aac-89d9be86f514
+
 ### 화면
 
 <table>
